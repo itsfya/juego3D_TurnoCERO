@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Manual de Usuario — Turno Cero: Filo del Abismo</title>
+<style>
+  @page { size: letter; margin: 14mm 15mm; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #1c2228; font-size: 10.5pt; line-height: 1.48; background: #fff; }
+  .cover { min-height: 245mm; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(150deg, #101318 0%, #191d24 55%, #23191c 100%); color: #f3ede4; padding: 24px 28px; border-radius: 6px; page-break-after: always; }
+  .badge { display: inline-block; background: #e6b282; color: #161419; font-weight: 800; font-size: 8.5pt; letter-spacing: .14em; padding: 4px 10px; border-radius: 3px; text-transform: uppercase; }
+  .cover h1 { font-size: 36pt; line-height: 0.96; margin: 14px 0 6px; font-weight: 900; letter-spacing: -.02em; }
+  .cover h1 span { color: #e6b282; }
+  .cover .sub { color: #75e3b2; letter-spacing: .24em; font-size: 11pt; font-weight: 700; margin-bottom: 14px; }
+  .hero { width: 100%; border-radius: 5px; border: 1px solid #ffffff2b; box-shadow: 0 12px 30px #00000080; }
+  .qr-box { display: flex; align-items: center; gap: 18px; background: #141920; border: 1px solid #e6b28270; border-radius: 6px; padding: 12px 16px; margin-top: 14px; }
+  .qr-box img { width: 96px; height: 96px; background: #fff; padding: 4px; border-radius: 4px; }
+  .qr-box h3 { margin: 0 0 4px; font-size: 11pt; color: #e6b282; }
+  .qr-box p { margin: 0; font-size: 9pt; color: #cfc9c0; }
+  .qr-url { display: inline-block; margin-top: 4px; font-family: Consolas, monospace; font-size: 8.5pt; color: #75e3b2; word-break: break-all; }
+
+  h2 { font-size: 15pt; color: #141920; border-left: 5px solid #ca4855; padding-left: 10px; margin: 18px 0 10px; page-break-after: avoid; }
+  h3 { font-size: 11.5pt; color: #2b3440; margin: 12px 0 6px; page-break-after: avoid; }
+  p { margin: 0 0 8px; }
+  ul, ol { margin: 4px 0 10px; padding-left: 18px; }
+  li { margin-bottom: 3px; }
+
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; font-size: 9.5pt; break-inside: avoid; }
+  th { background: #1b2129; color: #f3ede4; text-align: left; padding: 7px 9px; font-weight: 700; }
+  td { border: 1px solid #d5dbe2; padding: 6px 9px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f6f8fa; }
+  code, kbd { font-family: Consolas, monospace; background: #eef1f5; padding: 1px 5px; border-radius: 3px; font-size: 9pt; color: #1a232e; }
+  kbd { border: 1px solid #c5cdd6; font-weight: 700; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 8px 0 12px; break-inside: avoid; }
+  .card { border: 1px solid #d8dee6; border-radius: 5px; padding: 10px 12px; background: #fafbfc; break-inside: avoid; }
+  .card h4 { margin: 0 0 5px; font-size: 10.5pt; color: #1b2129; border-bottom: 2px solid #e6b282; padding-bottom: 3px; }
+  .fig { margin: 8px 0 12px; break-inside: avoid; }
+  .fig img { width: 100%; border-radius: 4px; border: 1px solid #c9d1db; display: block; }
+  .cap { font-size: 8.5pt; color: #525d69; margin-top: 4px; font-style: italic; }
+  .callout { background: #fdf6ee; border-left: 4px solid #d9823b; padding: 9px 12px; border-radius: 3px; margin: 10px 0; break-inside: avoid; font-size: 9.5pt; }
+  .page-break { page-break-before: always; }
+</style>
+<script src="qr_config.js"></script>
+</head>
+<body>
+
+<section class="cover">
+  <div>
+    <span class="badge">Manual de Usuario · Proyecto Final de Graficación</span>
+    <h1>TURNO <span>CERO</span></h1>
+    <div class="sub">FILO DEL ABISMO</div>
+    <p style="color:#d4cdc4; max-width:92%;">Videojuego de acción en primera persona (FPS 3D) desarrollado en Processing 4 (Java Mode · P3D) con edición web interactiva en WebGL, iluminación dinámica, minimapa táctico e interfaz 2D en tiempo real.</p>
+  </div>
+
+  <img class="hero" src="../capturas/01-menu.png" alt="Pantalla principal de Turno Cero">
+
+  <div class="qr-box">
+    <img src="../Codigo-QR.png" alt="Código QR de Acceso Directo">
+    <div>
+      <h3>Acceso Directo por Código QR (Versión Web Jugable)</h3>
+      <p>Escanea el código desde celular o computadora para abrir directamente la página del juego en el navegador y jugar al instante sin descargas forzadas. Desde el pie de portada también puedes descargar el paquete <code>.zip</code> o abrir los manuales.</p>
+      <span class="qr-url" id="qrUrlLabel">https://turno-cero-filo-del-abismo.vercel.app</span>
+    </div>
+  </div>
+</section>
+
+<h2>1. Requisitos e Instalación</h2>
+<p>El proyecto puede ejecutarse en cualquiera de las tres modalidades incluidas según lo que necesites durante la evaluación o el uso diario:</p>
+
+<table>
+  <thead>
+    <tr><th>Modalidad</th><th>Requisitos mínimos</th><th>Cómo abrir y ejecutar</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Versión Web (Vercel / QR)</strong></td>
+      <td>Navegador moderno con WebGL (Chrome, Edge, Firefox o Safari). Compatible con PC y pantalla táctil.</td>
+      <td>Abre el enlace del <strong>Código QR</strong>. La portada cargará directamente en el navegador; elige el sector inicial y pulsa <strong>Iniciar incursión</strong>.</td>
+    </tr>
+    <tr>
+      <td><strong>Ejecutable Windows (<code>.exe</code>)</strong></td>
+      <td>Windows 10 / 11 de 64 bits con OpenGL. <em>Ejecutable-Windows</em> requiere Java 17+; <em>Ejecutable-Portable-ConJava</em> no requiere instalación previa.</td>
+      <td>Descomprime <code>TurnoCero-CodigoFuente-y-Ejecutable.zip</code>, entra a <code>Ejecutable-Windows\</code> y haz doble clic en <code>TurnoCero.exe</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>Código Fuente (Processing 4)</strong></td>
+      <td>Processing 4.5.6+ (Modo Java). Recomendado para la exposición y modificación en vivo.</td>
+      <td>Abre <code>TurnoCero\TurnoCero.pde</code> en Processing y haz clic en el botón <strong>Ejecutar (Play)</strong>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>2. Controles del Juego</h2>
+<div class="grid2">
+  <div class="card">
+    <h4>Exploración y Movimiento</h4>
+    <table>
+      <tr><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td><td>Caminar / desplazamiento lateral</td></tr>
+      <tr><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>Girar cámara e inclinación vertical</td></tr>
+      <tr><td><kbd>V</kbd></td><td>Saltar (superar barreras ámbar)</td></tr>
+      <tr><td><kbd>C</kbd></td><td>Deslizarse (pasar bajo rejas azules)</td></tr>
+      <tr><td><kbd>Shift</kbd></td><td>Impulso rápido / esquive</td></tr>
+      <tr><td><kbd>E</kbd></td><td>Recoger pieza, activar tablero o usar puesto fijo</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Combate, Herramientas y Menús</h4>
+    <table>
+      <tr><td><kbd>Espacio</kbd> / <kbd>Clic izq.</kbd></td><td>Disparar arma equipada (y apuntar en puesto fijo)</td></tr>
+      <tr><td><kbd>R</kbd></td><td>Recargar cargador</td></tr>
+      <tr><td><kbd>1</kbd> – <kbd>7</kbd></td><td>Cambiar arma (Pistola a Rompealmas)</td></tr>
+      <tr><td><kbd>Q</kbd></td><td>Martillo de arco (combo de 3 golpes)</td></tr>
+      <tr><td><kbd>F</kbd></td><td>Emisor de parry (devuelve orbes y aturde)</td></tr>
+      <tr><td><kbd>H</kbd> / <kbd>I</kbd> / <kbd>O</kbd> / <kbd>F2</kbd></td><td>Sonda / Inventario / Ajustes / Editor en vivo</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="callout">
+  <strong>Controles táctiles (versión Web móvil):</strong> En teléfonos o tabletas aparece automáticamente la cruceta de movimiento a la izquierda, la zona de arrastre táctil para girar la vista y los botones de disparo, salto, deslizamiento, parry, golpe, recarga y cambio de arma a la derecha.
+</div>
+
+<h2>3. Reglas, Objetivos y Funcionamiento del HUD</h2>
+<p>En cada sector deberás completar una secuencia táctica antes de poder avanzar al siguiente nivel o escapar en el ascensor:</p>
+<ol>
+  <li><strong>Localizar el componente del sector:</strong> Usa <kbd>H</kbd> para lanzar un pulso de sonda que hace parpadear el objetivo en el minimapa.</li>
+  <li><strong>Desbloquear la compuerta:</strong> Lleva la pieza a los tableros o generadores marcados y presiona <kbd>E</kbd> para abrir la compuerta central.</li>
+  <li><strong>Defender el puesto y vencer al jefe:</strong> Acércate al puesto de defensa, presiona <kbd>E</kbd> para fijar la mira y resiste las oleadas de enemigos hasta derrotar al jefe de zona y activar la salida.</li>
+</ol>
+
+<div class="fig">
+  <img src="../capturas/02-zona1-arsenal.png" alt="HUD e interior del Sector 1 Arsenal de la Revuelta">
+  <div class="cap">Figura 1. Vista real en Sector 1 (Arsenal). Arriba izquierda: misión activa; arriba derecha: minimapa 2D y puntuación; centro: mira y arco de parry; abajo izquierda: vida, campo azul de escudo, parry e impulso; abajo derecha: selector de las 7 armas.</div>
+</div>
+
+<div class="page-break"></div>
+
+<h2>4. Recorrido por los Tres Sectores (Capturas Reales)</h2>
+<div class="grid2">
+  <div class="fig">
+    <img src="../capturas/03-zona1-estandartes.png" alt="Sector 1 Estandartes y pasillo de combate">
+    <div class="cap">Figura 2. Sector 1 — Arsenal de la Revuelta: barreras de combate, iluminación cálida/fría y estandartes con transformación de sesgado y espejo.</div>
+  </div>
+  <div class="fig">
+    <img src="../capturas/04-zona2-capilla.png" alt="Sector 2 Capilla de la Máquina">
+    <div class="cap">Figura 3. Sector 2 — Capilla de la Máquina: nave industrial con doble generador independiente y enemigo en patrulla.</div>
+  </div>
+</div>
+
+<div class="fig">
+  <img src="../capturas/05-zona3-azotea.png" alt="Sector 3 Azotea del Rito">
+  <div class="cap">Figura 4. Sector 3 — Azotea del Rito: escenario exterior bajo lluvia animada, horizonte nocturno de la central, ventilador rotatorio, enemigos y acceso final al ascensor.</div>
+</div>
+
+<h2>5. Inventario, Menú de Ajustes y Personalización Rápida</h2>
+<div class="grid2">
+  <div class="fig">
+    <img src="../capturas/06-inventario.png" alt="Pantalla de Inventario con teclas I">
+    <div class="cap">Figura 5. Pantalla de Inventario (<kbd>I</kbd>): estado de herramientas, componente actual y munición de las 7 armas.</div>
+  </div>
+  <div class="fig">
+    <img src="../capturas/07-editor-f2.png" alt="Panel de Balance en vivo F2">
+    <div class="cap">Figura 6. Editor en vivo (<kbd>F2</kbd>): permite ajustar velocidad, ventana de parry, daño, luces y sombras sin reiniciar.</div>
+  </div>
+</div>
+
+<h3>Guía rápida para editar pestañas en Processing</h3>
+<p>Al abrir <code>TurnoCero.pde</code> en Processing 4, las pestañas editables quedan agrupadas a la izquierda con letras (<code>A_</code> a <code>I_</code>):</p>
+<ul>
+  <li><code>A_AjustesRapidos.pde</code>: interruptores <code>true/false</code> para gráficos (<code>NIEBLA_ACTIVA</code>, <code>TEXTURAS_ACTIVAS</code>, <code>VISCERAS_ACTIVAS</code>), HUD (<code>HUD_ACTIVO</code>, <code>MIRA_ACTIVA</code>, <code>SONDA_SIEMPRE_ACTIVA</code>), modos de prueba (<code>MODO_INVENCIBLE</code>, <code>MUNICION_INFINITA</code>, <code>TODAS_LAS_ARMAS</code>, <code>PUERTA_SIEMPRE_ABIERTA</code>, <code>SALTO_INFINITO</code>) y multiplicadores globales.</li>
+  <li><code>B_Armas.pde</code> a <code>F_Modelos.pde</code>: estadísticas de armas, colores/tamaños del minimapa 2D, partículas 3D, atributos de enemigos y catálogo de modelos (<code>mesa</code>, <code>silla</code>, <code>escritorioCompleto</code>, tuberías y vísceras).</li>
+  <li><code>G_Zona1.pde</code>, <code>H_Zona2.pde</code>, <code>I_Zona3.pde</code>: construcción directa por casillas con funciones simples como <code>pared(x, y, textura, color)</code>, <code>lampara(x, y, color)</code>, <code>mesa(x, y, verde)</code> e <code>instalacion(...)</code>.</li>
+</ul>
+
+<script>
+  if (window.QR_TARGET_URL) {
+    document.getElementById('qrUrlLabel').textContent = window.QR_TARGET_URL;
+  }
+</script>
+</body>
+</html>

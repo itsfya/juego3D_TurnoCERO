@@ -1,0 +1,34 @@
+TURNO CERO · EDICIÓN WEB
+Abre index.html en Edge, Chrome, Firefox o Safari con WebGL activado.
+En la portada puedes elegir cualquiera de los tres niveles y cambiar los ajustes.
+Los recursos gráficos y el generador QR están incluidos. El juego funciona sin instalar Processing.
+
+EDICIÓN PARA LA EXPOSICIÓN
+ajustes.js    true activa y false apaga. NIVEL_INICIAL elige el sector.
+nivel1.js     Arsenal. Cada fila de texto es una fila del mapa. # indica una pared.
+nivel2.js     Capilla. La llave habilita dos generadores independientes.
+nivel3.js     Azotea. Tras el asedio llega el ascensor.
+editor.js     Nombres de objetos y registro de sus posiciones.
+partida.js    Movimiento, objetivos, combate y avance al siguiente sector.
+escena.js     Cámara WebGL, luces y dibujo de las mallas.
+interfaz.js   Teclas, controles táctiles, HUD y menús.
+
+Prueba un cambio en nivel1.js. Dentro de la función que construye el sector,
+escribe silla(6, 1); para añadir una silla centrada en esa casilla. Puedes
+mover solo la taza editando taza(7, 3, 22, 5, 35, 0). Los últimos cuatro valores
+son lado, frente, altura y giro en grados. Guarda y recarga para aplicar.
+Cambiar el color de la lámpara central requiere editar el último argumento
+de sala.lampara(7, 3, 0, -12, "#FFD480"). Las demás luces conservan su color.
+
+PARA JUGAR
+WASD camina, flechas gira, V salta, C desliza, Shift impulsa. E interactúa.
+Espacio o clic dispara. R recarga, 1–7 cambia de arma, Q golpea, F hace parry.
+En el puesto fijo apunta con el ratón o las flechas. E permite salir del puesto
+durante la defensa. En el teléfono usa la cruceta, arrastra para mirar y toca
+los botones de acción. Girar el teléfono amplía el campo de juego.
+El minimapa marca en ámbar el siguiente objetivo. H muestra sus coordenadas.
+
+PARA EL QR
+Desde la dirección publicada abre Compartir QR y descarga el PNG. El código usa
+la dirección web desde la que abres la portada. Para otro alojamiento estático,
+publica el contenido completo de esta carpeta con index.html en la raíz.

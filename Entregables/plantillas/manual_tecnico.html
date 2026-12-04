@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Manual Técnico — Turno Cero: Filo del Abismo</title>
+<style>
+  @page { size: letter; margin: 13mm 14mm; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #192028; font-size: 9.8pt; line-height: 1.44; background: #fff; }
+  .cover { min-height: 247mm; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(155deg, #0d1218 0%, #16212c 58%, #1d1822 100%); color: #eef2f6; padding: 26px 28px; border-radius: 6px; page-break-after: always; }
+  .badge { display: inline-block; background: #75e3b2; color: #0f161b; font-weight: 800; font-size: 8.5pt; letter-spacing: .14em; padding: 4px 10px; border-radius: 3px; text-transform: uppercase; }
+  .cover h1 { font-size: 31pt; line-height: 1.04; margin: 14px 0 8px; font-weight: 900; }
+  .cover h1 span { color: #e6b282; }
+  .spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+  .spec-card { background: #ffffff0e; border: 1px solid #ffffff26; border-radius: 5px; padding: 10px 12px; }
+  .spec-card small { display: block; color: #75e3b2; font-family: Consolas, monospace; font-size: 8pt; text-transform: uppercase; letter-spacing: .08em; }
+  .spec-card strong { font-size: 10.5pt; color: #fff; }
+  .qr-box { display: flex; align-items: center; gap: 16px; background: #0f151c; border: 1px solid #75e3b266; border-radius: 6px; padding: 12px 15px; }
+  .qr-box img { width: 92px; height: 92px; background: #fff; padding: 4px; border-radius: 4px; }
+  .qr-box h3 { margin: 0 0 4px; color: #75e3b2; font-size: 10.8pt; }
+  .qr-box p { margin: 0; font-size: 8.8pt; color: #cbd4de; }
+  .qr-url { display: inline-block; margin-top: 4px; font-family: Consolas, monospace; font-size: 8.3pt; color: #e6b282; }
+
+  h2 { font-size: 13.8pt; color: #111820; border-left: 5px solid #2b6cb0; padding-left: 9px; margin: 16px 0 8px; page-break-after: avoid; }
+  h3 { font-size: 11pt; color: #1f364d; margin: 12px 0 6px; page-break-after: avoid; }
+  p { margin: 0 0 7px; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 8.9pt; break-inside: avoid; }
+  th { background: #19222d; color: #f2f5f8; text-align: left; padding: 6px 8px; }
+  td { border: 1px solid #d4dce4; padding: 5px 8px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f7f9fb; }
+  code { font-family: Consolas, monospace; background: #edf1f6; padding: 1px 4px; border-radius: 3px; font-size: 8.6pt; color: #152230; }
+
+  .arch-box { border: 1px solid #cfd8e3; background: #fafcff; border-radius: 6px; padding: 10px; margin: 8px 0 12px; break-inside: avoid; text-align: center; }
+  .code-entry { border: 1px solid #cfd7e0; border-left: 4px solid #2b6cb0; border-radius: 4px; padding: 8px 10px; margin-bottom: 9px; background: #fcfdff; break-inside: avoid; }
+  .code-entry.transform { border-left-color: #d97724; }
+  .code-entry.light { border-left-color: #b8324e; }
+  .code-entry.cam { border-left-color: #1e8765; }
+  .code-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+  .code-head strong { font-size: 9.8pt; color: #131c26; }
+  .code-head span { font-family: Consolas, monospace; font-size: 8pt; color: #4e5d6c; background: #e9eef4; padding: 1px 6px; border-radius: 3px; }
+  .snippet { font-family: Consolas, monospace; font-size: 8.4pt; background: #131920; color: #eaf1f8; padding: 6px 9px; border-radius: 4px; margin: 4px 0 6px; white-space: pre-wrap; word-break: break-word; line-height: 1.38; }
+  .meta-line { margin: 2px 0; font-size: 9.1pt; }
+  .meta-line b { color: #192b3d; }
+  .page-break { page-break-before: always; }
+</style>
+<script src="qr_config.js"></script>
+</head>
+<body>
+
+<section class="cover">
+  <div>
+    <span class="badge">Manual Técnico · Proyecto Final de Graficación</span>
+    <h1>Arquitectura y Código<br><span>Turno Cero: Filo del Abismo</span></h1>
+    <p style="color:#c8d1dc; font-size:10.5pt; max-width:92%;">Documentación técnica integral del motor gráfico 2D/3D desarrollado en Processing 4 (Java Mode / P3D OpenGL), incluyendo diagrama de flujo, estructura modular de archivos y desglose línea por línea conforme a la API oficial de Processing.</p>
+
+    <div class="spec-grid">
+      <div class="spec-card"><small>Entorno y Lenguaje</small><strong>Processing 4.5.6 (Modo Java / P3D)</strong></div>
+      <div class="spec-card"><small>Pipeline Gráfico</small><strong>OpenGL (JOGL) 3D + Proyección 2D HUD</strong></div>
+      <div class="spec-card"><small>Resolución y Tasa</small><strong>1040 × 660 px · 60 FPS (dt acotado)</strong></div>
+      <div class="spec-card"><small>Edición Web Asociada</small><strong>WebGL + GLSL 1.0 (Despliegue Vercel)</strong></div>
+    </div>
+  </div>
+
+  <div class="qr-box">
+    <img src="../Codigo-QR.png" alt="Código QR de Acceso Directo">
+    <div>
+      <h3>Código QR de Acceso a la Versión Web</h3>
+      <p>Permite abrir y demostrar la aplicación inmediatamente en navegador sin instalar Processing. El proyecto completo de Processing 4 se encuentra empaquetado en <code>Entregables/TurnoCero-CodigoFuente-y-Ejecutable.zip</code>.</p>
+      <span class="qr-url" id="qrUrlLabel">https://turno-cero-filo-del-abismo.vercel.app</span>
+    </div>
+  </div>
+</section>
+
+<h2>1. Descripción General, Herramientas y Arquitectura</h2>
+<p><strong>Turno Cero: Filo del Abismo</strong> es un sistema interactivo híbrido 3D/2D. En la capa tridimensional construye mallas optimizadas (<code>PShape</code>) por material y textura, mobiliario compuesto, enemigos articulados, tuberías/vísceras paramétricas e iluminación dinámica por proximidad; posteriormente restablece la matriz de proyección para renderizar en 2D el minimapa táctico, la retícula, las barras de estado y los menús.</p>
+
+<h3>Herramientas empleadas</h3>
+<ul>
+  <li><strong>Processing 4.5.6 (Java Mode, renderizador <code>P3D</code>):</strong> motor de ventana OpenGL (JOGL), transformaciones matriciales, cámara perspectiva y dibujo vectorial 2D/3D.</li>
+  <li><strong><code>java.awt.event.KeyEvent</code> / <code>HashSet&lt;Integer&gt;</code>:</strong> captura de múltiples teclas simultáneas sin latencia de auto-repetición.</li>
+  <li><strong><code>javax.sound.sampled</code>:</strong> síntesis PCM en memoria al arrancar (efectos de armas, pasos, parry, alarma y ambiente).</li>
+  <li><strong>Launch4j (vía <code>processing cli --export</code>):</strong> generación del ejecutable nativo <code>TurnoCero.exe</code> para Windows x64.</li>
+  <li><strong>WebGL + GLSL ES 1.0 (carpeta <code>public/</code>):</strong> versión ligera ejecutable directo en navegador desde el QR en Vercel.</li>
+</ul>
+
+<div class="arch-box">
+  <svg width="100%" viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" style="font-family:Segoe UI,Arial,sans-serif;">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#2b4c6f"/>
+      </marker>
+    </defs>
+    <!-- Fila superior: Capas de personalizacion -->
+    <rect x="15" y="6" width="730" height="44" rx="6" fill="#eef5fc" stroke="#2b6cb0" stroke-width="1.5"/>
+    <text x="380" y="24" text-anchor="middle" font-size="11.2" font-weight="700" fill="#163b63">CAPA DE PERSONALIZACIÓN RÁPIDA (A_AjustesRapidos.pde .. I_Zona3.pde)</text>
+    <text x="380" y="40" text-anchor="middle" font-size="9.2" fill="#35516e">Variables globales, paleta de colores, estadísticas de armas/enemigos, HUD 2D, efectos 3D, catálogo 3D y planos de Zonas 1–3</text>
+
+    <line x1="380" y1="50" x2="380" y2="68" stroke="#2b4c6f" stroke-width="1.8" marker-end="url(#arr)"/>
+
+    <!-- Ciclo principal -->
+    <rect x="20" y="70" width="160" height="58" rx="6" fill="#18222e" stroke="#e6b282" stroke-width="1.5"/>
+    <text x="100" y="90" text-anchor="middle" font-size="10.2" font-weight="700" fill="#e6b282">settings() / setup()</text>
+    <text x="100" y="105" text-anchor="middle" font-size="8.8" fill="#d9e2ec">size(1040,660,P3D)</text>
+    <text x="100" y="119" text-anchor="middle" font-size="8.8" fill="#d9e2ec">Partida.iniciar()</text>
+
+    <line x1="180" y1="99" x2="210" y2="99" stroke="#2b4c6f" stroke-width="1.8" marker-end="url(#arr)"/>
+
+    <rect x="212" y="70" width="155" height="58" rx="6" fill="#18222e" stroke="#75e3b2" stroke-width="1.5"/>
+    <text x="289" y="90" text-anchor="middle" font-size="10.2" font-weight="700" fill="#75e3b2">draw() · Lógica (dt)</text>
+    <text x="289" y="105" text-anchor="middle" font-size="8.8" fill="#d9e2ec">Física, IA, Proyectiles</text>
+    <text x="289" y="119" text-anchor="middle" font-size="8.8" fill="#d9e2ec">Nivel / Colisiones</text>
+
+    <line x1="367" y1="99" x2="397" y2="99" stroke="#2b4c6f" stroke-width="1.8" marker-end="url(#arr)"/>
+
+    <!-- Renderizado 3D -->
+    <rect x="399" y="70" width="175" height="58" rx="6" fill="#25364a" stroke="#5a9bd5" stroke-width="1.5"/>
+    <text x="486" y="89" text-anchor="middle" font-size="10.2" font-weight="700" fill="#ffffff">Fase 1: Render 3D</text>
+    <text x="486" y="104" text-anchor="middle" font-size="8.6" fill="#dbe7f3">ENABLE_DEPTH_TEST · perspective()</text>
+    <text x="486" y="118" text-anchor="middle" font-size="8.6" fill="#dbe7f3">Cámara · Luces · Mallas · Actores</text>
+
+    <line x1="574" y1="99" x2="600" y2="99" stroke="#2b4c6f" stroke-width="1.8" marker-end="url(#arr)"/>
+
+    <!-- Renderizado 2D -->
+    <rect x="602" y="70" width="143" height="58" rx="6" fill="#3a242c" stroke="#e07a84" stroke-width="1.5"/>
+    <text x="673" y="89" text-anchor="middle" font-size="10.2" font-weight="700" fill="#ffffff">Fase 2: HUD 2D</text>
+    <text x="673" y="104" text-anchor="middle" font-size="8.6" fill="#f7dce0">DISABLE_DEPTH_TEST</text>
+    <text x="673" y="118" text-anchor="middle" font-size="8.6" fill="#f7dce0">camera() · perspective()</text>
+
+    <!-- Fila inferior: Modulos y eventos -->
+    <rect x="20" y="156" width="350" height="80" rx="6" fill="#f6f8fa" stroke="#8a9ba8"/>
+    <text x="195" y="174" text-anchor="middle" font-size="9.8" font-weight="700" fill="#1d2b38">Eventos de Entrada (Motor_Interfaz.pde)</text>
+    <text x="195" y="191" text-anchor="middle" font-size="8.6" fill="#384754">keyPressed() / keyReleased() → HashSet teclas + accesos directos</text>
+    <text x="195" y="207" text-anchor="middle" font-size="8.6" fill="#384754">mousePressed() / mouseMoved() → disparo y mira del puesto fijo</text>
+    <text x="195" y="223" text-anchor="middle" font-size="8.6" fill="#384754">F2 → Balance en vivo (balance.json) · O → Ajustes (ajustes.json)</text>
+
+    <rect x="395" y="156" width="350" height="80" rx="6" fill="#f6f8fa" stroke="#8a9ba8"/>
+    <text x="570" y="174" text-anchor="middle" font-size="9.8" font-weight="700" fill="#1d2b38">Módulos Internos del Motor (Motor_*.pde)</text>
+    <text x="570" y="191" text-anchor="middle" font-size="8.6" fill="#384754">Motor_Escena3D / Motor_Decoracion3D / Motor_Mobiliario</text>
+    <text x="570" y="207" text-anchor="middle" font-size="8.6" fill="#384754">Motor_Enemigos3D / Motor_Actores / Motor_Nivel</text>
+    <text x="570" y="223" text-anchor="middle" font-size="8.6" fill="#384754">Motor_CreadorZona / Motor_Partida (Audio PCM) / Motor_Interfaz</text>
+
+    <line x1="255" y1="156" x2="280" y2="130" stroke="#2b4c6f" stroke-width="1.5" marker-end="url(#arr)"/>
+    <line x1="510" y1="156" x2="495" y2="130" stroke="#2b4c6f" stroke-width="1.5" marker-end="url(#arr)"/>
+  </svg>
+  <div style="font-size:8.4pt; color:#4f5d6b;">Figura 1. Diagrama de arquitectura general y flujo de renderizado por cuadro (<code>P3D</code> + proyección 2D).</div>
+</div>
+
+<h3>Estructura de archivos del proyecto (18 pestañas Processing + recursos)</h3>
+<table>
+  <thead>
+    <tr><th>Grupo / Archivo</th><th>Responsabilidad principal</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>TurnoCero.pde</code></td><td>Archivo raíz: declaraciones globales, <code>settings()</code>, <code>setup()</code> y ciclo <code>draw()</code>.</td></tr>
+    <tr><td><code>A_AjustesRapidos.pde</code> .. <code>I_Zona3.pde</code></td><td>9 pestañas de configuración sencilla alfabéticamente al inicio (interruptores, armas, efectos 2D/3D, enemigos, modelos 3D y zonas 1–3).</td></tr>
+    <tr><td><code>Motor_Partida.pde</code>, <code>Motor_Nivel.pde</code></td><td>Flujo de estados, tiempo <code>dt</code>, síntesis de audio, colisiones, oleadas y transiciones de sector.</td></tr>
+    <tr><td><code>Motor_Escena3D.pde</code>, <code>Motor_Decoracion3D.pde</code></td><td>Iluminación (ambiental/difusa/especular), caché de mallas <code>Materiales</code>, bruma, ciudad, conductos, estandartes, tuberías y vísceras.</td></tr>
+    <tr><td><code>Motor_Mobiliario.pde</code>, <code>Motor_Enemigos3D.pde</code></td><td>Construcción geométrica compuesta de muebles y cuerpos articulados 3D para los 6 arquetipos de enemigos/jefes.</td></tr>
+    <tr><td><code>Motor_Actores.pde</code>, <code>Motor_Interfaz.pde</code>, <code>Motor_CreadorZona.pde</code></td><td>Cámara FPS, físicas de salto/deslizamiento, proyectiles, partículas, HUD 2D, minimapa, menús, eventos y traductor declarativo de zonas.</td></tr>
+    <tr><td><code>data/materiales/*.png</code> + <code>public/</code></td><td>15 texturas de muros, pisos, estandartes y manómetro; carpeta <code>public/</code> con la versión WebGL para Vercel.</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Explicación Línea por Línea del Código</h2>
+<p>A continuación se desglosan las instrucciones fundamentales de graficación del proyecto, indicando el fragmento exacto utilizado, la sintaxis oficial de Processing y su función visual o lógica en escena.</p>
+
+<h3>Bloque A — Inicialización del Contexto Gráfico (<code>TurnoCero.pde</code> y <code>Motor_Partida.pde</code>)</h3>
+
+<div class="code-entry">
+  <div class="code-head"><strong>1. Creación de ventana y contexto OpenGL 3D</strong><span>TurnoCero.pde : 54</span></div>
+  <div class="snippet">size(1040, 660, P3D);</div>
+  <div class="meta-line"><b>Sintaxis:</b> <code>size(width, height, renderer)</code> donde <code>width</code> y <code>height</code> son enteros en píxeles y <code>renderer</code> es una constante (<code>P2D</code> o <code>P3D</code>).</div>
+  <div class="meta-line"><b>Función:</b> Inicializa la ventana de dibujo en 1040×660 píxeles utilizando el motor tridimensional <code>P3D</code> (OpenGL/JOGL), habilitando buffer de profundidad, transformaciones Z, luces e iluminación de polígonos.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>2. Densidad de píxeles y estilo pixelado nítido</strong><span>TurnoCero.pde : 55-56</span></div>
+  <div class="snippet">pixelDensity(1);
+noSmooth();</div>
+  <div class="meta-line"><b>Sintaxis:</b> <code>pixelDensity(density)</code> (<code>density</code> tipo <code>int</code>) y <code>noSmooth()</code> (sin parámetros).</div>
+  <div class="meta-line"><b>Función:</b> Fija escala 1:1 en pantallas HiDPI para mantener 60 FPS constantes y desactiva el suavizado/antialiasing de bordes, reforzando la estética industrial retro-táctica del proyecto.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>3. Frecuencia de cuadros, coordenadas UV normalizadas y muestreo</strong><span>Motor_Partida.pde : 8-10</span></div>
+  <div class="snippet">frameRate(60);
+textureMode(NORMAL);
+((processing.opengl.PGraphicsOpenGL) g).textureSampling(2);</div>
+  <div class="meta-line"><b>Sintaxis:</b> <code>frameRate(fps)</code> (<code>float</code>), <code>textureMode(mode)</code> (<code>IMAGE</code> o <code>NORMAL</code>), y <code>textureSampling(level)</code> sobre el contexto <code>PGraphicsOpenGL</code>.</div>
+  <div class="meta-line"><b>Función:</b> Establece tope de 60 cuadros por segundo, define coordenadas de textura entre 0.0 y 1.0 independientemente de la resolución de cada PNG, y configura muestreo <code>POINT</code> (nivel 2) para evitar bordes borrosos en las texturas cercanas.</div>
+</div>
+
+<h3>Bloque B — Ciclo de Renderizado Híbrido 3D → 2D (<code>Motor_Partida.pde</code> y <code>Motor_Interfaz.pde</code>)</h3>
+
+<div class="code-entry">
+  <div class="code-head"><strong>4. Proyección en perspectiva y activación de Z-Buffer</strong><span>Motor_Partida.pde : 73-74</span></div>
+  <div class="snippet">hint(ENABLE_DEPTH_TEST);
+perspective(jugador.movimiento.campoVisual(), width / float(height), 3, DISTANCIA_VISION_3D);</div>
+  <div class="meta-line"><b>Sintaxis:</b> <code>hint(item)</code> y <code>perspective(fovy, aspect, zNear, zFar)</code> donde <code>fovy</code> está en radianes, <code>aspect</code> es relación ancho/alto y <code>zNear</code>/<code>zFar</code> definen los planos de recorte.</div>
+  <div class="meta-line"><b>Función:</b> Activa la prueba de profundidad antes de dibujar la escena 3D para que los muros y enemigos cercanos oculten a los traseros, aplicando un ángulo de visión dinámico que se ensancha durante el impulso o deslizamiento.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>5. Restablecimiento de proyección 2D para el HUD y minimapa</strong><span>Motor_Interfaz.pde : 673-676</span></div>
+  <div class="snippet">hint(DISABLE_DEPTH_TEST);
+noLights();
+camera();
+perspective();</div>
+  <div class="meta-line"><b>Sintaxis:</b> <code>hint(DISABLE_DEPTH_TEST)</code>, <code>noLights()</code>, <code>camera()</code> y <code>perspective()</code> (invocados sin argumentos para restaurar los valores 2D predeterminados de Processing).</div>
+  <div class="meta-line"><b>Función:</b> Desactiva el Z-Buffer y las luces 3D al finalizar el mundo tridimensional y reinicia cámara y perspectiva, logrando que el arma en pantalla, la retícula, las barras de vida y el minimapa se dibujen siempre nítidos encima de todo.</div>
+</div>
+
+<h3>Bloque C — Transformaciones Geométricas Continuas</h3>
+
+<div class="code-entry transform">
+  <div class="code-head"><strong>6. Aislamiento de matriz y traslación en el espacio 3D</strong><span>Motor_Decoracion3D.pde : 317-318, 331</span></div>
+  <div class="snippet">pushMatrix();
+translate(x, y, z);
+...
+popMatrix();</div>
+  <div class="meta-line"><b>Sintaxis:</b> <code>pushMatrix()</code>, <code>translate(x, y, z)</code> (coordenadas <code>float</code> de desplazamiento) y <code>popMatrix()</code>.</div>
+  <div class="meta-line"><b>Función:</b> Guarda la matriz actual del mundo, mueve el origen local al punto de anclaje superior de cada estandarte <code>(x, y, z)</code> para aplicarle rotaciones/espejo/sesgado locales y finalmente restaura la matriz sin alterar al resto de la escena.</div>
+</div>
+
+<div class="code-entry transform">
+  <div class="code-head"><strong>7. Transformación de Espejo (Reflexión horizontal)</strong><span>Motor_Decoracion3D.pde : 319, 554</span></div>
+  <div class="snippet">if (c == 13) scale(-1, 1, 1); // Transformación de espejo en pares simétricos
+if (i % 2 == 1) scale(-1, 1, 1); // Espejo en X para variar las vísceras alternas</div>
+  <div class="meta-line"><b>Sintaxis:</b> <code>scale(sx, sy, sz)</code> donde valores negativos invierten el sentido del eje correspondiente respecto al origen local.</div>
+  <div class="meta-line"><b>Función:</b> Invierte el eje X en los estandartes de la columna derecha y en las vísceras impares sobre muros, creando simetría bilateral en los pasillos y variedad orgánica sin duplicar geometría en memoria.</div>
+</div>
+
+<div class="code-entry transform">
+  <div class="code-head"><strong>8. Transformación de Sesgado continuo (Skew por brisa)</strong><span>Motor_Decoracion3D.pde : 316, 320</span></div>
+  <div class="snippet">float sesgo = sin(reloj * 1.9 + c + f) * (nivel.zona.esZonaExterior ? 0.11 : 0.045);
+shearX(sesgo); // Transformación de sesgado continuo por corriente de aire</div>
+  <div class="meta-line"><b>Sintaxis:</b> <code>shearX(angle)</code> (donde <code>angle</code> es un valor <code>float</code> en radianes que inclina el eje X proporcionalmente a la coordenada Y).</div>
+  <div class="meta-line"><b>Función:</b> Inclina de forma oscilante los estandartes colgantes manteniendo fijo su borde superior en el soporte y desplazando la base de la tela conforme al viento (más intenso en la Azotea exterior que en interiores).</div>
+</div>
+
+<div class="code-entry transform">
+  <div class="code-head"><strong>9. Rotación continua basada en tiempo</strong><span>Motor_Decoracion3D.pde : 571, 577</span></div>
+  <div class="snippet">rotateZ(-0.45 + 0.18 * sin(reloj * 2.4 + i));
+...
+rotateZ(reloj * 1.8 + i);</div>
+  <div class="meta-line"><b>Sintaxis:</b> <code>rotateZ(angle)</code> (donde <code>angle</code> tipo <code>float</code> indica el giro en radianes alrededor del eje Z).</div>
+  <div class="meta-line"><b>Función:</b> En la Zona 1 hace oscilar continuamente la aguja roja del manómetro de presión en las tuberías; en la Zona 3 hace girar de forma constante las seis aspas del ventilador industrial en los muros.</div>
+</div>
+
+<div class="code-entry transform">
+  <div class="code-head"><strong>10. Escalado proporcional y no uniforme</strong><span>Motor_Decoracion3D.pde : 553, 678</span></div>
+  <div class="snippet">if (ev != 1.0) scale(ev);
+scale(p.y * 1.4, 1, p.y);</div>
+  <div class="meta-line"><b>Sintaxis:</b> <code>scale(s)</code> (uniforme) o <code>scale(sx, sy, sz)</code> (independiente por eje, tipo <code>float</code>).</div>
+  <div class="meta-line"><b>Función:</b> Ajusta dinámicamente el tamaño de las vísceras según la configuración de la zona/instalación y deforma los charcos orgánicos en el suelo dándoles una proporción ovalada diferente en cada punto.</div>
+</div>
+
+<h3>Bloque D — Modelo de Iluminación, Materiales y Texturas (<code>Motor_Escena3D.pde</code>)</h3>
+
+<div class="code-entry light">
+  <div class="code-head"><strong>11. Iluminación Ambiental y Direccional (Difusa global)</strong><span>Motor_Escena3D.pde : 450-451</span></div>
+  <div class="snippet">ambientLight(29 + brilloEscena, 27 + brilloEscena, 37 + brilloEscena);
+directionalLight(red(fria), green(fria), blue(fria), .68, .52, -.49);</div>
+  <div class="meta-line"><b>Sintaxis:</b> <code>ambientLight(v1, v2, v3)</code> (componentes RGB sin dirección) y <code>directionalLight(v1, v2, v3, nx, ny, nz)</code> (color + vector normalizado de dirección).</div>
+  <div class="meta-line"><b>Función:</b> Establece la penumbra base de la central regulada desde Ajustes (<code>brilloEscena</code>) y proyecta una luz fría direccional desde arriba-diagonal que diferencia la iluminación de cada cara de los muros y muebles.</div>
+</div>
+
+<div class="code-entry light">
+  <div class="code-head"><strong>12. Atenuación y Luces Puntuales dinámicas</strong><span>Motor_Escena3D.pde : 452, 460</span></div>
+  <div class="snippet">lightFalloff(1, .0024, .000037);
+pointLight(red(tono) * intensidad, green(tono) * intensidad, blue(tono) * intensidad, p.x, p.y, p.z);</div>
+  <div class="meta-line"><b>Sintaxis:</b> <code>lightFalloff(constant, linear, quadratic)</code> y <code>pointLight(v1, v2, v3, x, y, z)</code> (intensidad RGB y coordenadas 3D del foco).</div>
+  <div class="meta-line"><b>Función:</b> Define caída cuadrática realista de la luz con la distancia y enciende dinámicamente los 4 focos más cercanos al jugador (con parpadeo sutil, luz roja de alarma en asedios y destello de disparo).</div>
+</div>
+
+<div class="code-entry light">
+  <div class="code-head"><strong>13. Brillo Especular y Emisividad de Materiales</strong><span>Motor_Escena3D.pde : 224-225, 453, 50</span></div>
+  <div class="snippet">lightSpecular(110, 82, 83);
+m.specular(specularColor);
+m.shininess(19);
+emissive(red(tono) * brillo, green(tono) * brillo, blue(tono) * brillo);</div>
+  <div class="meta-line"><b>Sintaxis:</b> <code>lightSpecular(v1, v2, v3)</code>, <code>specular(color)</code>, <code>shininess(shine)</code> (exponente tipo <code>float</code>) y <code>emissive(v1, v2, v3)</code>.</div>
+  <div class="meta-line"><b>Función:</b> Añade reflejos especulares metálicos sobre tuberías, muebles y muros húmedos, mientras <code>emissive()</code> hace brillar indicadores, tubos piloto y núcleos energéticos sin depender de fuentes externas.</div>
+</div>
+
+<div class="code-entry light">
+  <div class="code-head"><strong>14. Mapeo de Texturas, Normales y Tinte por vértice en PShape</strong><span>Motor_Escena3D.pde : 222, 271, 295-297</span></div>
+  <div class="snippet">m.texture(cargarTextura(nombreTex));
+malla.normal(normal.x, normal.y, normal.z);
+malla.tint(tr * sombra, tg * sombra, tb * sombra);
+malla.vertex(p.x, p.y, p.z, (ejeU(p, normal) - origenU) / periodo, (ejeV(p, vertical) - origenV) / periodo);</div>
+  <div class="meta-line"><b>Sintaxis:</b> <code>shape.texture(img)</code>, <code>shape.normal(nx, ny, nz)</code>, <code>shape.tint(r, g, b)</code> y <code>shape.vertex(x, y, z, u, v)</code>.</div>
+  <div class="meta-line"><b>Función:</b> Aplica texturas PNG reales en cuadriláteros subdivididos, asigna su normal geométrica para el cálculo difuso/especular e interpola la oclusión ambiental en las esquinas multiplicada por el color personalizado de pared/suelo.</div>
+</div>
+
+<h3>Bloque E — Animación Basada en Tiempo, Interpolación y Físicas</h3>
+
+<div class="code-entry">
+  <div class="code-head"><strong>15. Delta-Time (<code>dt</code>) con escala global de tiempo</strong><span>Motor_Partida.pde : 52</span></div>
+  <div class="snippet">float simDt = dt * max(0.05, VELOCIDAD_JUEGO);
+reloj += simDt;</div>
+  <div class="meta-line"><b>Sintaxis:</b> Multiplicación de paso temporal entre cuadros (<code>dt</code> en segundos) por el factor configurable <code>VELOCIDAD_JUEGO</code>.</div>
+  <div class="meta-line"><b>Función:</b> Desacopla todas las animaciones, velocidades de enemigos, recargas y físicas respecto a los FPS reales del monitor, permitiendo además cámara lenta o cámara rápida desde <code>A_AjustesRapidos.pde</code>.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>16. Física vertical de gravedad e Interpolación lineal (<code>lerp</code>)</strong><span>Motor_Actores.pde : 230-232, 249</span></div>
+  <div class="snippet">vertical -= GRAVEDAD * dt;
+elevacion = max(nivel.mapa.apoyo(x, z), elevacion + vertical * dt);
+float rapidez = lerp(balance.caminar.valor, VELOCIDAD_DESLIZ, desliz / TIEMPO_DESLIZ);</div>
+  <div class="meta-line"><b>Sintaxis:</b> Integración de Euler en tiempo <code>dt</code> y <code>lerp(start, stop, amt)</code> donde <code>amt</code> ∈ [0.0, 1.0].</div>
+  <div class="meta-line"><b>Función:</b> Modela el salto parabólico con aterrizaje sobre el suelo o plataformas elevadas, e interpola suavemente la aceleración del deslizamiento táctico hasta retomar la velocidad normal al caminar.</div>
+</div>
+
+<h3>Bloque F — Manejo de Cámaras y Eventos de Entrada</h3>
+
+<div class="code-entry cam">
+  <div class="code-head"><strong>17. Cámara dinámica en primera persona</strong><span>Motor_Actores.pde : 167-170</span></div>
+  <div class="snippet">float horizontal = cos(inclinacion);
+float altura = ojo();
+camera(x, altura, z, x + sin(giro) * horizontal,
+  altura + sin(inclinacion), z - cos(giro) * horizontal, 0, 1, 0);</div>
+  <div class="meta-line"><b>Sintaxis:</b> <code>camera(eyeX, eyeY, eyeZ, centerX, centerY, centerZ, upX, upY, upZ)</code> (9 parámetros tipo <code>float</code>).</div>
+  <div class="meta-line"><b>Función:</b> Posiciona el ojo virtual en la posición y altura del jugador (incluyendo balanceo al caminar, agachado al deslizarse y retroceso), apuntando al vector unitario esférico definido por <code>giro</code> (yaw) e <code>inclinacion</code> (pitch).</div>
+</div>
+
+<div class="code-entry cam">
+  <div class="code-head"><strong>18. Gestión de eventos de Teclado y Ratón</strong><span>Motor_Interfaz.pde : 830, 886, 888, 903</span></div>
+  <div class="snippet">void keyPressed() { ... if (!teclas.add(keyCode)) return; ... }
+void keyReleased() { teclas.remove(keyCode); }
+void mousePressed() { ... if (nivel.puesto.activo) nivel.puesto.apuntar(mouseX, mouseY); disparoRaton = true; }
+void mouseMoved() { if (estado == JUEGO && nivel.puesto.activo) nivel.puesto.apuntar(mouseX, mouseY); }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Manejadores de eventos nativos de Processing <code>keyPressed()</code>, <code>keyReleased()</code>, <code>mousePressed()</code> y <code>mouseMoved()</code> leyendo <code>keyCode</code>, <code>mouseButton</code>, <code>mouseX</code> y <code>mouseY</code>.</div>
+  <div class="meta-line"><b>Función:</b> Registra teclas activas en un <code>HashSet</code> para caminar en diagonal y disparar al mismo tiempo sin bloqueos, atiende acciones instantáneas (parry, salto, F2) y permite apuntar suavemente con el cursor dentro del puesto de defensa.</div>
+</div>
+
+<script>
+  if (window.QR_TARGET_URL) {
+    document.getElementById('qrUrlLabel').textContent = window.QR_TARGET_URL;
+  }
+</script>
+</body>
+</html>

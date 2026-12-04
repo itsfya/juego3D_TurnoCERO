@@ -1,0 +1,8 @@
+{
+  "velocidad": 275,
+  "parry_ms": 280,
+  "dano_pct": 100,
+  "halos_pct": 75,
+  "sombras_pct": 72,
+  "cargadores_por_oleada": 1
+}

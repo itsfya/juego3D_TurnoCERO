@@ -1,0 +1,10 @@
+# Respaldos locales de versiones anteriores y ejecutable pesado (>100 MB) para no bloquear GitHub
+Versiones_Anteriores/
+Entregables/Ejecutable-Portable-ConJava/
+Entregables/Ejecutable-Windows/
+*.tmp
+*.bak
+*/ajustes.json
+__pycache__/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111716"><title>Turno Cero · Filo del Abismo</title><link rel="stylesheet" href="estilo.css"></head>
+<body>
+<main id="portada">
+  <header><span class="marca"><b>◈</b> TURNO CERO</span><button id="compartir">▦ &nbsp; Compartir QR</button></header>
+  <section class="entrada">
+    <p class="serie">CAMPAÑA DE SUPERVIVENCIA</p>
+    <h1>TURNO<br><em>CERO</em></h1>
+    <p class="sub">FILO DEL ABISMO</p>
+    <div class="linea"></div>
+    <label for="sector">SECTOR INICIAL</label>
+    <select id="sector"><option value="0">01 · Arsenal de la Revuelta</option><option value="1">02 · Capilla de la Máquina</option><option value="2">03 · Azotea del Rito</option></select>
+    <div class="acciones"><button class="principal" id="iniciar">▶ &nbsp; Iniciar incursión</button><button id="ajustes">Ajustes</button></div>
+  </section>
+  <footer><div><button id="ayuda">⌨ &nbsp; Controles</button> <button id="entregables">📦 &nbsp; Manuales y .EXE</button></div><span>TRES SECTORES &nbsp; / &nbsp; UN JUGADOR</span></footer>
+</main>
+<section id="juego" hidden aria-label="Campo de juego">
+  <canvas id="mundo"></canvas><canvas id="visor"></canvas>
+  <aside id="mision"><small id="sectorActual"></small><strong id="objetivo"></strong></aside>
+  <button id="pausar" aria-label="Pausar">Ⅱ</button>
+  <div id="estado"><span id="vida"></span><span id="escudo"></span></div>
+  <div id="municion"></div><div id="mensaje" aria-live="polite"></div>
+  <div id="tactil">
+    <div id="cruceta"><button data-key="KeyW" aria-label="Avanzar">▲</button><button data-key="KeyA" aria-label="Izquierda">◀</button><button data-key="KeyS" aria-label="Retroceder">▼</button><button data-key="KeyD" aria-label="Derecha">▶</button></div>
+    <div class="tacciones"><button data-key="KeyV">Salto</button><button data-key="KeyC">Deslizar</button><button data-key="KeyF">Parry</button><button data-key="KeyE">Usar</button><button data-key="KeyQ">Golpe</button><button data-key="Arma">Arma</button><button data-key="KeyR">Recarga</button><button data-key="Space" class="fuego">Fuego</button></div>
+  </div>
+</section>
+<dialog id="panel"><div id="contenido"></div><button id="cerrar">Volver</button></dialog>
+<script src="ajustes.js"></script><script src="editor.js"></script>
+<script src="nivel1.js"></script><script src="nivel2.js"></script><script src="nivel3.js"></script>
+<script src="mallas.js"></script><script src="texturas.js"></script><script src="escena.js"></script>
+<script src="partida.js"></script><script src="codigo-qr.js"></script><script src="interfaz.js"></script>
+</body></html>

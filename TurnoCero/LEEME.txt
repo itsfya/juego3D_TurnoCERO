@@ -1,0 +1,22 @@
+TURNO CERO · FILO DEL ABISMO (Edición Simplificada y Personalizable)
+Processing 4, modo Java. Abre TurnoCero.pde y pulsa Ejecutar.
+
+En Processing las pestañas aparecen ordenadas alfabéticamente para no perderte:
+
+[1] AJUSTES SIMPLES Y PERSONALIZACIÓN (pestañas A_ .. I_, a la izquierda):
+- A_AjustesRapidos.pde : Interruptores true/false (gráficos, HUD, sonido, trucos/habilidades),
+                         multiplicadores globales (velocidad, vida, daño, escala), mira,
+                         cámara, altura de ojos y paleta de colores listos por nombre.
+- B_Armas.pde          : Estadísticas y aspecto de las 7 armas y el martillo.
+- C_Efectos2D.pde      : Minimapa, colores, tamaños, pulso de sonda, bordes, mira y HUD.
+- D_Efectos3D.pde      : Orbes, trazos, explosiones, sangre, lluvia, luces y rejillas.
+- E_Enemigos.pde       : Vida, velocidad, daño, tamaño, colores, ataques y animaciones.
+- F_Modelos.pde        : Catálogo de modelos 3D (mesa, silla, libro, tubos, vísceras...).
+- G_Zona1.pde          : Entorno, paredes, iluminación, instalaciones, objetos y enemigos (Nivel 1).
+- H_Zona2.pde          : Todo el Nivel 2 (Capilla de la Máquina).
+- I_Zona3.pde          : Todo el Nivel 3 (Azotea del Rito).
+
+[2] CÓDIGO FUENTE INTERNO (pestañas Motor_*, a la derecha):
+- Motor_Partida.pde, Motor_Nivel.pde, Motor_Escena3D.pde, Motor_Decoracion3D.pde,
+  Motor_Actores.pde, Motor_Enemigos3D.pde, Motor_Interfaz.pde, Motor_Nucleo.pde.
+  Contienen el funcionamiento interno del motor del juego; normalmente no necesitas tocarlos.

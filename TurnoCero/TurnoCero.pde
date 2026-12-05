@@ -15,7 +15,15 @@
 //   I_Zona3          -> Nivel 3 (Azotea):  paredes, luces, objetos, enemigos.
 //
 // [2] CÓDIGO FUENTE INTERNO (pestañas Motor_* a la derecha):
-//   Motor_*          -> Funcionamiento interno del juego (normalmente no se editan).
+//   Motor_Partida      -> Ciclo de estados, delta-time dt y síntesis de audio PCM.
+//   Motor_Controles    -> Clase independiente para Giro con Ratón 360° y Mando/Gamepad.
+//   Motor_Escena3D     -> Iluminación OpenGL, mallas PShape, sombras, ascensor y ciudad.
+//   Motor_Decoracion3D -> Estandartes (shearX/espejo), tuberías, vísceras, niebla y lluvia.
+//   Motor_Mobiliario   -> Carga de texturas, muebles compuestos y colisión con utilería.
+//   Motor_Actores      -> Jugador, cámaras (1ª/3ª/Orbital), armas, enemigos articulados y jefes.
+//   Motor_Nivel        -> Flujo de sectores, patrullas, oleadas, raycasting, puesto y objetos.
+//   Motor_CreadorZona  -> Funciones declarativas fáciles (pared, mesa, lampara, acechador...).
+//   Motor_Interfaz     -> HUD 2D, minimapa rotatorio, menús, inventario y editor en vivo F2.
 // ============================================================================
 
 import java.util.HashSet;
@@ -25,6 +33,7 @@ import com.jogamp.newt.opengl.GLWindow;
 import java.awt.event.KeyEvent;
 
 final Partida partida = new Partida();
+final GestorControles controles = new GestorControles();
 
 // Estados del juego
 final int MENU = 0, JUEGO = 1, PAUSA = 2, DERROTA = 3, VICTORIA = 4, INVENTARIO = 5, AJUSTES = 6, EDICION = 7;
@@ -64,4 +73,9 @@ void draw() {
   float segundos = partida.segundosDesdeUltimoCuadro();
   partida.actualizar(segundos);
   partida.dibujar();
+}
+
+// Al cerrar la ventana se detiene limpiamente el lector de mando en segundo plano
+void dispose() {
+  controles.cerrar();
 }

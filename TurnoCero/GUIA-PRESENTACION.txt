@@ -1,51 +1,56 @@
-GUÍA RÁPIDA · PERSONALIZAR TURNO CERO
+GUÍA RÁPIDA · PERSONALIZAR Y EXPONER TURNO CERO
 
-Las pestañas de ajuste simple están agrupadas al inicio con letras (A_ .. I_) y el
-código fuente interno queda separado al final con el prefijo Motor_.
+Las pestañas editables están agrupadas al inicio con letras (A_ .. I_) y el
+código fuente interno queda separado al final con el prefijo Motor_ (incluyendo
+Motor_Controles.pde para ratón 360° y mandos Xbox / PlayStation / USB).
+
+ATAJOS EN VIVO DURANTE LA DEMOSTRACIÓN:
+  - F2 : Editor en vivo (velocidad, parry, daño, luces, sombras; F8 restaura).
+  - F3 : Alterna en vivo entre Cámara 1ª Persona, 3ª Persona (con avatar 3D) y Orbital.
+  - F4 : Activa o libera el giro 360° con el ratón en cualquier momento.
+  - O  : Menú de brillo, cámara estable y sonido.   I : Inventario.   M : Silencio.
 
 1. AJUSTES RÁPIDOS (A_AjustesRapidos.pde):
    - Gráficos 3D: LUCES_ACTIVAS, SOMBRAS_ACTIVAS, HALOS_ACTIVOS, LLUVIA_ACTIVA,
      NIEBLA_ACTIVA, TEXTURAS_ACTIVAS, CONDUCTOS_ACTIVOS, DECORACION_PARED_ACTIVA,
      VISCERAS_ACTIVAS, ESTANDARTES_ACTIVOS, CIUDAD_AZOTEA_ACTIVA, MANCHAS_SANGRE_ACTIVAS.
    - Interfaz 2D y HUD: HUD_ACTIVO, MINIMAPA_ACTIVO, SONDA_SIEMPRE_ACTIVA,
-     BORDES_ACTIVOS, MIRA_ACTIVA, ARMA_VISIBLE, INDICADOR_COMBO_ACTIVO,
-     PANEL_ARMAS_ACTIVO, MOSTRAR_BARRAS_ATAQUE.
-   - Enemigos, combate y audio: ENEMIGOS_ACTIVOS, ENEMIGOS_SE_MUEVEN,
-     ATAQUES_ENEMIGOS, ANIMACIONES_ENEMIGOS, JEFES_INMORTALES, AUDIO_ACTIVO.
-   - Modo libre / pruebas y movilidad: MODO_INVENCIBLE, MUNICION_INFINITA,
-     TODAS_LAS_ARMAS, PUERTA_SIEMPRE_ABIERTA, SALTO_INFINITO, PERMITIR_SALTAR,
-     PERMITIR_ESQUIVAR, PERMITIR_DESLIZAR, PERMITIR_PARRY, PERMITIR_MARTILLO.
-   - Cámara y atmósfera: ALTURA_OJOS, DISTANCIA_VISION_3D, VISION_CAMARA,
-     BALANCEO_CAMARA, SENSIBILIDAD_BALANCEO, TINTE_GLOBAL_MUNDO, VELOCIDAD_JUEGO.
-   - Multiplicadores y curación: VIDA_INICIAL, VELOCIDAD_CAMINAR,
-     MULTIPLICADOR_DANO_JUGADOR, MULTIPLICADOR_DANO_ENEMIGO,
-     MULTIPLICADOR_VIDA_ENEMIGOS, MULTIPLICADOR_VELOCIDAD_ENEMIGO,
-     ESCALA_GLOBAL_ENEMIGOS, VIDA_AL_CAMBIAR_ZONA, VIDA_AL_PARRY, VIDA_POR_BAJA_CERCANA.
-   - Colores listos por nombre: rojo, verde, azul, amarillo, madera, metal, hueso, etc.
+     BORDES_ACTIVOS, MIRA_ACTIVA, ARMA_VISIBLE, ESCALA_ARMA_MANO, TINTE_ARMA_MANO.
+   - Multiplicar y transformar enemigos en 1 línea:
+     * CANTIDAD_COPIAS_ENEMIGOS = 2 o 3 (duplica o triplica patrullas y oleadas).
+     * FORMA_GEOMETRICA_ENEMIGOS = 0 (relieve original), 1 (robots de cubos),
+       2 (drones esféricos con anillos), 3 (cristales octaédricos).
+     * REEMPLAZAR_FIGURA_ENEMIGOS = 0..5, TINTE_GLOBAL_ENEMIGOS = verdeNeon,
+       COLOR_NUCLEO_GLOBAL_ENEMIGOS = cian, FORZAR_ATAQUE_ENEMIGOS = 0..2.
+     * ESTILO_ANIMACION_ENEMIGOS = 0 (normal), 1 (frenética), 2 (flotando),
+       3 (giro 360°), 4 (saltarín) y VELOCIDAD_ANIMACION_ENEMIGOS.
+   - Cámaras, transformaciones y mobiliario global:
+     * MODO_CAMARA = 0 (1ª persona), 1 (3ª persona), 2 (Orbital).
+     * VELOCIDAD_GIRO_OBJETOS (ventiladores/manómetros), INTENSIDAD_SESGADO_VIENTO
+       (shearX en estandartes), ESPEJO_HORIZONTAL_MUNDO, ESCALA_GLOBAL_MUEBLES,
+       TINTE_GLOBAL_MUEBLES.
+   - Ratón 360° y Mando / Gamepad (conectados con Motor_Controles.pde):
+     * GIRO_CON_RATON, SENSIBILIDAD_RATON, INVERTIR_EJE_Y_RATON, RUEDA_CAMBIA_ARMA.
+     * MANDO_ACTIVO, SENSIBILIDAD_MANDO, ZONA_MUERTA_MANDO, INVERTIR_EJE_Y_MANDO.
+   - Modos de prueba: MODO_INVENCIBLE, MUNICION_INFINITA, TODAS_LAS_ARMAS,
+     PUERTA_SIEMPRE_ABIERTA, SALTO_INFINITO, RECARGA_INSTANTANEA, MULTIPLICADOR_CADENCIA_ARMAS.
 
 2. EDITAR UNA ZONA COMPLETA (G_Zona1.pde, H_Zona2.pde, I_Zona3.pde):
-   Cada zona tiene bloques ordenados: configurar, entorno, iluminacion, instalaciones,
-   objetos y enemigos.
    - Paredes y suelos:
        pared(5, 3);                          // Textura por defecto
        pared(5, 3, verde);                   // Pared de color sólido
        pared(5, 3, TEXTURA_DEFAULT, rojo);   // Textura por defecto teñida de rojo
-       pared(5, 3, "muro-capilla.png", azul);// Otra textura con tinte
-       suelo(5, 3, dorado);                  // Cambia color o textura de una baldosa
-   - Lámparas e instalaciones en muros:
-       lampara(7, 3, rojo);                  // Luz en (x, y) con color
-       lampara(7, 3, 0, -12, #FFD480);       // Con desplazamiento fino
-       instalacion(6, 5, CARA_NORTE, true, true, grisMetal, rojo, #882628, 1.0);
-   - Objetos y modelos compuestos:
-       mesa(7, 3, verde);                    // Mesa verde
-       mesa(7, 3, verde, 1.3, 45);           // Verde, tamaño 1.3x y girada 45°
-       mesaYLibro(7, 3, cafe, rojo);         // Mesa y libro ya colocados juntos
-       escritorioCompleto(2, 1);             // Mesa + silla + taza + expediente + lámpara
-       estanteriaLlena(4, 1);                // Estantería con cajas y archivadores
+       suelo(5, 3, dorado);                  // Cambia color de una baldosa
+   - Lámparas, muebles y enemigos:
+       lampara(7, 3, verdeNeon, 1.6);
+       mesa(7, 3, verde, 1.3, 45);
+       mesaYLibro(7, 3, cafe, rojo);
+       escritorioCompleto(2, 1);
+       acechador(8, 5, morado, 1.4);
 
 3. RESTO DE PESTAÑAS EDITABLES:
-   - B_Armas.pde     : Daño, cadencia, cargador y alcance de armas y martillo.
-   - C_Efectos2D.pde : Minimapa, pulso de sonda, bordes, mira y HUD.
+   - B_Armas.pde     : Daño, cadencia, cargador y alcance de las 7 armas y martillo.
+   - C_Efectos2D.pde : Minimapa, pulso de sonda, bordes, mira y paneles HUD.
    - D_Efectos3D.pde : Orbes, trazos, explosiones, sangre, lluvia, luces y rejillas.
-   - E_Enemigos.pde  : Vida, velocidad, escala, colores, ataques y animaciones.
-   - F_Modelos.pde   : Modelos 3D base y construcción de tubos/vísceras.
+   - E_Enemigos.pde  : Vida, velocidad, escala, colores, ataques y animaciones base.
+   - F_Modelos.pde   : Catálogo de 28 muebles/objetos y generadores de tubos/vísceras.

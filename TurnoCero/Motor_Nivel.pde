@@ -54,7 +54,12 @@ class Nivel {
     for (Colocacion sitio : diseno.objetos) {
       objetos.add(new Objeto(sitio.tipo, mapa.centroX(sitio.columna), mapa.centroZ(sitio.fila)));
     }
-    if (ENEMIGOS_ACTIVOS) for (Colocacion sitio : diseno.patrulla) ponerEnemigo(sitio);
+    if (ENEMIGOS_ACTIVOS) {
+      int copias = constrain(CANTIDAD_COPIAS_ENEMIGOS, 1, 8);
+      for (Colocacion sitio : diseno.patrulla) {
+        for (int c = 0; c < copias; c++) ponerEnemigoDesplazado(sitio, c);
+      }
+    }
     escena = conGraficos ? new EscenaNivel(this) : null;
   }
 
@@ -74,7 +79,25 @@ class Nivel {
   }
 
   Enemigo ponerEnemigo(Colocacion ficha) {
-    Enemigo enemigo = new Enemigo(ficha.tipo, mapa.centroX(ficha.columna), mapa.centroZ(ficha.fila),
+    return ponerEnemigoDesplazado(ficha, 0);
+  }
+
+  // Permite multiplicar enemigos (CANTIDAD_COPIAS_ENEMIGOS) ubicando copias extra en suelo libre cercano
+  Enemigo ponerEnemigoDesplazado(Colocacion ficha, int indiceCopia) {
+    float cx = mapa.centroX(ficha.columna), cz = mapa.centroZ(ficha.fila);
+    if (indiceCopia > 0) {
+      float angulo = indiceCopia * 2.39996; // Ángulo áureo para distribuir copias alrededor
+      for (float dist = 26; dist <= 96; dist += 18) {
+        float px = cx + cos(angulo) * dist;
+        float pz = cz + sin(angulo) * dist;
+        if (mapa.libre(px, pz, 18) && dist(px, pz, jugador != null ? jugador.movimiento.x : -9999, jugador != null ? jugador.movimiento.z : -9999) > 65) {
+          cx = px;
+          cz = pz;
+          break;
+        }
+      }
+    }
+    Enemigo enemigo = new Enemigo(ficha.tipo, cx, cz,
       ficha.colorCuerpo, ficha.escala, ficha.vidaCustom, ficha.velocidadCustom);
     enemigos.add(enemigo);
     return enemigo;
@@ -193,7 +216,16 @@ class Nivel {
   }
 
   void lanzarOleada() {
-    grupoActual = diseno.oleadas.get(oleada);
+    Colocacion[] base = diseno.oleadas.get(oleada);
+    int copias = constrain(CANTIDAD_COPIAS_ENEMIGOS, 1, 8);
+    if (copias <= 1) {
+      grupoActual = base;
+    } else {
+      grupoActual = new Colocacion[base.length * copias];
+      for (int i = 0; i < base.length; i++) {
+        for (int c = 0; c < copias; c++) grupoActual[i * copias + c] = base[i];
+      }
+    }
     siguienteRefuerzo = 0;
     retrasoRefuerzo = 0;
     oleada++;
@@ -219,10 +251,11 @@ class Nivel {
     retrasoRefuerzo -= dt;
     if (retrasoRefuerzo > 0) return;
 
-    Enemigo refuerzo = ponerEnemigo(grupoActual[siguienteRefuerzo]);
+    int copias = constrain(CANTIDAD_COPIAS_ENEMIGOS, 1, 8);
+    Enemigo refuerzo = ponerEnemigoDesplazado(grupoActual[siguienteRefuerzo], siguienteRefuerzo % copias);
     refuerzo.deOleada = true;
     siguienteRefuerzo++;
-    retrasoRefuerzo = 0.62;
+    retrasoRefuerzo = 0.62 / sqrt(copias);
   }
 
   int reabastecerArma() {

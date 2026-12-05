@@ -139,6 +139,50 @@ int   VIDA_AL_CAMBIAR_ZONA      = 35;
 int   VIDA_AL_PARRY             = 8;
 int   VIDA_POR_BAJA_CERCANA     = 5;
 
+// ----------------------------------------------------------------------------
+// 6. MULTIPLICAR ENEMIGOS, CAMBIAR SUS FORMAS, COLORES, ATAQUES Y ANIMACIONES
+// ----------------------------------------------------------------------------
+int   CANTIDAD_COPIAS_ENEMIGOS      = 1;       // 1 = normal, 2 = doble de enemigos, 3 = triple (horda)
+int   REEMPLAZAR_FIGURA_ENEMIGOS    = -1;      // -1 = normal, 0..5 = todos usan esa silueta (ej: 2 = todos Vigías)
+int   FORMA_GEOMETRICA_ENEMIGOS     = 0;       // 0 = relieve 3D original, 1 = robots de cubos, 2 = orbes/drones esféricos, 3 = cristales piramidales
+boolean APLICAR_FORMA_A_JEFES       = false;   // true = los jefes también usan FORMA_GEOMETRICA_ENEMIGOS
+int   TINTE_GLOBAL_ENEMIGOS         = DEFAULT; // Ej: verdeNeon, rojo, morado, dorado (DEFAULT = original)
+int   COLOR_NUCLEO_GLOBAL_ENEMIGOS  = DEFAULT; // Ej: cian, amarillo (DEFAULT = núcleo original)
+int   FORZAR_ATAQUE_ENEMIGOS        = -1;      // -1 = normal, 0 = todos golpean, 1 = todos embisten, 2 = todos lanzan orbes
+int   ESTILO_ANIMACION_ENEMIGOS     = 0;       // 0 = marcha normal, 1 = frenética, 2 = flotando/espectral, 3 = giro 360°, 4 = saltarín
+float VELOCIDAD_ANIMACION_ENEMIGOS  = 1.0;     // 1.0 = ritmo normal de brazos/piernas, 2.0 = el doble de rápido
+
+// ----------------------------------------------------------------------------
+// 7. CÁMARAS EXTRA (F3), TRANSFORMACIONES EN VIVO, MOBILIARIO Y ARMAS
+// ----------------------------------------------------------------------------
+int   MODO_CAMARA                   = 0;       // 0 = Primera persona, 1 = Tercera persona, 2 = Orbital/Cenital (F3 alterna en vivo)
+float DISTANCIA_TERCERA_PERSONA     = 88;      // Distancia detrás del jugador en modo Tercera Persona
+float VELOCIDAD_GIRO_OBJETOS        = 1.0;     // Velocidad de ventiladores y agujas (0 = quietos, 3.0 = rápido, -1.0 = inverso)
+float INTENSIDAD_SESGADO_VIENTO     = 1.0;     // Intensidad del sesgado (shearX) en estandartes (3.0 = viento fuerte)
+boolean ESPEJO_HORIZONTAL_MUNDO     = false;   // true = refleja horizontalmente toda la vista 3D (modo espejo)
+float ESCALA_GLOBAL_MUEBLES         = 1.0;     // Multiplica el tamaño de todas las mesas, sillas, cajas, etc.
+int   TINTE_GLOBAL_MUEBLES          = DEFAULT; // Pinta todos los muebles de un color (ej: dorado, azul, maderaClara)
+
+// Ajustes rápidos extra de armas
+float MULTIPLICADOR_CADENCIA_ARMAS  = 1.0;     // 2.0 = disparan el doble de rápido
+boolean RECARGA_INSTANTANEA         = false;   // true = las armas recargan sin tiempo de espera
+boolean DISPARO_AUTOMATICO          = true;    // true = mantener pulsado sigue disparando
+float ESCALA_ARMA_MANO              = 1.0;     // Tamaño del arma dibujada en pantalla
+int   TINTE_ARMA_MANO               = DEFAULT; // Color opcional para teñir el arma en pantalla
+
+// ----------------------------------------------------------------------------
+// 8. RATÓN 360° (F4) Y COMPATIBILIDAD CON MANDO / GAMEPAD (Motor_Controles.pde)
+// ----------------------------------------------------------------------------
+boolean GIRO_CON_RATON              = true;    // true = mover el ratón gira la cámara 360° (F4 lo activa/libera en vivo)
+float   SENSIBILIDAD_RATON          = 1.0;     // Velocidad de giro con el ratón (0.4 suave .. 2.5 rápida)
+boolean INVERTIR_EJE_Y_RATON        = false;   // true = invierte mirar arriba/abajo con el ratón
+boolean RUEDA_CAMBIA_ARMA           = true;    // true = rueda cambia de arma, clic der. = Parry, clic central = Martillo
+
+boolean MANDO_ACTIVO                = true;    // true = detecta mandos Xbox, PlayStation o USB/Bluetooth automáticamente
+float   SENSIBILIDAD_MANDO          = 1.0;     // Velocidad de giro con el stick derecho del mando
+float   ZONA_MUERTA_MANDO           = 0.16;    // Zona muerta de los sticks (evita movimiento fantasma)
+boolean INVERTIR_EJE_Y_MANDO        = false;   // true = invierte mirar arriba/abajo con el stick derecho
+
 // Medidas base de cada baldosa del mapa (en unidades 3D)
 final int CELDA     = 82;
 final int ALTO_MURO = 112;

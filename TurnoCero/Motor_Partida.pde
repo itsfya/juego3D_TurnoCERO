@@ -1,8 +1,12 @@
 // ============================================================================
-// MOTOR DE PARTIDA Y AUDIO SINTETIZADO
+// MOTOR DE PARTIDA Y AUDIO SINTETIZADO (Ciclo de juego, Delta-Time y Render)
 // ============================================================================
+// Coordina la inicialización OpenGL (P3D), la máquina de estados del juego,
+// el cálculo de paso temporal acotado (dt), el bucle híbrido 3D -> 2D y la
+// síntesis matemática de sonido PCM en memoria RAM (javax.sound.sampled).
 
 class Partida {
+  // Inicializa contexto gráfico, texturas UV normalizadas, audio y controles
   void iniciar() {
     surface.setTitle("Turno Cero: Filo del Abismo");
     frameRate(60);
@@ -15,6 +19,7 @@ class Partida {
     if (!AUDIO_ACTIVO) audio.silencio = true;
     balance.cargar();
     interfaz = new Interfaz();
+    controles.iniciar();
     nuevaPartida();
     estado = MENU;
     ultimoCuadro = millis();
@@ -38,6 +43,7 @@ class Partida {
     marcador.titulo("SECTOR " + (indice + 1), nivel.diseno.zona.nombreZona, 2.4);
   }
 
+  // Calcula el tiempo real transcurrido entre cuadros (acotado a máx. 40 ms)
   float segundosDesdeUltimoCuadro() {
     int ahora = millis();
     float dt = constrain((ahora - ultimoCuadro) * 0.001, 0, 0.04);
@@ -45,7 +51,9 @@ class Partida {
     return dt;
   }
 
+  // Actualiza controles externos (mando/ratón), físicas, IA y partículas
   void actualizar(float dt) {
+    controles.actualizar(dt);
     procesarInicio();
 
     if (estado == JUEGO) {
@@ -62,6 +70,7 @@ class Partida {
     audio.ambiente(estado == MENU || estado == JUEGO, estado == JUEGO && nivel.puesto.activo);
   }
 
+  // Ciclo híbrido: Fase 1 (Mundo 3D con Z-Buffer y Perspectiva) -> Fase 2 (HUD 2D)
   void dibujar() {
     if (estado == MENU || estado == AJUSTES || estado == INVENTARIO ||
         (estado == EDICION && volverDesdeEdicion == MENU)) {
@@ -72,9 +81,13 @@ class Partida {
     background(nivel.cielo);
     hint(ENABLE_DEPTH_TEST);
     perspective(jugador.movimiento.campoVisual(), width / float(height), 3, DISTANCIA_VISION_3D);
+    pushMatrix();
+    if (ESPEJO_HORIZONTAL_MUNDO) scale(-1, 1, 1); // Opción de espejo global de la escena 3D
     jugador.movimiento.camara();
     nivel.escena.dibujar();
+    if (MODO_CAMARA != 0 && !nivel.puesto.activo) jugador.dibujarAvatar3D();
     for (Efecto efecto : efectos) efecto.dibujar();
+    popMatrix();
     interfaz.dibujar();
   }
 
@@ -89,16 +102,7 @@ class Partida {
     estado = nuevo;
     teclas.clear();
     disparoRaton = false;
-    boolean activo = nuevo == JUEGO;
-    Object ventana = surface.getNative();
-    if (ventana instanceof GLWindow) {
-      GLWindow gl = (GLWindow) ventana;
-      gl.runOnEDTIfAvail(false, () -> gl.setPointerVisible(!activo));
-    } else if (activo) {
-      noCursor();
-    } else {
-      cursor();
-    }
+    controles.sincronizarPuntero();
   }
 }
 

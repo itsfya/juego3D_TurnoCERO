@@ -443,12 +443,14 @@ class Iluminacion {
     }
   }
 
+  // Modelo completo de iluminación OpenGL (Ambiental + Difusa Direccional + 4 Focos Puntuales + Especular)
   void encender() {
     int fria = nivel.zona.colorLuzFria;
     lightFalloff(1, 0, 0);
     lightSpecular(0, 0, 0);
     ambientLight(29 + brilloEscena, 27 + brilloEscena, 37 + brilloEscena);
     directionalLight(red(fria), green(fria), blue(fria), .68, .52, -.49);
+    // Atenuación cuadrática y componente especular metálica para luces puntuales
     lightFalloff(1, .0024, .000037);
     lightSpecular(110, 82, 83);
     for (int k = 0; k < 4 && cercanos[k] >= 0; k++) {
@@ -476,6 +478,7 @@ class Iluminacion {
     }
   }
 
+  // Desactiva la máscara de escritura Z para superponer sombras suaves sin artefactos de recorte
   void sombras() {
     if (balance.sombra.valor == 0) return;
     pushStyle();

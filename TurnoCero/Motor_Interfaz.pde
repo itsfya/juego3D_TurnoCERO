@@ -214,7 +214,7 @@ void chapaArma(float ancho, float largo) {
 
 void dibujarArsenal(int tipo, float disparo, float carga) {
   float a = configArmas.anchos[tipo], y = -configArmas.largos[tipo];
-  int acento = configArmas.luces[tipo];
+  int acento = TINTE_ARMA_MANO != DEFAULT ? TINTE_ARMA_MANO : configArmas.luces[tipo];
   noStroke();
   for (int lado = -1; lado <= 1; lado += 2) {
     pushMatrix();
@@ -629,14 +629,16 @@ class HUD {
 
   void armaEnPantalla() {
     if (!ARMA_VISIBLE || !efectos2D.armaVisible) return;
+    if (MODO_CAMARA != 0 && !nivel.puesto.activo) return;
     if (!ARMAS_DE_FUEGO && jugador.martillo <= 0) return;
+    float escArma = efectos2D.escalaArmaPantalla * max(0.2, ESCALA_ARMA_MANO);
 
     if (jugador.martillo > 0) {
       float fase = 1 - jugador.martillo / (jugador.comboMartillo == 3 ? 0.44 : 0.29);
       pushMatrix();
       translate(width * 0.61 + cos(fase * PI) * 90, height + 22 - sin(fase * PI) * 60);
       rotate(-0.22 - sin(fase * PI) * 0.98);
-      scale(efectos2D.escalaArmaPantalla);
+      scale(escArma);
       fill(efectos2D.colorMartilloMango);  rect(-12, -189, 24, 207);
       fill(efectos2D.colorMartilloFilo);   rect(-8, -195, 8, 207);
       fill(efectos2D.colorMartilloCabeza); rect(-38, -226, 85, 46);
@@ -657,7 +659,7 @@ class HUD {
     translate(width / 2 + sin(jugador.movimiento.paso * 0.5) * 7 * b + recarga * 45 + seguimiento * 97,
       height + 3 + abs(sin(jugador.movimiento.paso)) * 6 * b + disparo * 25 + recarga * 126);
     rotate(recarga * 0.34 + seguimiento * 0.20);
-    scale(efectos2D.escalaArmaPantalla);
+    scale(escArma);
     dibujarArsenal(tipo, disparo, arma.balas / float(arma.capacidad));
     popMatrix();
   }
@@ -669,6 +671,7 @@ class Interfaz {
   final int tonoPapel = #EEE4D9, tonoGris = #BBB3AD, tonoNaranja = #E6B282, tonoFondo = #19161C;
   final HUD indicadores = new HUD();
 
+  // Restablece proyección 2D ortogonal desactivando Z-Buffer y luces 3D para dibujar el HUD encima
   void dibujar() {
     hint(DISABLE_DEPTH_TEST);
     noLights();
@@ -826,7 +829,7 @@ float botonX() { return estado == MENU ? 58 : width / 2.0 - 137; }
 float botonY() { return estado == MENU ? 428 : height / 2.0 + 65; }
 float botonAncho() { return estado == MENU ? 240 : 274; }
 
-// Controles de teclado y ratón
+// Controles de teclado, ratón 360° y rueda (conectados con Motor_Controles.pde)
 void keyPressed() {
   boolean repetida = keyEvent != null && keyEvent.isAutoRepeat();
   if (key == ESC) {
@@ -836,6 +839,8 @@ void keyPressed() {
   }
   if (repetida) return;
   if (keyCode == KeyEvent.VK_F2) { alternarPanelBalance(); return; }
+  if (keyCode == KeyEvent.VK_F3 && estado == JUEGO) { controles.ciclarModoCamara(); return; }
+  if (keyCode == KeyEvent.VK_F4) { controles.alternarCapturaRaton(); return; }
   if (estado == EDICION) { teclaBalance(keyCode); return; }
   if (estado == AJUSTES) { teclaAjustes(); return; }
   if ((estado == MENU || estado == PAUSA) && keyCode == KeyEvent.VK_O) { abrirAjustes(); return; }
@@ -848,7 +853,12 @@ void keyPressed() {
     jugador.elegirArma(key - '1');
     return;
   }
-  if (estado == JUEGO) teclaPartida(keyCode);
+  if (estado == JUEGO) {
+    if (!DISPARO_AUTOMATICO && keyCode == KeyEvent.VK_SPACE && ARMAS_DE_FUEGO) {
+      jugador.arma().disparar(jugador.seleccion);
+    }
+    teclaPartida(keyCode);
+  }
   else if (estado != INVENTARIO && (key == ENTER || key == RETURN || keyCode == KeyEvent.VK_ENTER)) iniciarPendiente = true;
 }
 
@@ -886,10 +896,15 @@ void teclaAjustes() {
 void keyReleased() { teclas.remove(keyCode); }
 
 void mousePressed() {
+  if (controles.botonRatonPresionado(mouseButton)) return;
   if (mouseButton != LEFT) return;
   switch (estado) {
   case EDICION:    clicBalance(); break;
-  case JUEGO:      if (nivel.puesto.activo) nivel.puesto.apuntar(mouseX, mouseY); disparoRaton = true; break;
+  case JUEGO:
+    if (nivel.puesto.activo) nivel.puesto.apuntar(mouseX, mouseY);
+    if (DISPARO_AUTOMATICO) disparoRaton = true;
+    else if (ARMAS_DE_FUEGO) jugador.arma().disparar(jugador.seleccion);
+    break;
   case AJUSTES:    clicAjustes(); break;
   case INVENTARIO: break;
   default:
@@ -900,8 +915,9 @@ void mousePressed() {
 }
 
 void mouseReleased() { if (mouseButton == LEFT) disparoRaton = false; }
-void mouseMoved() { if (estado == JUEGO && nivel.puesto.activo) nivel.puesto.apuntar(mouseX, mouseY); }
-void mouseDragged() { mouseMoved(); }
+void mouseMoved() { controles.moverRaton(mouseX, mouseY); }
+void mouseDragged() { controles.moverRaton(mouseX, mouseY); }
+void mouseWheel(processing.event.MouseEvent evento) { controles.ruedaRaton(evento.getCount()); }
 
 void clicAjustes() {
   if (interfaz.sobre(185, 215, 670, 209)) {

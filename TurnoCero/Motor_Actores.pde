@@ -35,9 +35,69 @@ class Jugador {
     for (Arma arma : armas) arma.actualizar(dt);
 
     movimiento.actualizar(dt);
-    if (ARMAS_DE_FUEGO && (teclas.contains(KeyEvent.VK_SPACE) || disparoRaton)) {
+    boolean gatilloContinuo = teclas.contains(KeyEvent.VK_SPACE) || disparoRaton || controles.disparoMandoActivo;
+    if (ARMAS_DE_FUEGO && DISPARO_AUTOMATICO && gatilloContinuo) {
       arma().disparar(seleccion);
     }
+  }
+
+  // Dibuja el modelo 3D articulado del jugador cuando se usa Cámara en 3ª Persona u Orbital (F3)
+  void dibujarAvatar3D() {
+    pushStyle();
+    pushMatrix();
+    float bob = abs(sin(movimiento.paso * 0.5)) * 2.2;
+    float agachado = sin(PI * constrain(movimiento.desliz / TIEMPO_DESLIZ, 0, 1)) * 18;
+    translate(movimiento.x, -movimiento.elevacion + agachado, movimiento.z);
+    rotateY(-movimiento.giro + PI);
+
+    float marcha = sin(movimiento.paso * 0.5) * (abs(movimiento.vx) + abs(movimiento.vz) > 4 ? 0.52 : 0);
+    int colorAbrigo = ventanaParry > 0 ? #3A6B88 : #2B2D35;
+    int colorArmadura = #4B5059;
+    int colorVisor = contraHasta > reloj ? #75E3B2 : #E04848;
+
+    // Piernas articuladas
+    for (int lado = -1; lado <= 1; lado += 2) {
+      pushMatrix();
+      translate(lado * 5.5, -24, 0);
+      rotateX(lado * marcha);
+      luzCaja(0, 11, 0, 6.5, 22, 7.5, #1D2026);
+      popMatrix();
+    }
+    // Torso, gabardina táctica y hombreras
+    luzCaja(0, -37 + bob * 0.4, 0, 18, 24, 11, colorAbrigo);
+    luzCaja(0, -40 + bob * 0.4, 0, 22, 9, 13, colorArmadura);
+    // Cabeza con casco industrial y visor emisivo
+    pushMatrix();
+    translate(0, -54 + bob * 0.5, 0);
+    rotateX(-movimiento.inclinacion * 0.65);
+    luzCaja(0, 0, 0, 12, 11, 12, #363A42);
+    luzCaja(0, -4.5, 0, 14.5, 4, 14.5, #252830);
+    luzCaja(0, 0, 6.2, 8.5, 2.6, 1.5, colorVisor);
+    popMatrix();
+
+    // Brazo derecho y arma equipada en 3D
+    pushMatrix();
+    translate(10.5, -41 + bob * 0.4, 3);
+    rotateX(-movimiento.inclinacion * 0.75 + (martillo > 0 ? -0.9 : 0));
+    luzCaja(0, 0, 6, 5, 5.5, 14, colorArmadura);
+    int acentoArma = TINTE_ARMA_MANO != DEFAULT ? TINTE_ARMA_MANO : configArmas.luces[seleccion];
+    luzCaja(0, -1, 16, 4.2, 5.2, 18, #20232B);
+    luzCaja(0, -2.8, 17, 2.4, 1.6, 14, acentoArma);
+    popMatrix();
+
+    // Halo de escudo cuando el parry está activo
+    if (ventanaParry > 0) {
+      noFill();
+      stroke(#6AE8FF, 190);
+      strokeWeight(2);
+      pushMatrix();
+      translate(0, -36, 0);
+      rotateX(HALF_PI);
+      ellipse(0, 0, 42, 42);
+      popMatrix();
+    }
+    popMatrix();
+    popStyle();
   }
 
   boolean guardiaActiva() { return energiaEscudo >= 2; }
@@ -164,11 +224,39 @@ class Movilidad {
     return nivel.puesto.activo ? nivel.puesto.angulos() : new PVector(giro, inclinacion);
   }
 
+  // Configura la matriz de vista 3D según MODO_CAMARA:
+  //   0 = Primera Persona (FPS), 1 = Tercera Persona con colisión de muro, 2 = Orbital/Cenital
   void camara() {
     float horizontal = cos(inclinacion);
     float altura = ojo();
-    camera(x, altura, z, x + sin(giro) * horizontal,
-      altura + sin(inclinacion), z - cos(giro) * horizontal, 0, 1, 0);
+    int modo = nivel.puesto.activo ? 0 : constrain(MODO_CAMARA, 0, 2);
+
+    if (modo == 0) {
+      camera(x, altura, z, x + sin(giro) * horizontal,
+        altura + sin(inclinacion), z - cos(giro) * horizontal, 0, 1, 0);
+    } else if (modo == 1) {
+      float distMax = max(35, DISTANCIA_TERCERA_PERSONA);
+      float dirX = -sin(giro) * horizontal, dirZ = cos(giro) * horizontal;
+      float distReal = distMax;
+      for (float d = 18; d <= distMax; d += 10) {
+        if (!nivel.mapa.libre(x + dirX * d, z + dirZ * d, 9)) {
+          distReal = max(16, d - 10);
+          break;
+        }
+      }
+      float camX = x + dirX * distReal;
+      float camY = altura - 22 - sin(inclinacion) * distReal * 0.55;
+      float camZ = z + dirZ * distReal;
+      camera(camX, camY, camZ,
+        x + sin(giro) * 28, altura + 6 + sin(inclinacion) * 24, z - cos(giro) * 28, 0, 1, 0);
+    } else {
+      float anguloOrbita = giro + sin(reloj * 0.35) * 0.22;
+      float radioOrb = 135;
+      float camX = x - sin(anguloOrbita) * radioOrb;
+      float camY = altura - 155;
+      float camZ = z + cos(anguloOrbita) * radioOrb;
+      camera(camX, camY, camZ, x, altura + 14, z, 0, 1, 0);
+    }
   }
 
   void actualizar(float dt) {
@@ -181,8 +269,16 @@ class Movilidad {
     mover(dt);
   }
 
-  float avance()  { return (teclas.contains(KeyEvent.VK_W) ? 1 : 0) - (teclas.contains(KeyEvent.VK_S) ? 1 : 0); }
-  float lateral() { return (teclas.contains(KeyEvent.VK_D) ? 1 : 0) - (teclas.contains(KeyEvent.VK_A) ? 1 : 0); }
+  // Combina entrada digital (WASD) con el stick izquierdo analógico del mando
+  float avance() {
+    float teclado = (teclas.contains(KeyEvent.VK_W) ? 1 : 0) - (teclas.contains(KeyEvent.VK_S) ? 1 : 0);
+    return constrain(teclado + controles.avanceMando(), -1, 1);
+  }
+
+  float lateral() {
+    float teclado = (teclas.contains(KeyEvent.VK_D) ? 1 : 0) - (teclas.contains(KeyEvent.VK_A) ? 1 : 0);
+    return constrain(teclado + controles.lateralMando(), -1, 1);
+  }
 
   void saltar() {
     if (!PERMITIR_SALTAR || nivel.puesto.activo || nivel.mapa.bajoReja(x, z)) return;
@@ -302,7 +398,14 @@ class Arma {
   }
 
   void recargar(boolean rapida) {
-    if (recarga > 0 || balas == capacidad || reserva <= 0) return;
+    if (recarga > 0 || balas == capacidad || (!MUNICION_INFINITA && reserva <= 0)) return;
+    if (RECARGA_INSTANTANEA) {
+      int carga = MUNICION_INFINITA ? capacidad - balas : min(capacidad - balas, reserva);
+      balas += carga;
+      if (!MUNICION_INFINITA) reserva -= carga;
+      audio.tocar("recarga");
+      return;
+    }
     duracionRecarga = recargaNormal * (rapida ? 0.46 : 1);
     recarga = duracionRecarga;
     audio.tocar("recarga");
@@ -313,9 +416,9 @@ class Arma {
     if (recarga <= 0) return;
     recarga -= dt;
     if (recarga <= 0) {
-      int carga = min(capacidad - balas, reserva);
+      int carga = MUNICION_INFINITA ? capacidad - balas : min(capacidad - balas, reserva);
       balas += carga;
-      reserva -= carga;
+      if (!MUNICION_INFINITA) reserva -= carga;
     }
   }
 
@@ -326,7 +429,7 @@ class Arma {
       return;
     }
     if (!MUNICION_INFINITA) balas--;
-    espera = cadencia;
+    espera = cadencia / max(0.1, MULTIPLICADOR_CADENCIA_ARMAS);
     marcador.sacudida = max(marcador.sacudida, tipo == 1 ? 0.09 : 0.044);
     audio.tocar("arma" + tipo);
 
@@ -369,13 +472,27 @@ class Enemigo {
     vida = vidaMaxima;
     radio = cfg.radio * esc;
     alto = cfg.alto * esc;
-    figuraId = constrain(cfg.figura, 0, 5);
-    colorCuerpo = (colorCustom != blanco && colorCustom != DEFAULT) ? colorCustom : cfg.colorCuerpo;
-    colorNucleo = cfg.colorNucleo;
+    int figBase = (tipo < 3 && REEMPLAZAR_FIGURA_ENEMIGOS >= 0) ? REEMPLAZAR_FIGURA_ENEMIGOS : cfg.figura;
+    figuraId = constrain(figBase, 0, 5);
+    int tinteBase = (colorCustom != blanco && colorCustom != DEFAULT) ? colorCustom : cfg.colorCuerpo;
+    colorCuerpo = TINTE_GLOBAL_ENEMIGOS != DEFAULT ? TINTE_GLOBAL_ENEMIGOS : tinteBase;
+    colorNucleo = COLOR_NUCLEO_GLOBAL_ENEMIGOS != DEFAULT ? COLOR_NUCLEO_GLOBAL_ENEMIGOS : cfg.colorNucleo;
     lado = (int(x * 0.035 + z * 0.017) & 1) == 0 ? 1 : -1;
   }
 
-  int modoAtaque() { return cfg.tipoAtaque; }
+  int modoAtaque() {
+    if (tipo < 3 && FORZAR_ATAQUE_ENEMIGOS >= 0 && FORZAR_ATAQUE_ENEMIGOS <= 2) return FORZAR_ATAQUE_ENEMIGOS;
+    return cfg.tipoAtaque;
+  }
+
+  float alcanceEfectivo() {
+    int m = modoAtaque();
+    if (tipo < 3 && FORZAR_ATAQUE_ENEMIGOS >= 0) {
+      if (m == ATAQUE_ORBE) return max(cfg.alcanceAtaque, 310);
+      if (m == ATAQUE_EMBESTIDA) return max(cfg.alcanceAtaque, 145);
+    }
+    return cfg.alcanceAtaque;
+  }
 
   boolean actualizar(float dt) {
     golpe = max(0, golpe - dt);
@@ -423,7 +540,7 @@ class Enemigo {
       return;
     }
 
-    float alcance = cfg.alcanceAtaque;
+    float alcance = alcanceEfectivo();
     float radioAlerta = nivel.puesto.activo ? 940 : 580;
     boolean aLaVista = distancia < radioAlerta && nivel.mapa.veJugador(this);
     if (nivel.puesto.activo && modo != ATAQUE_GOLPE && tipo < 3) {
@@ -774,9 +891,11 @@ class PoseEnemigo {
       java.util.Arrays.fill(lateral, 0);
       return;
     }
-    float ritmo = cfg.ritmoMarcha;
-    float marcha = sin(e.paso * ritmo + e.lado) * e.amplitudPaso;
-    float respirar = sin(reloj * (1.65 + e.tipo * .13) + e.lado);
+    float factorVel = max(0.05, VELOCIDAD_ANIMACION_ENEMIGOS) * (ESTILO_ANIMACION_ENEMIGOS == 1 ? 2.25 : 1.0);
+    float factorAmp = ESTILO_ANIMACION_ENEMIGOS == 1 ? 1.45 : 1.0;
+    float ritmo = cfg.ritmoMarcha * factorVel;
+    float marcha = sin(e.paso * ritmo + e.lado) * e.amplitudPaso * factorAmp;
+    float respirar = sin(reloj * (1.65 + e.tipo * .13) * factorVel + e.lado);
     float preparar = e.cargaVisual();
     float retorno = e.recuperacion / max(.001, e.duracionRecuperacion);
 
@@ -886,9 +1005,17 @@ class CuerpoEnemigo {
 
   void dibujar(Enemigo e) {
     RelieveEnemigo figura = figuraDe(e);
+    boolean anim = ANIMACIONES_ENEMIGOS && e.cfg.animacionActiva && e.vida > 0;
+    float extraY = 0, giroExtra = 0;
+    if (anim) {
+      if (ESTILO_ANIMACION_ENEMIGOS == 2) extraY = 11 + 7 * sin(reloj * 3.4 * max(0.2, VELOCIDAD_ANIMACION_ENEMIGOS) + e.x * 0.05);
+      else if (ESTILO_ANIMACION_ENEMIGOS == 3) giroExtra = reloj * 6.2 * max(0.2, VELOCIDAD_ANIMACION_ENEMIGOS);
+      else if (ESTILO_ANIMACION_ENEMIGOS == 4) extraY = abs(sin(reloj * 5.8 * max(0.2, VELOCIDAD_ANIMACION_ENEMIGOS) + e.x * 0.03)) * 20;
+    }
+
     pushMatrix();
-    translate(e.x, -e.alzada, e.z);
-    rotateY(e.orientacion);
+    translate(e.x, -e.alzada - extraY, e.z);
+    rotateY(e.orientacion + giroExtra);
     pushMatrix();
     if (e.vida <= 0) {
       translate(0, -e.radio * 0.4, 0);
@@ -900,15 +1027,21 @@ class CuerpoEnemigo {
       rotateX(inclinacion);
       rotateZ(balanceo);
     }
-    scale(escala);
-    for (int parte = 0; parte < PARTES_ENEMIGO; parte++) {
-      pushMatrix();
-      pose.aplicar(parte, figura.pivotes[parte]);
-      shape(figura.piezas[parte]);
-      popMatrix();
-    }
-    if (e.vida > 0 && e.aperturaVisual() > 0.45) {
-      figura.dibujarNucleo(e.aperturaVisual(), e.colorNucleo, e.cfg.colorCentroNucleo);
+
+    int formaGeom = (e.tipo < 3 || APLICAR_FORMA_A_JEFES) ? constrain(FORMA_GEOMETRICA_ENEMIGOS, 0, 3) : 0;
+    if (formaGeom > 0) {
+      dibujarFormaAlternativa(e, formaGeom);
+    } else {
+      scale(escala);
+      for (int parte = 0; parte < PARTES_ENEMIGO; parte++) {
+        pushMatrix();
+        pose.aplicar(parte, figura.pivotes[parte]);
+        shape(figura.piezas[parte]);
+        popMatrix();
+      }
+      if (e.vida > 0 && e.aperturaVisual() > 0.45) {
+        figura.dibujarNucleo(e.aperturaVisual(), e.colorNucleo, e.cfg.colorCentroNucleo);
+      }
     }
     popMatrix();
     if (e.vida > 0) {
@@ -919,6 +1052,84 @@ class CuerpoEnemigo {
       e.dibujarCarga();
     }
     popMatrix();
+  }
+
+  // Formas geométricas 3D reemplazables desde A_AjustesRapidos.pde (1=Robot Cubos, 2=Dron Esfera, 3=Cristal)
+  void dibujarFormaAlternativa(Enemigo e, int modoForma) {
+    pushStyle();
+    noStroke();
+    float h = e.altoVisible();
+    float r = e.radio;
+    int colBase = e.golpe > 0 ? #FFB8B0 : (e.colorCuerpo != blanco && e.colorCuerpo != DEFAULT ? e.colorCuerpo : (e.tipo == 1 ? #D97742 : e.tipo == 2 ? #5899D6 : #8C4A52));
+    int colOsc = lerpColor(colBase, #12131A, 0.42);
+    int colNuc = e.colorNucleo;
+
+    if (modoForma == 1) {
+      // Modo 1: Robot / Gólem articulado de bloques cúbicos
+      for (int lado = -1; lado <= 1; lado += 2) {
+        int idxPierna = lado < 0 ? PIERNA_I : PIERNA_D;
+        int idxBrazo  = lado < 0 ? BRAZO_I : BRAZO_D;
+        pushMatrix();
+        translate(lado * r * 0.42, -h * 0.36, 0);
+        rotateX(pose.avance[idxPierna]);
+        luzCaja(0, h * 0.18, 0, r * 0.46, h * 0.36, r * 0.48, colOsc);
+        popMatrix();
+
+        pushMatrix();
+        translate(lado * r * 0.92, -h * 0.72, 0);
+        rotateZ(pose.lateral[idxBrazo]);
+        rotateX(pose.avance[idxBrazo]);
+        luzCaja(0, h * 0.16, 0, r * 0.38, h * 0.36, r * 0.40, colOsc);
+        popMatrix();
+      }
+      luzCaja(0, -h * 0.58, 0, r * 1.25, h * 0.42, r * 0.78, colBase);
+      luzCaja(0, -h * 0.58, r * 0.41, r * 0.48, h * 0.16, 2.5, colNuc);
+      luzCaja(0, -h * 0.88, 0, r * 0.78, h * 0.22, r * 0.74, colBase);
+      luzCaja(0, -h * 0.89, r * 0.39, r * 0.58, h * 0.07, 2.0, colNuc);
+    } else if (modoForma == 2) {
+      // Modo 2: Orbe / Dron esférico levitante con anillos orbitales
+      sphereDetail(12);
+      pushMatrix();
+      translate(0, -h * 0.56, 0);
+      fill(colBase);
+      sphere(r * 0.82);
+      pushMatrix();
+      translate(0, 0, r * 0.65);
+      fill(colNuc);
+      emissive(red(colNuc) * 0.55, green(colNuc) * 0.55, blue(colNuc) * 0.55);
+      sphere(r * 0.30);
+      emissive(0, 0, 0);
+      popMatrix();
+      noFill();
+      stroke(colNuc, 210);
+      strokeWeight(2.2);
+      rotateY(reloj * 2.8 + e.tipo);
+      rotateX(0.65);
+      ellipse(0, 0, r * 2.25, r * 2.25);
+      rotateX(HALF_PI);
+      ellipse(0, 0, r * 1.95, r * 1.95);
+      popMatrix();
+    } else {
+      // Modo 3: Monolito / Cristal octaédrico giratorio
+      pushMatrix();
+      translate(0, -h * 0.55, 0);
+      rotateY(reloj * 2.2 + e.x * 0.02);
+      float rx = r * 0.88, hy = h * 0.48;
+      beginShape(TRIANGLES);
+      for (int k = 0; k < 4; k++) {
+        float a1 = k * HALF_PI, a2 = (k + 1) * HALF_PI;
+        float x1 = cos(a1) * rx, z1 = sin(a1) * rx;
+        float x2 = cos(a2) * rx, z2 = sin(a2) * rx;
+        fill(k % 2 == 0 ? colBase : colOsc);
+        vertex(0, -hy, 0); vertex(x1, 0, z1); vertex(x2, 0, z2);
+        fill(k % 2 == 0 ? colOsc : colBase);
+        vertex(0, hy, 0);  vertex(x2, 0, z2); vertex(x1, 0, z1);
+      }
+      endShape();
+      luzCaja(0, 0, 0, r * 0.52, r * 0.52, r * 0.52, colNuc);
+      popMatrix();
+    }
+    popStyle();
   }
 }
 

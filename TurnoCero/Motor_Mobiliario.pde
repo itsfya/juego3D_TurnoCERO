@@ -309,7 +309,7 @@ class MuebleColocado {
   MuebleColocado(FichaMueble ficha, Mueble mueble, MapaNivel mapa) {
     this.ficha = ficha;
     this.mueble = mueble;
-    escala = max(0.1, catalogoModelos.escalaGlobalMuebles * ficha.escala);
+    escala = max(0.1, catalogoModelos.escalaGlobalMuebles * ESCALA_GLOBAL_MUEBLES * ficha.escala);
     x = mapa.centroX(ficha.columna) + ficha.lado;
     y = -ficha.altura;
     z = mapa.centroZ(ficha.fila) + ficha.frente;

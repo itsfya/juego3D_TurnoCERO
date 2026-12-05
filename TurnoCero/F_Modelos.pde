@@ -92,7 +92,9 @@ class CatalogoModelos {
   }
 
   int elegir(int custom, int base) {
-    return custom != DEFAULT ? custom : base;
+    if (custom != DEFAULT) return custom;
+    if (TINTE_GLOBAL_MUEBLES != DEFAULT) return TINTE_GLOBAL_MUEBLES;
+    return base;
   }
 
   void mesa(Mueble m, int sector, int custom) {

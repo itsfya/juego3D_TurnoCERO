@@ -313,11 +313,11 @@ class Estandartes {
         float x = nivel.mapa.centroX(c), z = nivel.mapa.centroZ(f);
         if (dist(x, z, jugador.movimiento.x, jugador.movimiento.z) > 980) continue;
         float y = nivel.zona.esZonaExterior ? -109 : -143;
-        float sesgo = sin(reloj * 1.9 + c + f) * (nivel.zona.esZonaExterior ? 0.11 : 0.045);
+        float sesgo = sin(reloj * 1.9 + c + f) * (nivel.zona.esZonaExterior ? 0.11 : 0.045) * INTENSIDAD_SESGADO_VIENTO;
         pushMatrix();
         translate(x, y, z);
-        if (c == 13) scale(-1, 1, 1); // Transformación de espejo en pares simétricos
-        shearX(sesgo);                // Transformación de sesgado continuo por corriente de aire
+        if (c == 13) scale(-1, 1, 1); // Transformación de espejo horizontal en pares simétricos
+        shearX(sesgo);                // Transformación de sesgado continuo (skew) por corriente de aire
         beginShape(QUADS);
         texture(tela);
         for (int j = 0; j < 5; j++) for (int i = 0; i < 12; i++) {
@@ -565,16 +565,18 @@ class Instalaciones {
         luzCaja(0, y, 3, 17, 5, 5, #514E47);
         luzCaja(0, y, 6, 13, 2, 1.2, tono);
         if (nivel.numero == 0) {
+          // Aguja del manómetro con rotación oscilante basada en tiempo
           pushMatrix();
           shape(esferaPresion);
           translate(0, -67, 6.9);
-          rotateZ(-0.45 + 0.18 * sin(reloj * 2.4 + i));
+          rotateZ(-0.45 + 0.18 * sin(reloj * 2.4 * VELOCIDAD_GIRO_OBJETOS + i));
           luzCaja(0, -3.7, 0, 0.65, 9, 0.65, #532F22);
           popMatrix();
         } else if (nivel.numero == 2) {
+          // Ventilador industrial de 6 aspas con rotación continua (Zona 3)
           pushMatrix();
           translate(0, -35, 6.5);
-          rotateZ(reloj * 1.8 + i);
+          rotateZ(reloj * 1.8 * VELOCIDAD_GIRO_OBJETOS + i);
           noStroke();
           fill(#7A8279);
           for (int k = 0; k < 6; k++) {

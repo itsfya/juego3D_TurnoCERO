@@ -1,177 +1,189 @@
 // ============================================================================
-// MOTOR DE INTERFAZ WEB, HUD 2D COMPLETO, 7 ARMAS, INVENTARIO (I) Y EDITOR (F2)
+// MOTOR DE INTERFAZ Y HUD 2D 1:1 CON Motor_Interfaz.pde (Processing 4)
 // ============================================================================
-// Replica 1:1 la interfaz visual de Processing (Motor_Interfaz.pde):
-//   - Paneles tácticos oscuros con barra de acento, minimapa rotatorio con pulso
-//     de sonda (H), marcador PTS + COMBO, retícula + arco de Parry, hexágonos del
-//     escudo, líneas de impulso, selector visual de las 7 armas detalladas y
-//     animación del Martillo de arco (Q).
-//   - Pantalla de Inventario (I) y Editor de Balance en vivo (F2 / F8 restaurar).
+// Dibuja en el mismo lienzo 2D todas las pantallas originales de Processing:
+//   - MENU       (portada-rito, partículas, Impact "TURNO CERO", EMPEZAR / AJUSTES)
+//   - AJUSTES    (Luz ambiental, Movimiento de cámara, Sonido)
+//   - INVENTARIO (Herramientas, Componente de sector, Saltos y 7 armas con iconos)
+//   - EDICION    (Ajuste en vivo F2 con 6 parámetros, F5 Leer y F8 Restaurar)
+//   - PAUSA / VICTORIA / DERROTA (superpuestos sobre la escena 3D igual que cierre())
+//   - HUD 2D     (misión, minimapa completo, PTS+COMBO, barra de Jefe + Expuesto,
+//                 anuncios, mira con sombra, anillos de guardia/parry, [E] usar,
+//                 panel de vida/campo azul/parry/impulso y 7 armas detalladas)
 
 const $ = id => document.getElementById(id);
-const panel = $("panel"), contenido = $("contenido"), visor = $("visor"), ctx = visor.getContext("2d");
-let juego, escena, activo = false, vistaOverlay = "", ultimo = 0, toque = null;
+const panel = $("panel"), contenido = $("contenido"), barraWeb = $("barraWeb");
+const mundoCanvas = $("mundo"), visor = $("visor"), ctx = visor.getContext("2d");
+
+let escena = null;
+let juego = null;
+let estado = MENU;
+let volverDesdeAjustes = MENU;
+let volverDesdeEdicion = MENU;
+let opcionAjustes = 0;
 let filaBalance = 0;
+let iniciarPendiente = false;
+let ultimo = performance.now();
+let toque = null;
 
-const COLORES_ARMA = ["#A5B8BA", "#D69662", "#6AE4D3", "#FFB86C", "#F98EAA", "#B3E286", "#FF8C66"];
-const ANCHOS_ARMA  = [56, 94, 87, 71, 119, 76, 130];
-const LARGOS_ARMA  = [132, 179, 160, 195, 160, 146, 185];
+// Coordenadas del cursor en el espacio virtual (1040x660 base)
+let ratonVX = 0, ratonVY = 0, escalaUI = 1, anchoUI = 1040, altoUI = 660;
 
-const PARAM_BALANCE = [
-  { clave: "VELOCIDAD_CAMINAR",  etiqueta: "Velocidad al caminar", unidad: " u/s", def: 275, min: 120, max: 600, paso: 15 },
-  { clave: "VENTANA_PARRY_MS",   etiqueta: "Ventana de parry",     unidad: " ms",  def: 280, min: 180, max: 520, paso: 20 },
-  { clave: "DANO_PCT",           etiqueta: "Daño de armas",        unidad: " %",   def: 100, min: 75,  max: 175, paso: 5 },
-  { clave: "INTENSIDAD_LUCES",   etiqueta: "Intensidad de luces",  unidad: " %",   def: 75,  min: 0,   max: 100, paso: 10 },
-  { clave: "INTENSIDAD_SOMBRAS", etiqueta: "Intensidad de sombras",unidad: " %",   def: 72,  min: 0,   max: 100, paso: 10 }
+// Recursos gráficos 2D de Processing: portada y chapa de acero (de muestras.png)
+const imgPortada = new Image();
+imgPortada.src = "portada.png";
+
+const canvasAcero = document.createElement("canvas");
+canvasAcero.width = canvasAcero.height = 160;
+let aceroListo = false;
+{
+  const imMuestras = new Image();
+  imMuestras.onload = () => {
+    if (imMuestras.width >= 480 && imMuestras.height >= 320) {
+      const c = canvasAcero.getContext("2d");
+      c.drawImage(imMuestras, 320, 160, 160, 160, 0, 0, 160, 160);
+      aceroListo = true;
+    }
+  };
+  imMuestras.src = "materiales/muestras.png";
+}
+
+// Viñeta idéntica a HUD.crearSombra() (160x100 con grano sutil)
+const canvasVigneta = (() => {
+  const c = document.createElement("canvas");
+  c.width = 160; c.height = 100;
+  const g = c.getContext("2d"), img = g.createImageData(160, 100);
+  for (let y = 0; y < 100; y++) {
+    for (let x = 0; x < 160; x++) {
+      const dx = (x - 80) / 80, dy = (y - 50) / 50;
+      const borde = limitar((dx * dx + dy * dy - 0.38) * 75, 0, 115);
+      const idx = (y * 160 + x) * 4;
+      img.data[idx] = 11; img.data[idx + 1] = 4; img.data[idx + 2] = 11;
+      img.data[idx + 3] = Math.min(255, Math.round(borde + ((x * 13) ^ (y * 17)) % 5));
+    }
+  }
+  g.putImageData(img, 0, 0);
+  return c;
+})();
+
+// Iconos pixel-art exactos de las 7 armas (Motor_Interfaz.pde líneas 184-192)
+const ICONOS_ARMA = [
+  ["11111111000000", "11111111100000", "01110000000000", "01111100000000", "01110000000000", "11100000000000"],
+  ["00011111111110", "11111111111111", "11111111111100", "11110011100000", "01100000000000", "11000000000000"],
+  ["00000111100000", "00111111111110", "11111111111111", "11011101110000", "00011001000000", "00110000000000"],
+  ["00000011100000", "00111111111111", "11111111111000", "11001100110000", "00011000000000", "00100000000000"],
+  ["00111000111000", "00011111101110", "11111111100011", "11011111101110", "00011000111000", "00110000000000"],
+  ["00011100111100", "01111111111111", "11111111111000", "11011111100000", "00011000100000", "00110000000000"],
+  ["00000111111100", "00111111111111", "11111100001111", "11111100001111", "00111111111100", "01100010000000"]
 ];
-for (const p of PARAM_BALANCE) if (AJUSTES[p.clave] === undefined) AJUSTES[p.clave] = p.def;
 
-$("sector").value = limitar(AJUSTES.NIVEL_INICIAL, 1, 3) - 1;
+const TONO_PAPEL = "#EEE4D9", TONO_GRIS = "#BBB3AD", TONO_NARANJA = "#E6B282", TONO_FONDO = "#19161C";
 
-function sonidoListo() {
+// Preferencias persistentes (equivalente a ajustes.json en Processing)
+function cargarPreferencias() {
   try {
-    const AudioWeb = window.AudioContext || window.webkitAudioContext;
-    if (AudioWeb) { audioJuego ??= new AudioWeb(); audioJuego.resume().catch(() => {}); }
+    const raw = localStorage.getItem("turnoCero_ajustes");
+    if (!raw) return;
+    const cfg = JSON.parse(raw);
+    if (typeof cfg.brillo === "number") AJUSTES.BRILLO_ESCENA = 12 * limitar(Math.round(cfg.brillo / 12), 0, 3);
+    if (typeof cfg.estable === "boolean") AJUSTES.CAMARA_ESTABLE = cfg.estable;
+    if (typeof cfg.silencio === "boolean") {
+      audio.silencio = cfg.silencio;
+      AJUSTES.SONIDO = !cfg.silencio;
+    }
   } catch {}
 }
 
-function iniciar(indice) {
-  sonidoListo();
+function guardarPreferencias() {
   try {
-    escena ??= new Escena($("mundo"));
-    juego = new Partida(indice);
-    escena.cargar(juego);
-    panel.close();
-    vistaOverlay = "";
-    teclas.clear();
-    $("portada").hidden = true;
-    $("juego").hidden = false;
-    activo = true;
-    ultimo = performance.now();
-  } catch (error) {
-    abrir("Compatibilidad", "<p></p>");
-    contenido.querySelector("p").textContent = error.message;
+    localStorage.setItem("turnoCero_ajustes", JSON.stringify({
+      brillo: AJUSTES.BRILLO_ESCENA,
+      estable: AJUSTES.CAMARA_ESTABLE,
+      silencio: audio.silencio
+    }));
+  } catch {}
+}
+
+cargarPreferencias();
+$("sector").value = String(limitar(AJUSTES.NIVEL_INICIAL, 1, 3) - 1);
+$("sector").onchange = e => {
+  AJUSTES.NIVEL_INICIAL = Number(e.target.value) + 1;
+  if (estado === MENU) nuevaPartida();
+};
+
+// Inicialización de escena y partida en estado MENU igual a Partida.iniciar()
+function asegurarEscena() {
+  if (!escena) escena = new Escena(mundoCanvas);
+}
+
+function nuevaPartida() {
+  asegurarEscena();
+  const idx = limitar((Number($("sector").value) || 0), 0, 2);
+  juego = new Partida(idx);
+  juego.onNivelCargado = p => escena.cargar(p);
+  escena.cargar(juego);
+}
+
+try {
+  nuevaPartida();
+} catch (err) {
+  abrirModal("Compatibilidad WebGL", `<p>${err.message}</p>`);
+}
+
+function cambiarEstado(nuevo) {
+  estado = nuevo;
+  teclas.clear();
+  if (juego) juego.disparoRaton = false;
+  if (estado !== JUEGO) controlesWeb.liberarRaton();
+  barraWeb.style.display = estado === MENU ? "flex" : "none";
+  const esTactil = matchMedia("(pointer: coarse)").matches;
+  $("tactil").hidden = !(esTactil && estado === JUEGO);
+}
+
+cambiarEstado(MENU);
+
+function procesarInicio() {
+  if (!iniciarPendiente) return;
+  iniciarPendiente = false;
+  audio.asegurarContexto();
+  if (estado === DERROTA || estado === VICTORIA || !juego) nuevaPartida();
+  if (estado !== JUEGO) cambiarEstado(JUEGO);
+}
+
+function abrirAjustes() {
+  iniciarPendiente = false;
+  volverDesdeAjustes = estado;
+  cambiarEstado(AJUSTES_PANTALLA);
+}
+
+function alternarPanelBalance() {
+  iniciarPendiente = false;
+  if (estado === EDICION) cambiarEstado(volverDesdeEdicion);
+  else if (estado === JUEGO || estado === MENU || estado === PAUSA) {
+    volverDesdeEdicion = estado;
+    cambiarEstado(EDICION);
   }
 }
 
-function abrir(titulo, html) {
-  activo = false;
-  vistaOverlay = "";
+function manejarEscape() {
+  if (panel.open) { panel.close(); return; }
+  if (estado === EDICION) alternarPanelBalance();
+  else if (estado === AJUSTES_PANTALLA) cambiarEstado(volverDesdeAjustes);
+  else if (estado === JUEGO) cambiarEstado(PAUSA);
+  else if (estado === PAUSA || estado === INVENTARIO) cambiarEstado(JUEGO);
+}
+
+// Modales secundarios exclusivos web (QR y descarga de entregables)
+function abrirModal(titulo, html) {
   controlesWeb.liberarRaton();
-  teclas.clear();
-  toque = null;
   contenido.innerHTML = "<h2></h2>" + html;
   contenido.firstChild.textContent = titulo;
   if (!panel.open) panel.showModal();
 }
 
-function volver() {
-  panel.close();
-  vistaOverlay = "";
-  teclas.clear();
-  toque = null;
-  if (!$("juego").hidden && juego && !juego.fin) {
-    activo = true;
-    ultimo = performance.now();
-  }
-}
-
-function portada() {
-  activo = false;
-  vistaOverlay = "";
-  controlesWeb.liberarRaton();
-  panel.close();
-  $("portada").hidden = false;
-  $("juego").hidden = true;
-  juego = null;
-  teclas.clear();
-}
-
-function pausa() {
-  if (!juego || juego.fin) return;
-  abrir("En pausa", '<button id="seguir" class="principal">Continuar</button><button id="invBtn">Inventario (I)</button><button id="f2Btn">Ajuste en vivo (F2)</button><button id="teclas">Controles</button><button id="modAjustes">Ajustes</button><button id="salir">Portada</button>');
-  $("seguir").onclick = volver;
-  $("invBtn").onclick = () => { panel.close(); alternarOverlay("inventario"); };
-  $("f2Btn").onclick = () => { panel.close(); alternarOverlay("balance"); };
-  $("teclas").onclick = ayuda;
-  $("modAjustes").onclick = ajustes;
-  $("salir").onclick = portada;
-}
-
-function alternarOverlay(tipo) {
-  if (!juego || juego.fin) return;
-  if (vistaOverlay === tipo) {
-    vistaOverlay = "";
-    activo = true;
-    ultimo = performance.now();
-  } else {
-    vistaOverlay = tipo;
-    activo = false;
-    controlesWeb.liberarRaton();
-    teclas.clear();
-  }
-}
-
-function ayuda() {
-  abrir("Controles (Teclado, Ratón 360°, Mando y Táctil)", `
-    <p><b>Exploración y Cámara</b><br>WASD camina · Ratón 360° o Flechas giran la vista (<b>F4</b> captura/libera ratón · <b>F3</b> cambia cámara 1ª / 3ª / Orbital). <b>V</b> salta barreras ámbar, <b>C</b> desliza bajo rejas azules, <b>Shift</b> impulsa.</p>
-    <p><b>Combate y Herramientas</b><br>Clic izq. o Espacio dispara · Clic der. o <b>F</b> hace Parry · Clic central o <b>Q</b> Martillo (combo ×3) · Rueda o <b>1–7</b> cambia arma · <b>R</b> recarga · <b>H</b> Sonda · <b>I</b> Inventario · <b>F2</b> Editor en vivo.</p>
-    <p><b>Mando / Gamepad (Xbox, PlayStation, USB)</b><br>Sticks: mover/mirar · <b>RT/RB</b> fuego · <b>LT/LB</b> Parry · <b>A</b> saltar · <b>B</b> deslizar · <b>X</b> usar/recarga · <b>Y</b> arma · <b>L3</b> impulso · <b>R3</b> martillo · <b>D-Pad ↑</b> sonda.</p>
-    <p><b>Pantalla táctil</b><br>Cruceta izquierda para caminar, arrastrar en pantalla para mirar y botones táctiles a la derecha.</p>`);
-}
-
-function ajustes() {
-  abrir("Ajustes y Edición Rápida en Vivo", `
-    <div class="opciones"></div>
-    <p style="margin-top:10px"><label>Campo visual <input id="vision" type="range" min="45" max="100"> <output id="grados"></output></label></p>
-    <p><label>Cámara (F3)
-      <select id="selCamara">
-        <option value="0">1ª Persona (FPS)</option>
-        <option value="1">3ª Persona (Avatar 3D)</option>
-        <option value="2">Orbital / Panorámica</option>
-      </select></label></p>
-    <p><label>Multiplicar enemigos
-      <select id="selCopias">
-        <option value="1">×1 Normal</option>
-        <option value="2">×2 Doble horda</option>
-        <option value="3">×3 Triple horda</option>
-      </select></label></p>
-    <p><label>Forma de enemigos
-      <select id="selForma">
-        <option value="0">Original articulado</option>
-        <option value="1">Robots de cubos 3D</option>
-        <option value="2">Drones orbitales</option>
-        <option value="3">Monolitos giratorios</option>
-      </select></label></p>`);
-
-  const nombres = {
-    GIRO_CON_RATON: "Giro ratón 360°", MANDO_ACTIVO: "Soporte Mando",
-    LUCES: "Luces 3D", BRILLOS: "Halos", SOMBRAS: "Sombras", LLUVIA: "Lluvia",
-    MINIMAPA: "Minimapa 2D", BORDES: "Bordes", MOSTRAR_ARMA: "Ver arma",
-    BALANCEO_CAMARA: "Balanceo", ENEMIGOS: "Enemigos", MOVIMIENTO_ENEMIGO: "IA se mueve",
-    ATAQUES_ENEMIGOS: "IA ataca", ANIMAR_ENEMIGOS: "Animaciones",
-    JEFES: "Jefes", ARMAS_DE_FUEGO: "Armas fuego", SONIDO: "Sonido"
-  };
-
-  for (const [k, nombre] of Object.entries(nombres)) {
-    const label = document.createElement("label"), input = document.createElement("input");
-    input.type = "checkbox"; input.checked = Boolean(AJUSTES[k]);
-    input.onchange = () => { AJUSTES[k] = input.checked; };
-    label.append(input, nombre);
-    contenido.querySelector(".opciones").append(label);
-  }
-  $("vision").value = AJUSTES.VISION_GRADOS; $("grados").value = AJUSTES.VISION_GRADOS + "°";
-  $("vision").oninput = e => { $("grados").value = e.target.value + "°"; AJUSTES.VISION_GRADOS = Number(e.target.value); };
-  $("selCamara").value = String(AJUSTES.MODO_CAMARA || 0);
-  $("selCamara").onchange = e => { AJUSTES.MODO_CAMARA = Number(e.target.value); };
-  $("selCopias").value = String(limitar(AJUSTES.CANTIDAD_COPIAS_ENEMIGOS || 1, 1, 3));
-  $("selCopias").onchange = e => { AJUSTES.CANTIDAD_COPIAS_ENEMIGOS = Number(e.target.value); };
-  $("selForma").value = String(AJUSTES.FORMA_GEOMETRICA_ENEMIGOS || 0);
-  $("selForma").onchange = e => { AJUSTES.FORMA_GEOMETRICA_ENEMIGOS = Number(e.target.value); };
-}
-
-function compartir() {
-  abrir("Compartir el juego", '<p id="nota"></p><canvas id="codigo" hidden></canvas><p><a id="guardar" hidden download="Turno-Cero-QR.png">Descargar QR en PNG</a></p>');
+$("cerrar").onclick = () => panel.close();
+$("compartir").onclick = () => {
+  abrirModal("Compartir el juego por QR", '<p id="nota"></p><canvas id="codigo" hidden></canvas><p><a id="guardar" hidden download="Turno-Cero-QR.png">Descargar QR en PNG</a></p>');
   if (location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname)) {
     $("nota").textContent = "Abre la dirección publicada en Vercel para generar el QR compartible de esa URL.";
     return;
@@ -184,184 +196,111 @@ function compartir() {
   g.fillStyle = "#101515";
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qr.isDark(y, x)) g.fillRect((x + 4) * 8, (y + 4) * 8, 8, 8);
   $("nota").textContent = url; $("guardar").hidden = false; $("guardar").href = c.toDataURL();
-}
+};
 
-$("compartir").onclick = compartir;
-$("ajustes").onclick = ajustes;
-$("ayuda").onclick = ayuda;
-$("entregables").onclick = () => abrir("Entregables del proyecto", `
-  <p>Esta versión web replica en WebGL los 3 sectores completos de Processing. También puedes descargar el código fuente + ejecutable Windows o abrir los manuales:</p>
+$("entregables").onclick = () => abrirModal("Entregables y Manuales", `
+  <p>Esta edición WebGL es idéntica 1:1 a la versión de Processing 4. Aquí puedes abrir los manuales o descargar el paquete completo:</p>
   <p><a href="descargas/TurnoCero-CodigoFuente-y-Ejecutable.zip" download style="color:var(--oro)">⬇ Descargar Código Fuente Processing + Ejecutable Windows (.zip)</a></p>
   <p><a href="descargas/Manual-de-Usuario.pdf" target="_blank" style="color:var(--verde)">📘 Abrir Manual de Usuario (.pdf)</a></p>
   <p><a href="descargas/Manual-Tecnico.pdf" target="_blank" style="color:var(--verde)">🛠 Abrir Manual Técnico (.pdf)</a></p>`);
 
-$("iniciar").onclick = () => iniciar(Number($("sector").value));
-$("cerrar").onclick = () => juego?.fin ? portada() : volver();
-$("pausar").onclick = pausa;
-panel.oncancel = e => { e.preventDefault(); juego?.fin ? portada() : volver(); };
-
-function terminar() {
-  const sigue = juego.fin === "siguiente", victoria = juego.fin === "victoria";
-  abrir(sigue ? "Sector liberado" : victoria ? "Incursión completada" : "Has caído",
-    '<p></p><button class="principal" id="otra"></button><button id="salir">Portada</button>');
-  contenido.querySelector("p").textContent = juego.cfg.nombre + " · " + juego.puntosJuego + " PTS · " + juego.bajas + " bajas";
-  $("otra").textContent = sigue ? "Entrar al siguiente sector" : victoria ? "Nueva campaña" : "Reintentar sector";
-  $("otra").onclick = () => iniciar(sigue ? juego.indice + 1 : victoria ? 0 : juego.indice);
-  $("salir").onclick = portada;
+// ============================================================================
+// UTILIDADES DE DIBUJO 2D ESTILO PROCESSING
+// ============================================================================
+function fuenteTexto(px, bold = false) {
+  ctx.font = `${bold ? "700 " : ""}${px}px "Segoe UI", Arial, sans-serif`;
 }
 
-// ============================================================================
-// EVENTOS DE TECLADO, RATÓN 360° Y PANTALLA TÁCTIL
-// ============================================================================
-addEventListener("keydown", e => {
-  if (vistaOverlay === "inventario") {
-    e.preventDefault();
-    if (e.code === "KeyI" || e.code === "Escape") alternarOverlay("inventario");
-    if (/^Digit[1-7]$/.test(e.code)) juego.cambiar(Number(e.code.slice(-1)) - 1);
-    return;
-  }
-  if (vistaOverlay === "balance") {
-    e.preventDefault();
-    if (e.code === "F2" || e.code === "Escape") { alternarOverlay("balance"); return; }
-    if (e.code === "ArrowUp") filaBalance = (filaBalance + PARAM_BALANCE.length - 1) % PARAM_BALANCE.length;
-    if (e.code === "ArrowDown") filaBalance = (filaBalance + 1) % PARAM_BALANCE.length;
-    const p = PARAM_BALANCE[filaBalance];
-    if (e.code === "ArrowLeft") AJUSTES[p.clave] = limitar(AJUSTES[p.clave] - p.paso, p.min, p.max);
-    if (e.code === "ArrowRight") AJUSTES[p.clave] = limitar(AJUSTES[p.clave] + p.paso, p.min, p.max);
-    if (e.code === "F8") for (const item of PARAM_BALANCE) AJUSTES[item.clave] = item.def;
-    return;
-  }
-  if (!activo) {
-    if (e.code === "Enter" && !panel.open && e.target === document.body) $("iniciar").click();
-    if (e.code === "KeyO" && !panel.open && !$("portada").hidden) ajustes();
-    return;
-  }
-  if (e.code === "F2") { e.preventDefault(); alternarOverlay("balance"); return; }
-  if (e.code === "KeyI") { e.preventDefault(); alternarOverlay("inventario"); return; }
-  if (e.code === "F3") { e.preventDefault(); controlesWeb.ciclarCamara(juego); return; }
-  if (e.code === "F4") { e.preventDefault(); controlesWeb.alternarGiroRaton(visor, juego); return; }
-  if (e.code === "KeyM") { e.preventDefault(); AJUSTES.SONIDO = !AJUSTES.SONIDO; juego.avisar(AJUSTES.SONIDO ? "Sonido activo" : "Silenciado"); return; }
-  e.preventDefault();
-  if (e.code === "Escape") { pausa(); return; }
-  teclas.add(e.code);
-  if (!e.repeat) juego.accion(e.code);
-});
-
-addEventListener("keyup", e => teclas.delete(e.code));
-addEventListener("blur", () => { if (activo) pausa(); });
-document.addEventListener("visibilitychange", () => { if (document.hidden && activo) pausa(); });
-
-visor.addEventListener("contextmenu", e => { if (activo) e.preventDefault(); });
-visor.addEventListener("wheel", e => {
-  if (!activo || !juego || !AJUSTES.RUEDA_CAMBIA_ARMA) return;
-  e.preventDefault();
-  juego.cambiar(juego.arma + (e.deltaY > 0 ? 1 : -1));
-}, { passive: false });
-
-function apuntar(e) {
-  juego.miraX = 2 * e.clientX / innerWidth - 1;
-  juego.miraY = 1 - 2 * e.clientY / innerHeight;
+function fuenteTitulo(px) {
+  ctx.font = `900 ${px}px Impact, "Arial Black", sans-serif`;
 }
 
-visor.onpointerdown = e => {
-  if (vistaOverlay === "balance") {
-    const my = e.clientY, mx = e.clientX;
-    const y0 = 153;
-    const idx = Math.floor((my - y0) / 47);
-    if (idx >= 0 && idx < PARAM_BALANCE.length && mx >= 30 && mx <= 490) {
-      filaBalance = idx;
-      const p = PARAM_BALANCE[idx];
-      AJUSTES[p.clave] = limitar(AJUSTES[p.clave] + (mx < 365 ? -p.paso : p.paso), p.min, p.max);
-    }
-    return;
-  }
-  if (!activo) return;
-  if (e.pointerType === "mouse") {
-    if (e.button === 2) { juego.defensa(); return; }
-    if (e.button === 1) { juego.disparar(true); return; }
-    controlesWeb.solicitarCapturaRaton(visor, juego);
-  }
-  visor.setPointerCapture(e.pointerId);
-  toque = { id: e.pointerId, x: e.clientX, y: e.clientY };
-  if (juego.fija) apuntar(e);
-  if (juego.fija || e.pointerType === "mouse") { juego.disparar(); teclas.add("Space"); }
-};
-
-visor.onpointermove = e => {
-  if (!activo) return;
-  if (juego.fija) { if (e.pointerType === "mouse" || toque) apuntar(e); return; }
-  if (e.pointerType === "mouse" && controlesWeb.moverRatonBloqueado(e, juego, visor)) return;
-  if (toque?.id !== e.pointerId) return;
-  juego.yaw += (e.clientX - toque.x) * 0.006;
-  juego.pitch = limitar(juego.pitch - (e.clientY - toque.y) * 0.006, -0.9, 0.9);
-  toque.x = e.clientX; toque.y = e.clientY;
-};
-
-visor.onpointerup = visor.onpointercancel = () => { toque = null; teclas.delete("Space"); };
-
-for (const b of document.querySelectorAll("[data-key]")) {
-  const k = b.dataset.key;
-  b.onpointerdown = e => {
-    if (!activo) return;
-    e.preventDefault(); b.setPointerCapture(e.pointerId);
-    if (k === "Arma") juego.cambiar(juego.arma + 1);
-    else { teclas.add(k); juego.accion(k); if (k === "Space") juego.disparar(); }
-  };
-  b.onpointerup = b.onpointercancel = () => teclas.delete(k);
+function rectRelleno(x, y, w, h, r = 0) {
+  if (r <= 0) { ctx.fillRect(x, y, w, h); return; }
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+  ctx.fill();
 }
 
-// ============================================================================
-// UTILIDADES DE DIBUJO 2D (7 ARMAS DETALLADAS, MARTILLO, ICONOS Y HUD PROCESSING)
-// ============================================================================
 function quad2D(x1, y1, x2, y2, x3, y3, x4, y4) {
-  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x3, y3); ctx.lineTo(x4, y4); ctx.closePath(); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x3, y3); ctx.lineTo(x4, y4);
+  ctx.closePath();
+  ctx.fill();
 }
 
-function rectRedondeado(x, y, w, h, r = 4) {
-  ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill();
+function hexConAlfa(hex, alfa01) {
+  const [r, g, b] = rgb(hex);
+  return `rgba(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}, ${limitar(alfa01, 0, 1)})`;
 }
 
-function dibujarCanon2D(x, y, w, h, detalle) {
-  ctx.fillStyle = "#25262D"; ctx.fillRect(x - w / 2, y, w, h);
-  ctx.fillStyle = "#72747D"; ctx.fillRect(x - w / 2, y, w, 5); ctx.fillRect(x - w / 2 + 2, y + 8, 2, h - 12);
+function bandaMaterial(x, y, w, h) {
+  if (aceroListo) {
+    ctx.save();
+    ctx.globalAlpha = 0.65;
+    ctx.drawImage(canvasAcero, x, y, w, h);
+    ctx.fillStyle = "rgba(146, 132, 116, 0.35)";
+    ctx.fillRect(x, y, w, h);
+    ctx.restore();
+  } else {
+    ctx.fillStyle = "rgba(146, 132, 116, 0.55)";
+    ctx.fillRect(x, y, w, h);
+  }
+}
+
+function iconoArma(tipo, x, y, escala, tono) {
+  ctx.fillStyle = tono;
+  const pixeles = ICONOS_ARMA[tipo];
+  for (let f = 0; f < pixeles.length; f++) {
+    for (let c = 0; c < pixeles[f].length; c++) {
+      if (pixeles[f][c] === "1") ctx.fillRect(x + c * escala, y + f * escala, escala, escala);
+    }
+  }
+}
+
+function sobreRect(x, y, w, h) {
+  return ratonVX >= x && ratonVX <= x + w && ratonVY >= y && ratonVY <= y + h;
+}
+
+function offsetMenuX() { return Math.max(0, (anchoUI - 1040) * 0.5); }
+function offsetMenuY() { return Math.max(0, (altoUI - 660) * 0.5); }
+
+function botonX() { return estado === MENU ? 58 : anchoUI * 0.5 - 137; }
+function botonY() { return estado === MENU ? offsetMenuY() + 428 : altoUI * 0.5 + 65; }
+function botonAncho() { return estado === MENU ? 240 : 274; }
+function opcionesX() { return estado === MENU ? 309 : anchoUI * 0.5 - 137; }
+function opcionesY() { return estado === MENU ? offsetMenuY() + 428 : botonY() + 55; }
+
+function dibujarBoton(frase, x, y, ancho) {
+  ctx.fillStyle = sobreRect(x, y, ancho, 47) ? "#F7D4AC" : TONO_NARANJA;
+  rectRelleno(x, y, ancho, 47, 3);
+  ctx.fillStyle = TONO_FONDO;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  fuenteTexto(17, true);
+  ctx.fillText(frase, x + ancho * 0.5, y + 23.5);
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+}
+
+// ============================================================================
+// 1. ARMAS 2D EN PRIMERA PERSONA (dibujarArsenal + armaEnPantalla 1:1)
+// ============================================================================
+function dibujarCanon(x, y, w, h, detalle) {
+  ctx.fillStyle = "#25262D"; rectRelleno(x - w * 0.5, y, w, h, 2);
+  ctx.fillStyle = "#72747D"; ctx.fillRect(x - w * 0.5, y, w, 5); ctx.fillRect(x - w * 0.5 + 2, y + 8, 2, h - 12);
   ctx.fillStyle = "#101116"; ctx.fillRect(x - w * 0.27, y + 5, w * 0.54, 6);
   ctx.fillStyle = detalle;   ctx.fillRect(x - 2, y + 15, 4, 9);
 }
 
-// Dibuja con exactitud las 7 armas detalladas de Motor_Interfaz.pde (dibujarArsenal)
-function dibujarArmaDetallada(j, w, h) {
-  const esc = Math.min(w / 1040, h / 660) * 1.02;
-  if (j.martillo > 0) {
-    const fase = 1 - j.martillo / (j.comboMartillo === 3 ? 0.44 : 0.29);
-    ctx.save();
-    ctx.translate(w * 0.61 + Math.cos(fase * Math.PI) * 90 * esc, h + 22 * esc - Math.sin(fase * Math.PI) * 60 * esc);
-    ctx.rotate(-0.22 - Math.sin(fase * Math.PI) * 0.98);
-    ctx.scale(esc, esc);
-    ctx.fillStyle = "#695547"; ctx.fillRect(-12, -189, 24, 207);
-    ctx.fillStyle = "#A99E93"; ctx.fillRect(-8, -195, 8, 207);
-    ctx.fillStyle = "#2D2E35"; ctx.fillRect(-38, -226, 85, 46);
-    ctx.fillStyle = "#888B97"; ctx.fillRect(-33, -224, 74, 8);
-    ctx.fillStyle = "#91E6FF"; ctx.fillRect(-38, -217, 9, 32);
-    ctx.fillStyle = "#5B4545"; for (let i = 0; i < 5; i++) ctx.fillRect(-12, -68 + i * 12, 24, 6);
-    ctx.restore();
-    return;
-  }
+function dibujarArsenal2D(tipo, disparo, carga) {
+  const fila = ARMAS_CFG[tipo];
+  const a = fila[12], y = -fila[13];
+  const acento = AJUSTES.TINTE_ARMA_MANO || fila[11];
 
-  const tipo = j.arma, a = ANCHOS_ARMA[tipo], y = -LARGOS_ARMA[tipo], acento = COLORES_ARMA[tipo];
-  const disparo = j.flash / 0.10;
-  const recarga = j.recarga > 0 ? Math.sin(Math.PI * j.recarga / 0.95) : 0;
-  const seg = j.fija ? j.miraX * 0.5 : 0;
-  const carga = j.cargadores[tipo] / ARMAS[tipo][1];
-
-  ctx.save();
-  ctx.translate(w * 0.5 + (Math.sin(j.pasos * 0.5) * 7 + recarga * 45 + seg * 97) * esc,
-    h + (3 + Math.abs(Math.sin(j.pasos)) * 6 + disparo * 25 + recarga * 126) * esc);
-  ctx.rotate(recarga * 0.34 + seg * 0.20);
-  ctx.scale(esc, esc);
-
-  // Guanteletes tácticos a ambos lados
   for (const lado of [-1, 1]) {
-    ctx.save(); ctx.scale(lado, 1);
+    ctx.save();
+    ctx.scale(lado, 1);
     ctx.fillStyle = "#17171E"; quad2D(127, 0, a * 0.64, -92, 17, -75, 19, 0);
     ctx.fillStyle = "#3C3C42"; quad2D(112, 0, a * 0.69, -54, 33, -43, 42, 0);
     ctx.fillStyle = "#635251"; quad2D(a * 0.75, -54, a * 0.63, -93, 14, -94, 14, -49);
@@ -369,32 +308,56 @@ function dibujarArmaDetallada(j, w, h) {
     ctx.fillStyle = "#28282F"; for (let i = 0; i < 3; i++) ctx.fillRect(a * 0.50, -83 + i * 8, 14, 2);
     ctx.restore();
   }
+
   ctx.fillStyle = "#121217"; quad2D(-a * 0.67, 0, -a * 0.42, y + 21, a * 0.42, y + 21, a * 0.67, 0);
   ctx.fillStyle = "#35373F"; quad2D(-a * 0.49, -12, -a * 0.29, y + 19, a * 0.29, y + 19, a * 0.49, -12);
+
+  // Chapa metálica texturizada con arte.acero
+  if (aceroListo) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(-a * 0.49, -12); ctx.lineTo(-a * 0.29, y + 19);
+    ctx.lineTo(a * 0.29, y + 19); ctx.lineTo(a * 0.49, -12);
+    ctx.closePath();
+    ctx.clip();
+    ctx.globalAlpha = 0.55;
+    ctx.drawImage(canvasAcero, -a * 0.5, y + 19, a, -y - 31);
+    ctx.restore();
+  }
   ctx.fillStyle = "#66666C"; quad2D(-a * 0.43, -14, -a * 0.28, y + 21, -a * 0.23, y + 21, -a * 0.37, -14);
 
   if (tipo === 1) {
-    dibujarCanon2D(-13, y, 19, 52, acento); dibujarCanon2D(13, y, 19, 52, acento);
-    ctx.fillStyle = "#6A3D2A"; ctx.fillRect(-27, y + 45, 54, 47);
+    dibujarCanon(-13, y, 19, 52, acento);
+    dibujarCanon(13, y, 19, 52, acento);
+    ctx.fillStyle = "#6A3D2A"; rectRelleno(-27, y + 45, 54, 47, 3);
     ctx.fillStyle = "#A16442"; for (let i = 0; i < 6; i++) ctx.fillRect(-24, y + 50 + i * 6, 48, 2);
   } else if (tipo === 4) {
-    dibujarCanon2D(0, y + 14, 22, 51, acento);
+    dibujarCanon(0, y + 14, 22, 51, acento);
     for (const lado of [-1, 1]) {
       ctx.fillStyle = "#494358"; quad2D(lado * 13, y + 77, lado * 41, y - 5, lado * 53, y, lado * 39, y + 89);
       ctx.fillStyle = acento; for (let i = 0; i < 4; i++) ctx.fillRect(lado * (34 - i * 2) - 5, y + 8 + i * 14, 10, 3);
     }
   } else if (tipo === 5) {
-    dibujarCanon2D(0, y, 32, 45, acento);
-    ctx.fillStyle = "#535C4A"; ctx.fillRect(-29, y + 39, 58, 61);
-    for (let i = 0; i < 5; i++) { ctx.fillStyle = i % 2 === 0 ? "#939679" : "#34383A"; ctx.fillRect(-26, y + 43 + i * 8, 52, 3); }
+    dibujarCanon(0, y, 32, 45, acento);
+    ctx.fillStyle = "#535C4A"; rectRelleno(-29, y + 39, 58, 61, 3);
+    for (let i = 0; i < 5; i++) {
+      ctx.fillStyle = i % 2 === 0 ? "#939679" : "#34383A";
+      ctx.fillRect(-26, y + 43 + i * 8, 52, 3);
+    }
   } else if (tipo === 6) {
-    dibujarCanon2D(0, y, 57, 68, acento);
+    dibujarCanon(0, y, 57, 68, acento);
     ctx.fillStyle = "#4C3338"; quad2D(-43, y + 66, -23, y + 22, 23, y + 22, 43, y + 66);
     ctx.fillStyle = "#F8855F"; ctx.fillRect(-16, y + 51, 32, 2); ctx.fillRect(-9, y + 57, 18, 4);
-    for (let i = -2; i <= 2; i++) { ctx.fillStyle = i === 0 ? "#FFE4A9" : "#992E46"; ctx.fillRect(i * 11 - 3, y + 72, 6, 38); }
+    for (let i = -2; i <= 2; i++) {
+      ctx.fillStyle = i === 0 ? "#FFE4A9" : "#992E46";
+      ctx.fillRect(i * 11 - 3, y + 72, 6, 38);
+    }
   } else {
-    dibujarCanon2D(0, y, tipo === 3 ? 19 : 30, tipo === 3 ? 76 : 52, acento);
-    if (tipo === 3) { ctx.fillStyle = "#17151B"; ctx.fillRect(-23, y + 70, 46, 33); ctx.fillStyle = acento; ctx.fillRect(-16, y + 73, 32, 3); }
+    dibujarCanon(0, y, tipo === 3 ? 19 : 30, tipo === 3 ? 76 : 52, acento);
+    if (tipo === 3) {
+      ctx.fillStyle = "#17151B"; rectRelleno(-23, y + 70, 46, 33, 3);
+      ctx.fillStyle = acento; ctx.fillRect(-16, y + 73, 32, 3);
+    }
   }
 
   for (let i = 0; i < 4; i++) {
@@ -404,347 +367,905 @@ function dibujarArmaDetallada(j, w, h) {
   ctx.fillStyle = "#15161C"; ctx.fillRect(-a * 0.27, -31, a * 0.54, 12);
   ctx.fillStyle = acento;    ctx.fillRect(-a * 0.22, -27, a * 0.44 * carga, 3);
 
-  if (disparo > 0.45) {
+  if (disparo > 0.56) {
     ctx.fillStyle = tipo >= 2 ? acento : "#FFC47C";
     const p = tipo === 4 ? 18 : 0;
     quad2D(-29, y, -8, y - 13, -p, y - 53, 16, y - 11);
     quad2D(30, y - 12, 12, y - 2, 0, y + 9, -12, y - 9);
     ctx.fillStyle = "#FFF0D6"; ctx.fillRect(-6, y - 19, 12, 21);
   }
+}
+
+function dibujarArmaEnPantalla(j) {
+  if (!AJUSTES.MOSTRAR_ARMA) return;
+  if ((AJUSTES.MODO_CAMARA || 0) !== 0 && !j.nivel.puesto.activo) return;
+  const jug = j.jugador;
+  if (!AJUSTES.ARMAS_DE_FUEGO && jug.martillo <= 0) return;
+  const escArma = Math.max(0.2, AJUSTES.ESCALA_ARMA_MANO || 1);
+
+  if (jug.martillo > 0) {
+    const fase = 1 - jug.martillo / (jug.comboMartillo === 3 ? 0.44 : 0.29);
+    ctx.save();
+    ctx.translate(anchoUI * 0.61 + Math.cos(fase * Math.PI) * 90, altoUI + 22 - Math.sin(fase * Math.PI) * 60);
+    ctx.rotate(-0.22 - Math.sin(fase * Math.PI) * 0.98);
+    ctx.scale(escArma, escArma);
+    ctx.fillStyle = EFECTOS_2D.colorMartilloMango;  ctx.fillRect(-12, -189, 24, 207);
+    ctx.fillStyle = EFECTOS_2D.colorMartilloFilo;   ctx.fillRect(-8, -195, 8, 207);
+    ctx.fillStyle = EFECTOS_2D.colorMartilloCabeza; ctx.fillRect(-38, -226, 85, 46);
+    ctx.fillStyle = "#888B97";                      ctx.fillRect(-33, -224, 74, 8);
+    ctx.fillStyle = EFECTOS_2D.colorMartilloLuz;    ctx.fillRect(-38, -217, 9, 32);
+    ctx.fillStyle = "#5B4545"; for (let i = 0; i < 5; i++) ctx.fillRect(-12, -68 + i * 12, 24, 6);
+    ctx.restore();
+    return;
+  }
+
+  const arma = jug.arma();
+  const tipo = jug.seleccion;
+  const disparo = Math.max(0, arma.espera - arma.cadencia + 0.13) / 0.13;
+  const recarga = arma.recarga > 0 ? Math.sin((Math.PI * arma.recarga) / Math.max(0.01, arma.duracionRecarga)) : 0;
+  const seguimiento = j.nivel.puesto.activo ? (j.nivel.puesto.miraX / escalaUI - anchoUI * 0.5) / anchoUI : 0;
+  const mov = jug.movimiento;
+
+  ctx.save();
+  ctx.translate(
+    anchoUI * 0.5 + Math.sin(mov.paso * 0.5) * 7 + recarga * 45 + seguimiento * 97,
+    altoUI + 3 + Math.abs(Math.sin(mov.paso)) * 6 + disparo * 25 + recarga * 126
+  );
+  ctx.rotate(recarga * 0.34 + seguimiento * 0.20);
+  ctx.scale(escArma, escArma);
+  dibujarArsenal2D(tipo, disparo, arma.balas / arma.capacidad);
   ctx.restore();
 }
 
-// Icono vectorial pequeño de cada una de las 7 armas para la barra inferior derecha
-function dibujarIconoArma(i, x, y, activoArma) {
-  ctx.fillStyle = activoArma ? COLORES_ARMA[i] : "#686B74";
-  ctx.fillRect(x - 10, y - 3, 18 + (i > 1 ? 4 : 0), 4);
-  ctx.fillRect(x - 8, y + 1, 5, 6);
-  if (i === 1) ctx.fillRect(x - 4, y - 5, 14, 2);
-  if (i === 4) { ctx.fillRect(x + 2, y - 7, 3, 12); }
-  if (i === 6) { ctx.fillRect(x - 7, y - 5, 14, 8); }
-}
+// ============================================================================
+// 2. HUD 2D COMPLETO Y MINIMAPA (HUD.hud + minimapa + panelArmas 1:1)
+// ============================================================================
+function dibujarMinimapa(j) {
+  const mapa = j.nivel.mapa;
+  const columnas = mapa.columnas, filas = mapa.filas;
+  const s = Math.min(EFECTOS_2D.minimapaAnchoMax / columnas, EFECTOS_2D.minimapaAltoMax / filas);
+  const x = anchoUI - EFECTOS_2D.minimapaMargenDerecho - columnas * s;
+  const y = EFECTOS_2D.minimapaMargenSuperior;
+  const pad = EFECTOS_2D.minimapaBordeFondo;
 
-// Minimapa táctico 2D con pulso naranja de Sonda (H) y triángulo jugador rotatorio
-function dibujarMinimapa2D(j, w) {
-  const cols = j.nivel.plano[0].length, filas = j.nivel.plano.length;
-  const s = Math.min(132 / cols, 119 / filas);
-  const ox = w - 28 - cols * s, oy = 24, pad = 9;
-
-  ctx.fillStyle = "rgba(14, 23, 37, 0.89)";
-  rectRedondeado(ox - pad, oy - pad, cols * s + pad * 2, filas * s + pad * 2, 4);
+  ctx.fillStyle = hexConAlfa(EFECTOS_2D.minimapaColorFondo, EFECTOS_2D.minimapaOpacidadFondo);
+  rectRelleno(x - pad, y - pad, columnas * s + pad * 2, filas * s + pad * 2, EFECTOS_2D.minimapaRadioEsquinas);
 
   for (let f = 0; f < filas; f++) {
-    for (let c = 0; c < cols; c++) {
-      const tile = j.nivel.plano[f][c];
-      ctx.fillStyle = tile === "|" ? (j.puerta ? "#75E3B2" : "#FF6475")
-        : "#xmdsg".includes(tile) ? "#202D43" : "#43556A";
-      ctx.fillRect(ox + c * s, oy + f * s, s - 0.55, s - 0.55);
+    for (let c = 0; c < columnas; c++) {
+      const tile = mapa.baldosa(c, f);
+      if (tile === "|") {
+        ctx.fillStyle = j.nivel.puertaAbierta ? EFECTOS_2D.minimapaColorPuertaAbierta : EFECTOS_2D.minimapaColorPuertaCerrada;
+      } else if (mapa.casillaTieneMuebleSolido(c, f)) {
+        ctx.fillStyle = EFECTOS_2D.minimapaColorMueble;
+      } else if (mapa.alturaBloque(tile) > 0) {
+        ctx.fillStyle = EFECTOS_2D.minimapaColorMuro;
+      } else {
+        ctx.fillStyle = EFECTOS_2D.minimapaColorSuelo;
+      }
+      ctx.fillRect(x + c * s, y + f * s, s - EFECTOS_2D.minimapaSeparacionCeldas, s - EFECTOS_2D.minimapaSeparacionCeldas);
     }
   }
-  // Muebles en el minimapa
-  ctx.fillStyle = "#555247";
-  for (const m of j.nivel.muebles) ctx.fillRect(ox + m.x * s, oy + m.z * s, s * 0.8, s * 0.8);
 
-  // Objetivos + Pulso de Sonda H
-  for (const k of j.destinos()) {
-    const p = j.puntos[k];
-    if (j.ecoHasta > j.reloj) {
-      const pulso = 9 + Math.sin(j.reloj * 8) * 4;
-      ctx.fillStyle = "rgba(230, 178, 130, 0.55)";
-      ctx.beginPath(); ctx.arc(ox + (p.x + 0.5) * s, oy + (p.z + 0.5) * s, pulso * 0.65, 0, Math.PI * 2); ctx.fill();
+  for (const obj of j.nivel.objetos) {
+    if ((obj.tipo >= FUSIBLE || obj.tipo === PIEZA) && !obj.usado && (obj.tipo !== SALIDA || j.nivel.salidaLista())) {
+      const oc = mapa.col(obj.x), of = mapa.fila(obj.z);
+      if ((AJUSTES.SONDA_SIEMPRE_ACTIVA || j.nivel.ecoHasta > j.reloj) && (j.nivel.piezaRecogida || obj.tipo === PIEZA)) {
+        const pulso = (EFECTOS_2D.minimapaTamanoBasePulso + Math.sin(j.reloj * EFECTOS_2D.minimapaVelocidadPulso) * EFECTOS_2D.minimapaAmplitudPulso) * 0.5;
+        ctx.fillStyle = hexConAlfa(EFECTOS_2D.minimapaColorPulsoSonda, 0.72);
+        ctx.beginPath();
+        ctx.arc(x + (oc + 0.5) * s, y + (of + 0.5) * s, Math.max(2, pulso), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = EFECTOS_2D.minimapaColorObjetivo;
+      ctx.fillRect(x + oc * s, y + of * s, s, s);
     }
-    ctx.fillStyle = "#E6B282";
-    ctx.fillRect(ox + p.x * s, oy + p.z * s, s, s);
   }
-  // Puesto fijo
-  if (j.puerta) {
-    ctx.fillStyle = "#F48183";
-    ctx.fillRect(ox + j.puntos.PUESTO.x * s, oy + j.puntos.PUESTO.z * s, s, s);
+
+  if (j.nivel.puestoListo() || j.nivel.puesto.activo) {
+    ctx.fillStyle = EFECTOS_2D.minimapaColorPuesto;
+    ctx.fillRect(x + mapa.col(j.nivel.puesto.x) * s, y + mapa.fila(j.nivel.puesto.z) * s, s, s);
   }
-  // Triángulo jugador rotatorio
+
+  if (EFECTOS_2D.minimapaMostrarEnemigos) {
+    for (const e of j.nivel.enemigos) {
+      if (e.vida <= 0) continue;
+      ctx.fillStyle = e.esJefe ? EFECTOS_2D.minimapaColorJefe : EFECTOS_2D.minimapaColorEnemigo;
+      ctx.beginPath();
+      ctx.arc(x + (e.x / CELDA + 0.5) * s, y + (-e.z / CELDA + 0.5) * s, EFECTOS_2D.minimapaTamanoEnemigo * 0.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  const mov = j.jugador.movimiento;
+  const t = EFECTOS_2D.minimapaTamanoJugador;
   ctx.save();
-  ctx.translate(ox + (j.x + 0.5) * s, oy + (j.z + 0.5) * s);
-  ctx.rotate(-j.yaw);
-  ctx.fillStyle = "#9AF2E0";
-  ctx.beginPath(); ctx.moveTo(0, 4.2); ctx.lineTo(-4, -4); ctx.lineTo(4, -4); ctx.closePath(); ctx.fill();
+  ctx.translate(x + (mov.x / CELDA + 0.5) * s, y + (-mov.z / CELDA + 0.5) * s);
+  ctx.rotate(-mov.giro);
+  ctx.fillStyle = EFECTOS_2D.minimapaColorJugador;
+  ctx.beginPath();
+  ctx.moveTo(0, t); ctx.lineTo(-t, -t); ctx.lineTo(t, -t);
+  ctx.closePath();
+  ctx.fill();
   ctx.restore();
+}
 
-  // Panel de Puntuación y Combo debajo del minimapa (igual a Motor_Interfaz.pde)
-  const py = oy + filas * s + pad + 8;
-  ctx.fillStyle = "rgba(11, 17, 28, 0.84)";
-  rectRedondeado(w - 204, py, 184, j.combo > 1 ? 62 : 40, 4);
-  ctx.fillStyle = "#EEE4D9"; ctx.font = "700 14px Consolas, monospace"; ctx.textAlign = "left";
-  ctx.fillText(String(j.puntosJuego).padStart(6, "0") + "  PTS", w - 188, py + 25);
-  if (j.combo > 1) {
-    ctx.fillStyle = "#E6B282";
-    ctx.fillText("COMBO  ×" + j.combo, w - 188, py + 45);
-    ctx.fillRect(w - 188, py + 52, 150 * (j.ventanaCombo / 3.6), 3);
+function dibujarPanelArmas(j) {
+  const x = anchoUI - 354, y = altoUI - 113;
+  const jug = j.jugador, arma = jug.arma();
+  ctx.fillStyle = hexConAlfa(EFECTOS_2D.colorPanelHUD, EFECTOS_2D.opacidadPanelHUD);
+  rectRelleno(x, y, 334, 93, 5);
+  ctx.fillStyle = EFECTOS_2D.colorTextoHUD;
+  fuenteTexto(15);
+  ctx.fillText(arma.nombre, x + 13, y + 22);
+
+  ctx.fillStyle = arma.balas === 0 ? EFECTOS_2D.colorVidaBaja : EFECTOS_2D.colorAcentoHUD;
+  ctx.textAlign = "right";
+  ctx.fillText(arma.recarga > 0 ? "Recargando…" : String(arma.balas).padStart(2, "0") + " / " + arma.reserva, x + 321, y + 22);
+  ctx.textAlign = "left";
+
+  for (let i = 0; i < jug.armas.length; i++) {
+    const celda = x + 12 + i * 45;
+    const activa = jug.seleccion === i;
+    const tono = jug.armas[i].disponible ? jug.armas[i].luz : "#566074";
+    ctx.fillStyle = activa ? "#523942" : "#232632";
+    rectRelleno(celda, y + 34, 39, 44, 3);
+    if (activa) { ctx.fillStyle = tono; ctx.fillRect(celda, y + 34, 39, 2); }
+    iconoArma(i, celda + 5, y + 45, 2, tono);
+    ctx.fillStyle = tono;
+    fuenteTexto(10);
+    ctx.fillText(String(i + 1), celda + 16, y + 72);
   }
 }
 
-// Pantalla completa de Inventario (I) igual a Processing
-function dibujarInventarioOverlay(j, w, h) {
-  ctx.fillStyle = "#10131A"; ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = "#64B5ED"; ctx.fillRect(55, 62, 5, Math.min(510, h - 120));
-  ctx.fillStyle = "#A0B0C0"; ctx.font = "700 14px Segoe UI, sans-serif"; ctx.textAlign = "left";
-  ctx.fillText("CENTRAL   /   EQUIPO DE CAMPO", 82, 88);
-  ctx.fillStyle = "#EEE4D9"; ctx.font = "900 52px Impact, Segoe UI, sans-serif";
-  ctx.fillText("INVENTARIO", 80, 152);
-  ctx.font = "600 17px Segoe UI, sans-serif";
-  ctx.fillText("HERRAMIENTAS", 82, 208);
-  ctx.fillStyle = "#C8D0D8";
-  ctx.fillText("Q   Martillo de arco", 82, 244);
-  ctx.fillText("H   Sonda de inducción", 82, 274);
-  ctx.fillText("F   Emisor de parry", 82, 304);
-  ctx.fillStyle = j.cfg.acento;
-  ctx.fillText("COMPONENTE   /   SECTOR 0" + (j.indice + 1), 82, 376);
-  ctx.fillStyle = "#EEE4D9";
-  ctx.fillText(j.cfg.pieza + "   ·   " + (j.fase === "buscar" ? "Por localizar" : "En inventario"), 82, 408);
-  ctx.fillStyle = "#9BA5B0"; ctx.font = "14px Segoe UI, sans-serif";
-  ctx.fillText(j.objetivo(), 82, 436);
-  ctx.fillText("Saltos: " + j.saltos + "   ·   Bajas: " + j.bajas + "   ·   Puntos: " + j.puntosJuego, 82, 464);
+function dibujarHUD(j) {
+  const jug = j.jugador, mov = jug.movimiento, marc = j.marcador;
+  const w = anchoUI, h = altoUI;
 
-  // Lista de las 7 armas a la derecha
-  const rx = Math.max(430, w * 0.48);
-  for (let i = 0; i < ARMAS.length; i++) {
-    const y = 115 + i * 64;
-    const act = i === j.arma;
-    ctx.fillStyle = act ? "rgba(42, 56, 74, 0.9)" : "rgba(22, 28, 38, 0.85)";
-    rectRedondeado(rx, y, Math.min(440, w - rx - 45), 52, 5);
-    if (act) { ctx.fillStyle = COLORES_ARMA[i]; ctx.fillRect(rx, y, 4, 52); }
-    dibujarIconoArma(i, rx + 32, y + 26, j.disponibles[i]);
-    ctx.fillStyle = j.disponibles[i] ? "#EEE4D9" : "#666C75";
-    ctx.font = "700 16px Segoe UI, sans-serif";
-    ctx.fillText((i + 1) + "   " + ARMAS[i][0], rx + 64, y + 32);
-    ctx.textAlign = "right";
-    ctx.font = "600 15px Consolas, monospace";
-    ctx.fillText(j.cargadores[i] + " / " + j.reserva[i], rx + Math.min(440, w - rx - 45) - 20, y + 32);
-    ctx.textAlign = "left";
-  }
-  ctx.fillStyle = "#8C98A6"; ctx.font = "13px Segoe UI, sans-serif";
-  ctx.fillText("1–7 Equipar arma   ·   I / Esc Volver", 82, h - 32);
-}
-
-// Panel de Ajuste en Vivo (F2) igual a Processing
-function dibujarBalanceOverlay(w, h) {
-  ctx.fillStyle = "rgba(8, 11, 16, 0.72)"; ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = "rgba(13, 16, 20, 0.96)"; rectRedondeado(25, 53, 462, 440, 5);
-  ctx.fillStyle = "#F1B47F"; ctx.fillRect(25, 53, 462, 3);
-  ctx.fillStyle = "#EEE4D9"; ctx.font = "800 26px Segoe UI, sans-serif"; ctx.textAlign = "left";
-  ctx.fillText("AJUSTE EN VIVO", 44, 98);
-  ctx.fillStyle = "#9AA4B0"; ctx.font = "13px Segoe UI, sans-serif";
-  ctx.fillText("↑↓ Elegir   ←→ / Clic Cambiar   F2 / Esc Volver", 44, 124);
-
-  PARAM_BALANCE.forEach((p, i) => {
-    const y = 153 + i * 47;
-    ctx.fillStyle = i === filaBalance ? "rgba(56, 70, 86, 0.9)" : "rgba(24, 30, 38, 0.85)";
-    rectRedondeado(40, y, 432, 39, 4);
-    ctx.fillStyle = "#EEE4D9"; ctx.font = "600 14px Segoe UI, sans-serif";
-    ctx.fillText(p.etiqueta, 54, y + 25);
-    ctx.textAlign = "right"; ctx.font = "700 14px Consolas, monospace";
-    ctx.fillStyle = "#F1B47F";
-    ctx.fillText("−   " + AJUSTES[p.clave] + p.unidad + "   +", 456, y + 25);
-    ctx.textAlign = "left";
-  });
-
-  ctx.fillStyle = "#E6B282"; rectRedondeado(40, 412, 432, 36, 4);
-  ctx.fillStyle = "#14161A"; ctx.font = "700 14px Segoe UI, sans-serif";
-  ctx.fillText("F8   Restaurar valores iniciales", 54, 435);
-}
-
-// ============================================================================
-// HUD 2D PRINCIPAL EN PARTIDA (Replica 1:1 a HUD.hud() de Motor_Interfaz.pde)
-// ============================================================================
-function hud(j) {
-  const w = innerWidth, h = innerHeight;
-  if (visor.width !== w || visor.height !== h) { visor.width = w; visor.height = h; }
-  ctx.clearRect(0, 0, w, h);
-
-  if (vistaOverlay === "inventario") { dibujarInventarioOverlay(j, w, h); return; }
-  if (vistaOverlay === "balance") { dibujarBalanceOverlay(w, h); return; }
-
-  // 1. Viñeta oscura, hexágonos del Campo Azul en bordes y líneas de impulso
+  // 1. Viñeta, líneas de impulso y hexágonos del Campo Azul
   if (AJUSTES.BORDES) {
-    const grad = ctx.createRadialGradient(w / 2, h / 2, h * 0.22, w / 2, h / 2, Math.max(w, h) * 0.66);
-    grad.addColorStop(0, "transparent"); grad.addColorStop(1, "rgba(7, 5, 11, 0.62)");
-    ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
-
-    if (j.escudo >= 2 || j.bloqueo > 0) {
-      const aHex = j.bloqueo > 0 ? Math.min(0.55, j.bloqueo * 0.45) : 0.12;
-      ctx.strokeStyle = `rgba(56, 152, 255, ${aHex})`; ctx.lineWidth = 2;
-      for (const lado of [0, 1]) {
-        for (let i = 0; i < 7; i++) {
-          const hx = lado === 0 ? 3 : w - 3, hy = 110 + i * 56;
+    ctx.drawImage(canvasVigneta, 0, 0, w, h);
+    if (jug.guardiaActiva() || jug.bloqueo > 0) {
+      const intensidad = jug.bloqueo > 0 ? 90 * jug.bloqueo : 15;
+      ctx.strokeStyle = hexConAlfa(EFECTOS_2D.colorHexagonosEscudo, (intensidad + 12) / 255);
+      ctx.lineWidth = 2;
+      for (let lado = 0; lado < 2; lado++) {
+        for (let i = 0; i < EFECTOS_2D.cantidadHexagonosPorLado; i++) {
+          const hx = lado === 0 ? 3 : w - 3, hy = 121 + i * 56;
           ctx.beginPath();
           for (let k = 0; k < 6; k++) {
-            const px = hx + Math.cos(k * Math.PI / 3) * 21, py = hy + Math.sin(k * Math.PI / 3) * 31;
+            const px = hx + Math.cos((k * Math.PI) / 3) * EFECTOS_2D.radioHexagonoX;
+            const py = hy + Math.sin((k * Math.PI) / 3) * EFECTOS_2D.radioHexagonoY;
             if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
           }
-          ctx.closePath(); ctx.stroke();
+          ctx.closePath();
+          ctx.stroke();
         }
       }
     }
   }
-  if (j.impulso > 0) {
-    ctx.strokeStyle = `rgba(170, 232, 255, ${(j.impulso / 0.19) * 0.65})`; ctx.lineWidth = 2;
+
+  if (mov.impulso > 0) {
+    ctx.strokeStyle = hexConAlfa(EFECTOS_2D.colorLineasImpulso, (mov.impulso / AJUSTES.DURACION_IMPULSO) * (165 / 255));
+    ctx.lineWidth = EFECTOS_2D.grosorLineasImpulso;
+    const n = EFECTOS_2D.cantidadLineasImpulso;
+    const cx = w * 0.5, cy = h * 0.5;
     ctx.beginPath();
-    for (let i = 0; i < 16; i++) {
-      const a = (Math.PI * 2 * i) / 16, borde = 0.78 + (i * 13 % 9) * 0.012;
-      ctx.moveTo(w / 2 + Math.cos(a) * w * 0.5 * borde, h / 2 + Math.sin(a) * h * 0.5 * borde);
-      ctx.lineTo(w / 2 + Math.cos(a) * w * 0.52, h / 2 + Math.sin(a) * h * 0.52);
+    for (let i = 0; i < n; i++) {
+      const a = (Math.PI * 2 * i) / n;
+      const borde = 0.79 + ((i * 13) % 9) * 0.013;
+      ctx.moveTo(cx + Math.cos(a) * cx * borde, cy + Math.sin(a) * cy * borde);
+      ctx.lineTo(cx + Math.cos(a) * cx * 1.03, cy + Math.sin(a) * cy * 1.03);
     }
     ctx.stroke();
   }
 
-  // 2. Lluvia en Azotea (Sector 3)
-  if (AJUSTES.LLUVIA && j.indice === 2) {
-    ctx.strokeStyle = "rgba(172, 189, 204, 0.38)"; ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    for (let i = 0; i < 85; i++) {
-      const rx = (i * 73 + j.reloj * 38) % w, ry = (i * 97 + j.reloj * 340) % h;
-      ctx.moveTo(rx, ry); ctx.lineTo(rx - 3, ry - 14);
-    }
-    ctx.stroke();
+  if (jug.ventanaParry > 0 || jug.bloqueo > 0) {
+    ctx.fillStyle = hexConAlfa(EFECTOS_2D.colorPantallaParry, jug.ventanaParry > 0 ? EFECTOS_2D.opacidadPantallaParry : (jug.bloqueo * 38) / 255);
+    ctx.fillRect(0, 0, w, h);
   }
-
-  // 3. Arma 2D detallada (o Martillo) en primera persona
-  if (AJUSTES.MOSTRAR_ARMA && AJUSTES.ARMAS_DE_FUEGO && ((AJUSTES.MODO_CAMARA || 0) === 0 || j.fija)) {
-    dibujarArmaDetallada(j, w, h);
-  }
-
-  // 4. Destellos de parry / daño en pantalla
-  if (j.herida > 0 || j.parry > 0) {
-    ctx.fillStyle = j.parry > 0 ? "rgba(64, 151, 255, 0.14)" : `rgba(255, 69, 84, ${j.herida * 0.9})`;
+  if (jug.destello > 0) {
+    ctx.fillStyle = hexConAlfa(EFECTOS_2D.colorPantallaDano, jug.destello);
     ctx.fillRect(0, 0, w, h);
   }
 
-  // 5. Panel superior izquierdo: Sector + Misión
-  ctx.fillStyle = "rgba(11, 17, 28, 0.84)"; rectRedondeado(20, 19, 369, 72, 5);
-  ctx.fillStyle = j.cfg.acento; ctx.fillRect(20, 19, 4, 72);
-  ctx.font = "700 13px Segoe UI, sans-serif"; ctx.textAlign = "left";
-  ctx.fillText("0" + (j.indice + 1) + "  /  " + j.cfg.nombre, 38, 43);
-  ctx.fillStyle = "#EEE4D9"; ctx.font = "600 15.5px Segoe UI, sans-serif";
-  ctx.fillText(j.objetivo(), 38, 69);
+  // 2. Panel superior izquierdo: Zona y Misión
+  ctx.fillStyle = hexConAlfa(EFECTOS_2D.colorPanelHUD, EFECTOS_2D.opacidadPanelHUD);
+  rectRelleno(20, 19, 369, 72, 5);
+  ctx.fillStyle = j.cfg.acento;
+  ctx.fillRect(20, 19, 4, 72);
+  fuenteTexto(14);
+  ctx.fillText(String(j.indice + 1).padStart(2, "0") + "  /  " + j.cfg.nombre, 38, 44);
+  ctx.fillStyle = EFECTOS_2D.colorTextoHUD;
+  fuenteTexto(16);
+  ctx.fillText(j.nivel.objetivo(), 38, 70);
 
-  // 6. Minimapa 2D + Puntuación y Combo
-  if (AJUSTES.MINIMAPA) dibujarMinimapa2D(j, w);
+  if (AJUSTES.MINIMAPA) dibujarMinimapa(j);
 
-  // 7. Banner central de título (ej. SECTOR 1 — Arsenal de la Revuelta)
-  if (j.tiempoTitulo > 0) {
-    const aTit = Math.min(1, j.tiempoTitulo * 1.4);
-    ctx.save(); ctx.globalAlpha = aTit;
-    ctx.fillStyle = "rgba(11, 17, 28, 0.78)"; rectRedondeado(w / 2 - 220, h * 0.24, 440, 62, 5);
-    ctx.fillStyle = j.cfg.acento; ctx.fillRect(w / 2 - 220, h * 0.24, 440, 2);
-    ctx.fillStyle = "#EEE4D9"; ctx.font = "800 20px Segoe UI, sans-serif"; ctx.textAlign = "center";
-    ctx.fillText(j.titulo, w / 2, h * 0.24 + 29);
-    ctx.fillStyle = "#C9C0B5"; ctx.font = "13.5px Segoe UI, sans-serif";
-    ctx.fillText(j.subtitulo, w / 2, h * 0.24 + 50);
-    ctx.restore();
+  if (jug.contraHasta > j.reloj) {
+    ctx.fillStyle = "#A5DFFF";
+    fuenteTexto(15, true);
+    ctx.fillText("Q   CONTRAGOLPE", w * 0.5 - 60, h * 0.5 + 44);
   }
 
-  // 8. Retícula central, arco de parry y marcas de impacto
-  const cx = (1 + (j.fija ? j.miraX : 0)) * w / 2, cy = (1 - (j.fija ? j.miraY : 0)) * h / 2;
-  ctx.strokeStyle = j.parry > 0 ? "#65EFFF" : "#F4E8CC"; ctx.lineWidth = 1.8;
-  ctx.beginPath();
-  for (let i = 0; i < 4; i++) {
-    const a = i * Math.PI / 2;
-    ctx.moveTo(cx + Math.cos(a) * 5, cy + Math.sin(a) * 5);
-    ctx.lineTo(cx + Math.cos(a) * 12, cy + Math.sin(a) * 12);
-  }
-  ctx.stroke();
-  ctx.strokeStyle = j.parry > 0 ? "rgba(101, 239, 255, 0.9)" : "rgba(116, 174, 214, 0.45)";
-  ctx.beginPath(); ctx.arc(cx, cy, 19, -Math.PI * 0.72, -Math.PI * 0.28); ctx.stroke();
-  ctx.beginPath(); ctx.arc(cx, cy, 19, Math.PI * 0.28, Math.PI * 0.72); ctx.stroke();
+  // 3. Panel inferior izquierdo: VIDA, CAMPO AZUL, F PARRY, SHIFT IMPULSO / PUESTO FIJO
+  ctx.fillStyle = hexConAlfa(EFECTOS_2D.colorPanelHUD, EFECTOS_2D.opacidadPanelHUD);
+  rectRelleno(20, h - 125, 260, 105, 5);
+  fuenteTexto(15);
+  ctx.fillStyle = EFECTOS_2D.colorTextoHUD;
+  ctx.fillText("VIDA  " + jug.vida, 35, h - 102);
+  ctx.fillStyle = EFECTOS_2D.colorBarraFondo;
+  rectRelleno(35, h - 94, 230, 7, 2);
+  ctx.fillStyle = jug.vida < EFECTOS_2D.umbralVidaBaja ? EFECTOS_2D.colorVidaBaja : EFECTOS_2D.colorVidaAlta;
+  rectRelleno(35, h - 94, 230 * limitar(jug.vida / AJUSTES.VIDA_INICIAL, 0, 1), 7, 2);
 
-  if (j.impacto > 0) {
-    ctx.strokeStyle = j.eliminacion ? "#FF5C6C" : "#FFF1D0"; ctx.lineWidth = 2;
+  const fijo = j.nivel.puesto.activo;
+  const cargaImp = fijo ? 0 : 1 - limitar(mov.recargaImpulso / AJUSTES.RECARGA_IMPULSO, 0, 1);
+  fuenteTexto(12);
+  ctx.fillStyle = jug.guardiaActiva() ? "#A7FFE5" : EFECTOS_2D.colorTextoSecundario;
+  ctx.fillText("CAMPO AZUL", 35, h - 71);
+  ctx.fillStyle = EFECTOS_2D.colorBarraFondo;
+  rectRelleno(117, h - 77, 148, 5, 2);
+  ctx.fillStyle = EFECTOS_2D.colorBarraEscudo;
+  rectRelleno(117, h - 77, 148 * limitar(jug.energiaEscudo / AJUSTES.ENERGIA_ESCUDO, 0, 1), 5, 2);
+
+  ctx.fillStyle = jug.recargaParry > 0 ? EFECTOS_2D.colorTextoSecundario : "#F5D48A";
+  ctx.fillText(jug.recargaParry > 0 ? "F  PARRY EN RECARGA" : "F  PARRY LISTO", 35, h - 52);
+
+  if (!fijo) {
+    ctx.fillStyle = cargaImp >= 1 ? EFECTOS_2D.colorBarraImpulso : EFECTOS_2D.colorTextoSecundario;
+    ctx.fillText("SHIFT  IMPULSO", 35, h - 33);
+    ctx.fillStyle = EFECTOS_2D.colorBarraFondo;
+    rectRelleno(165, h - 39, 100, 5, 2);
+    ctx.fillStyle = EFECTOS_2D.colorBarraImpulso;
+    rectRelleno(165, h - 39, 100 * cargaImp, 5, 2);
+  } else {
+    ctx.fillStyle = EFECTOS_2D.colorTextoSecundario;
+    ctx.fillText("PUESTO FIJO  ·  CURSOR / FLECHAS", 35, h - 33);
+  }
+
+  if (jug.escudo > 0 || jug.aceleracion > 0) {
+    ctx.fillStyle = "#86E4EF";
+    fuenteTexto(13);
+    ctx.fillText(
+      (jug.escudo > 0 ? "ESCUDO  " + Math.ceil(jug.escudo) + "s   " : "") +
+      (jug.aceleracion > 0 ? "RECARGA RÁPIDA  " + Math.ceil(jug.aceleracion) + "s" : ""),
+      30, h - 139
+    );
+  }
+
+  if (AJUSTES.PANEL_ARMAS_ACTIVO) dibujarPanelArmas(j);
+
+  // 4. Retícula central, impacto, anillos de defensa y arco de parry
+  const cx = w * 0.5, cy = h * 0.5;
+  const mx = fijo ? j.nivel.puesto.miraX / escalaUI : cx;
+  const my = fijo ? j.nivel.puesto.miraY / escalaUI : cy;
+
+  if (AJUSTES.MIRA_ACTIVA) {
+    const l = EFECTOS_2D.largoMira, s = EFECTOS_2D.separacionMira;
+    ctx.fillStyle = hexConAlfa(EFECTOS_2D.colorSombraMira, 215 / 255);
+    ctx.fillRect(mx - (l + s), my - 1, (l + s) * 2, 3);
+    ctx.fillRect(mx - 1, my - (l + s), 3, (l + s) * 2);
+    ctx.fillStyle = fijo ? EFECTOS_2D.colorMiraPuesto : EFECTOS_2D.colorMira;
+    ctx.fillRect(mx - (l + s - 1), my, l, 1);
+    ctx.fillRect(mx + s, my, l, 1);
+    ctx.fillRect(mx, my - (l + s - 1), 1, l);
+    ctx.fillRect(mx, my + s, 1, l);
+  }
+
+  if (marc.impacto > 0) {
+    ctx.strokeStyle = hexConAlfa(marc.eliminacion ? EFECTOS_2D.colorImpactoBaja : EFECTOS_2D.colorImpactoNormal, Math.min(1, (marc.impacto * 2400) / 255));
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    for (const sx of [-1, 1]) for (const sy of [-1, 1]) { ctx.moveTo(cx + sx * 7, cy + sy * 7); ctx.lineTo(cx + sx * 14, cy + sy * 14); }
+    for (const sx of [-1, 1]) {
+      for (const sy of [-1, 1]) {
+        ctx.moveTo(mx + sx * 7, my + sy * 7);
+        ctx.lineTo(mx + sx * 14, my + sy * 14);
+      }
+    }
     ctx.stroke();
   }
-  if (j.tiempoEvento > 0) {
-    ctx.fillStyle = j.evento === "PARRY" ? "#7BF4FF" : "#FFE0A3";
-    ctx.font = "800 15px Segoe UI, sans-serif"; ctx.textAlign = "center";
-    ctx.fillText(j.evento, cx, cy - 28);
-  }
-  if (j.contraHasta > j.reloj) {
-    ctx.fillStyle = "#A5DFFF"; ctx.font = "700 14px Segoe UI, sans-serif"; ctx.textAlign = "center";
-    ctx.fillText("Q   CONTRAGOLPE", cx, cy + 44);
-  }
-  const cerca = j.destinos().some(k => distancia(j, j.puntos[k]) < 1.15);
-  const msg = j.avisoHasta > j.reloj ? j.aviso : cerca ? "E · Usar / Activar" : j.fija ? "Puesto fijo · Apunta y dispara · E para moverte" : "";
-  if (msg) {
-    ctx.fillStyle = "rgba(10, 15, 22, 0.78)"; rectRedondeado(w / 2 - 190, h - 165, 380, 30, 4);
-    ctx.fillStyle = "#EEE4D9"; ctx.font = "600 13.5px Segoe UI, sans-serif"; ctx.textAlign = "center";
-    ctx.fillText(msg, w / 2, h - 145);
+
+  if (jug.guardiaActiva() || jug.ventanaParry > 0) {
+    ctx.strokeStyle = hexConAlfa(jug.ventanaParry > 0 ? EFECTOS_2D.colorAnilloParry : EFECTOS_2D.colorAnilloGuardia, 165 / 255);
+    ctx.lineWidth = 2;
+    const r = jug.ventanaParry > 0 ? 21 : 25;
+    ctx.beginPath(); ctx.arc(mx, my, r, Math.PI * 0.05, Math.PI * 0.71); ctx.stroke();
+    ctx.beginPath(); ctx.arc(mx, my, r, Math.PI * 1.05, Math.PI * 1.71); ctx.stroke();
   }
 
-  // 9. Panel inferior izquierdo: VIDA, CAMPO AZUL, F PARRY LISTO, SHIFT IMPULSO
-  ctx.textAlign = "left";
-  ctx.fillStyle = "rgba(11, 17, 28, 0.86)"; rectRedondeado(20, h - 125, 260, 105, 5);
-  ctx.fillStyle = "#EEE4D9"; ctx.font = "700 15px Segoe UI, sans-serif";
-  ctx.fillText("VIDA  " + Math.ceil(Math.max(0, j.salud)), 35, h - 102);
-  ctx.fillStyle = "#1E2634"; rectRedondeado(35, h - 94, 230, 7, 2);
-  ctx.fillStyle = j.salud < 30 ? "#FF5C6C" : "#75E3B2"; rectRedondeado(35, h - 94, 230 * limitar(j.salud / 100, 0, 1), 7, 2);
+  if (marc.tiempoEvento > 0) {
+    const xt = limitar(mx, 110, w - 110), yt = limitar(my - 27, 26, h - 22);
+    ctx.textAlign = "center";
+    fuenteTexto(14, true);
+    ctx.fillStyle = "rgba(19, 18, 26, 0.88)";
+    ctx.fillText(marc.evento, xt + 1, yt + 1);
+    ctx.fillStyle = marc.evento === "PARRY" ? EFECTOS_2D.colorTextoParry : EFECTOS_2D.colorTextoDefensa;
+    ctx.fillText(marc.evento, xt, yt);
+    ctx.textAlign = "left";
+  }
 
-  ctx.font = "600 11.5px Segoe UI, sans-serif";
-  ctx.fillStyle = j.escudo >= 2 ? "#A7FFE5" : "#8C98A8"; ctx.fillText("CAMPO AZUL", 35, h - 71);
-  ctx.fillStyle = "#1E2634"; rectRedondeado(130, h - 77, 135, 5, 2);
-  ctx.fillStyle = "#5AD8F5"; rectRedondeado(130, h - 77, 135 * limitar(j.escudo / 100, 0, 1), 5, 2);
+  if (jug.ventanaParry > 0) {
+    const disponible = limitar(jug.ventanaParry / (balance.parry.valor / 1000.0), 0, 1);
+    ctx.strokeStyle = EFECTOS_2D.colorArcoParry;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(mx, my, EFECTOS_2D.diametroArcoParry * 0.5, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * disponible);
+    ctx.stroke();
+  }
 
-  const cargaParry = 1 - limitar(j.parryEspera / 0.62, 0, 1);
-  ctx.fillStyle = cargaParry >= 1 ? "#F5D48A" : "#8C98A8";
-  ctx.fillText(cargaParry >= 1 ? "F PARRY LISTO" : "F PARRY", 35, h - 52);
-  ctx.fillStyle = "#1E2634"; rectRedondeado(130, h - 58, 135, 5, 2);
-  ctx.fillStyle = "#E6B282"; rectRedondeado(130, h - 58, 135 * cargaParry, 5, 2);
+  // 5. Panel de Puntos y Combo
+  if (AJUSTES.INDICADOR_COMBO_ACTIVO) {
+    ctx.fillStyle = hexConAlfa(EFECTOS_2D.colorPanelHUD, EFECTOS_2D.opacidadPanelHUD);
+    rectRelleno(w - 206, 136, 186, marc.combo > 1 ? 66 : 43, 4);
+    ctx.fillStyle = EFECTOS_2D.colorTextoHUD;
+    fuenteTexto(14);
+    ctx.fillText(String(marc.puntos).padStart(6, "0") + "  PTS", w - 191, 163);
+    if (marc.combo > 1) {
+      ctx.fillStyle = EFECTOS_2D.colorAcentoHUD;
+      ctx.fillText("COMBO  ×" + marc.combo, w - 191, 185);
+      rectRelleno(w - 191, 193, 155 * limitar(marc.ventana / AJUSTES.TIEMPO_COMBO, 0, 1), 3, 1);
+    }
+  }
 
-  const cargaImp = j.fija ? 0 : 1 - limitar(j.impulsoEspera / 0.66, 0, 1);
-  ctx.fillStyle = cargaImp >= 1 ? "#9DEAF7" : "#8C98A8"; ctx.fillText("SHIFT IMPULSO", 35, h - 33);
-  ctx.fillStyle = "#1E2634"; rectRedondeado(130, h - 39, 135, 5, 2);
-  ctx.fillStyle = "#76CBE6"; rectRedondeado(130, h - 39, 135 * cargaImp, 5, 2);
+  // 6. Mensaje contextual [E] Usar / Ocupar puesto
+  const objetivo = j.nivel.interaccion();
+  const listo = j.nivel.puestoListo() && j.nivel.puesto.cerca();
+  if (objetivo !== null || listo) {
+    ctx.fillStyle = hexConAlfa(EFECTOS_2D.colorPanelHUD, 237 / 255);
+    rectRelleno(cx - 153, cy + 38, 306, 39, 3);
+    ctx.fillStyle = EFECTOS_2D.colorAcentoHUD;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    fuenteTexto(17);
+    ctx.fillText("[E]  " + (listo ? "Ocupar puesto de defensa" : objetivo.nombre()), cx, cy + 57.5);
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+  }
 
-  // 10. Panel inferior derecho: Arma activa, Munición y Selector visual 1..7
-  const pw = 310, px = w - pw - 20, py = h - 102;
-  ctx.fillStyle = "rgba(11, 17, 28, 0.86)"; rectRedondeado(px, py, pw, 82, 5);
-  ctx.fillStyle = "#EEE4D9"; ctx.font = "700 15px Segoe UI, sans-serif";
-  ctx.fillText(ARMAS[j.arma][0], px + 14, py + 23);
-  ctx.textAlign = "right"; ctx.font = "700 15px Consolas, monospace";
-  ctx.fillText(j.recarga > 0 ? "RECARGANDO" : String(j.cargadores[j.arma]).padStart(2, "0") + " / " + j.reserva[j.arma], px + pw - 14, py + 23);
-  ctx.textAlign = "center";
-  for (let i = 0; i < 7; i++) {
-    const sx = px + 12 + i * 41, sy = py + 34;
-    ctx.fillStyle = i === j.arma ? "rgba(68, 56, 62, 0.92)" : "rgba(22, 30, 42, 0.85)";
-    rectRedondeado(sx, sy, 37, 38, 3);
-    if (i === j.arma) { ctx.fillStyle = COLORES_ARMA[i]; ctx.fillRect(sx, sy + 35, 37, 3); }
-    dibujarIconoArma(i, sx + 18, sy + 15, j.disponibles[i]);
-    ctx.fillStyle = i === j.arma ? "#FFF" : "#7E8999"; ctx.font = "600 10.5px Consolas, monospace";
-    ctx.fillText(String(i + 1), sx + 18, sy + 32);
+  // 7. Barra superior central del Jefe (con estado "·  Expuesto")
+  if (j.nivel.jefe !== null && j.nivel.jefe.vida > 0) {
+    const jefe = j.nivel.jefe;
+    const expuesto = jefe.vulnerable > 0 || jefe.furioso;
+    ctx.fillStyle = hexConAlfa(EFECTOS_2D.colorPanelHUD, EFECTOS_2D.opacidadPanelHUD);
+    rectRelleno(cx - 127, 101, 254, 49, 4);
+    ctx.textAlign = "center";
+    ctx.fillStyle = EFECTOS_2D.colorTextoHUD;
+    fuenteTexto(15);
+    ctx.fillText(jefe.nombre + (expuesto ? "  ·  Expuesto" : ""), cx, 121);
+    ctx.textAlign = "left";
+    ctx.fillStyle = EFECTOS_2D.colorBarraFondo;
+    rectRelleno(cx - 113, 132, 226, 6, 2);
+    ctx.fillStyle = expuesto ? EFECTOS_2D.colorVidaJefeExpuesto : EFECTOS_2D.colorVidaJefe;
+    rectRelleno(cx - 113, 132, 226 * limitar(jefe.vida / jefe.vidaMaxima, 0, 1), 6, 2);
+  }
+
+  // 8. Banner central de anuncios (SECTOR, OLEADA, JEFE, LUZ DE EMERGENCIA...)
+  if (marc.anuncio > 0) {
+    ctx.textAlign = "center";
+    ctx.fillStyle = hexConAlfa(EFECTOS_2D.colorPanelHUD, 218 / 255);
+    rectRelleno(cx - 155, 164, 310, 63, 4);
+    ctx.fillStyle = j.cfg.acento;
+    ctx.fillRect(cx - 155, 164, 310, 2);
+    fuenteTexto(19, true);
+    ctx.fillText(marc.principal, cx, 192);
+    ctx.fillStyle = EFECTOS_2D.colorTextoHUD;
+    fuenteTexto(13);
+    ctx.fillText(marc.secundario, cx, 213);
+    ctx.textAlign = "left";
+  }
+
+  // Avisos breves de F3 / F4 / Mando
+  if (j.avisoHasta > j.reloj && j.aviso) {
+    ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(14, 23, 37, 0.85)";
+    rectRelleno(cx - 210, h - 165, 420, 28, 4);
+    ctx.fillStyle = TONO_PAPEL;
+    fuenteTexto(13);
+    ctx.fillText(j.aviso, cx, h - 146);
+    ctx.textAlign = "left";
   }
 }
 
-function cuadro(t) {
-  const dt = Math.min(0.05, Math.max(0, (t - ultimo) / 1000));
-  controlesWeb.actualizar(dt, juego, activo, {
-    onPausa: pausa,
-    onConfirmar: () => {
-      if (!panel.open && !$("portada").hidden) $("iniciar").click();
-      else if ($("seguir")) $("seguir").click();
-      else if ($("otra")) $("otra").click();
-    },
-    onVolver: () => { if (panel.open) $("cerrar").click(); else if (vistaOverlay) alternarOverlay(vistaOverlay); }
+// ============================================================================
+// 3. PANTALLAS COMPLETAS DE PROCESSING: MENU, AJUSTES, INVENTARIO, BALANCE, CIERRE
+// ============================================================================
+function dibujarMenu() {
+  const w = anchoUI, h = altoUI, oy = offsetMenuY();
+  ctx.fillStyle = "#100E13";
+  ctx.fillRect(0, 0, w, h);
+
+  if (imgPortada.complete && imgPortada.naturalWidth > 0) {
+    const anchoImg = (h * imgPortada.naturalWidth) / imgPortada.naturalHeight;
+    ctx.drawImage(imgPortada, w - anchoImg, 0, anchoImg, h);
+  }
+  const grad = ctx.createLinearGradient(0, 0, w * 0.68, 0);
+  grad.addColorStop(0, "rgba(15, 14, 18, 0.98)");
+  grad.addColorStop(0.55, "rgba(15, 14, 18, 0.78)");
+  grad.addColorStop(1, "rgba(15, 14, 18, 0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w * 0.70, h);
+
+  ctx.fillStyle = "rgba(226, 187, 146, 0.31)";
+  ctx.fillRect(58, oy + 75, 414, 1);
+
+  const t = performance.now() * 0.00012;
+  for (let i = 0; i < 22; i++) {
+    ctx.fillStyle = `rgba(224, 166, 138, ${(45 + 30 * Math.sin(i + t)) / 255})`;
+    ctx.fillRect(500 + ((i * 137) % Math.max(200, w - 510)), (i * 79 + h - h * (t % 1)) % h, 2, 2);
+  }
+
+  ctx.fillStyle = "#CA4855";
+  ctx.fillRect(0, 0, 5, h);
+  bandaMaterial(58, oy + 78, 414, 4);
+
+  fuenteTexto(15);
+  ctx.fillStyle = "#CA4855";
+  ctx.fillText("LA CENTRAL DESPUÉS DE LA REVUELTA", 58, oy + 108);
+
+  fuenteTitulo(103);
+  ctx.fillStyle = TONO_PAPEL;
+  ctx.fillText("TURNO", 51, oy + 204);
+  ctx.fillStyle = TONO_NARANJA;
+  ctx.fillText("CERO", 51, oy + 297);
+
+  fuenteTexto(20);
+  ctx.fillStyle = "#E7807C";
+  ctx.fillText("F I L O   D E L   A B I S M O", 58, oy + 339);
+  ctx.fillStyle = TONO_PAPEL;
+  ctx.fillText("Rompe el rito. Alcanza el ascensor.", 58, oy + 380);
+
+  dibujarBoton("EMPEZAR  ·  ENTER", botonX(), botonY(), botonAncho());
+  dibujarBoton("AJUSTES   ·   O", opcionesX(), opcionesY(), 182);
+
+  fuenteTexto(14);
+  ctx.fillStyle = TONO_GRIS;
+  ctx.fillText("WASD Mover  ·  Flechas Apuntar  ·  Shift Impulso  ·  C Deslizar", 58, oy + 522);
+  ctx.fillText("Q Martillo  ·  F Parry  ·  Espacio / clic Disparar", 58, oy + 544);
+  ctx.fillText("E Usar  ·  V Saltar  ·  H Sonda  ·  I Inventario", 58, oy + 566);
+  ctx.fillText("Barreras ámbar: salta. Rejas azules: deslízate.", 58, oy + 588);
+  ctx.fillText("F2 Ajuste en vivo   ·   En el puesto fijo también puedes apuntar con el cursor.", 58, oy + 610);
+}
+
+function ajustarPreferencia(fila, sentido) {
+  if (fila === 0) AJUSTES.BRILLO_ESCENA = 12 * (((Math.round(AJUSTES.BRILLO_ESCENA / 12) + sentido) % 4 + 4) % 4);
+  if (fila === 1) AJUSTES.CAMARA_ESTABLE = !AJUSTES.CAMARA_ESTABLE;
+  if (fila === 2) audio.alternarSilencio();
+  guardarPreferencias();
+}
+
+function dibujarPantallaAjustes() {
+  const w = anchoUI, h = altoUI, ox = offsetMenuX(), oy = offsetMenuY();
+  ctx.fillStyle = "#14171A";
+  ctx.fillRect(0, 0, w, h);
+  if (imgPortada.complete && imgPortada.naturalWidth > 0) {
+    ctx.save();
+    ctx.globalAlpha = 0.30;
+    ctx.drawImage(imgPortada, 0, 0, w, h);
+    ctx.restore();
+  }
+
+  ctx.fillStyle = "rgba(15, 18, 20, 0.96)";
+  ctx.fillRect(ox + 145, oy + 77, 750, 500);
+  ctx.fillStyle = "#C69C79";
+  ctx.fillRect(ox + 145, oy + 77, 750, 3);
+  bandaMaterial(ox + 145, oy + 80, 750, 6);
+
+  fuenteTitulo(51);
+  ctx.fillStyle = TONO_PAPEL;
+  ctx.fillText("AJUSTES", ox + 185, oy + 167);
+
+  fuenteTexto(18);
+  const nombres = ["Luz ambiental", "Movimiento de cámara", "Sonido"];
+  const idxBrillo = limitar(Math.round((AJUSTES.BRILLO_ESCENA ?? 12) / 12), 0, 3);
+  const valores = [
+    ["Oscura", "Original", "Clara", "Alta"][idxBrillo],
+    AJUSTES.CAMARA_ESTABLE ? "Estable" : "Con balanceo",
+    audio.silencio ? "Silenciado" : "Activo"
+  ];
+  for (let i = 0; i < 3; i++) {
+    const y = oy + 215 + i * 70;
+    ctx.fillStyle = i === opcionAjustes ? "#3E3532" : "#25282B";
+    ctx.fillRect(ox + 185, y, 670, 63);
+    ctx.fillStyle = i === opcionAjustes ? TONO_NARANJA : TONO_GRIS;
+    ctx.fillText(nombres[i], ox + 209, y + 39);
+    ctx.textAlign = "right";
+    ctx.fillText("‹    " + valores[i] + "    ›", ox + 828, y + 39);
+    ctx.textAlign = "left";
+  }
+
+  ctx.fillStyle = TONO_GRIS;
+  fuenteTexto(14);
+  ctx.fillText("↑ ↓  Elegir      ← →  Cambiar      ·      F3 Cámara      F4 Ratón 360°", ox + 185, oy + 466);
+  dibujarBoton("VOLVER   ·   ESC", ox + 185, oy + 492, 235);
+}
+
+function dibujarInventario(j) {
+  const w = anchoUI, h = altoUI, ox = offsetMenuX(), oy = offsetMenuY();
+  ctx.fillStyle = "#10131A";
+  ctx.fillRect(0, 0, w, h);
+  bandaMaterial(0, 0, w, 12);
+
+  ctx.fillStyle = "#64B5ED";
+  ctx.fillRect(ox + 55, oy + 62, 5, 510);
+  fuenteTexto(15);
+  ctx.fillText("CENTRAL   /   EQUIPO DE CAMPO", ox + 82, oy + 88);
+
+  ctx.fillStyle = TONO_PAPEL;
+  fuenteTitulo(58);
+  ctx.fillText("INVENTARIO", ox + 80, oy + 158);
+
+  fuenteTexto(18);
+  ctx.fillText("HERRAMIENTAS", ox + 82, oy + 217);
+  ctx.fillText("Q   Martillo de arco", ox + 82, oy + 256);
+  ctx.fillText("H   Sonda de inducción", ox + 82, oy + 286);
+  ctx.fillText("F   Emisor de parry", ox + 82, oy + 316);
+
+  ctx.fillStyle = j.cfg.acento;
+  ctx.fillText("COMPONENTE   /   SECTOR 0" + (j.indice + 1), ox + 82, oy + 391);
+  ctx.fillStyle = TONO_PAPEL;
+  const estadoPieza = !j.nivel.piezaRecogida ? "Por localizar"
+    : (j.nivel.puertaAbierta || j.nivel.fase > 0) ? "En servicio" : "En la mochila";
+  ctx.fillText(j.cfg.pieza + "   ·   " + estadoPieza, ox + 82, oy + 430);
+  fuenteTexto(15);
+  ctx.fillText(j.nivel.objetivo(), ox + 82, oy + 468);
+  ctx.fillText("Saltos   " + j.jugador.movimiento.saltos, ox + 82, oy + 504);
+
+  const jug = j.jugador;
+  fuenteTexto(18);
+  for (let i = 0; i < jug.armas.length; i++) {
+    const a = jug.armas[i];
+    ctx.fillStyle = i === jug.seleccion ? "#364355" : "#21252E";
+    rectRelleno(ox + 545, oy + 110 + i * 62, 405, 53, 3);
+    iconoArma(i, ox + 558, oy + 123 + i * 62, 2, a.disponible ? a.luz : TONO_GRIS);
+    ctx.fillStyle = a.disponible ? TONO_PAPEL : TONO_GRIS;
+    ctx.fillText((i + 1) + "   " + a.nombre, ox + 617, oy + 142 + i * 62);
+    ctx.fillText(a.disponible ? a.balas + " / " + a.reserva : "Sellada", ox + 838, oy + 142 + i * 62);
+  }
+  ctx.fillStyle = TONO_GRIS;
+  fuenteTexto(15);
+  ctx.fillText("1–7 Equipar arma     ·     I / Esc Volver", ox + 82, oy + 590);
+}
+
+function dibujarBalance() {
+  const oy = volverDesdeEdicion === MENU ? offsetMenuY() : 0;
+  if (volverDesdeEdicion === MENU) {
+    ctx.fillStyle = "#11161D";
+    ctx.fillRect(0, 0, anchoUI, altoUI);
+  }
+  const x = 40, y = oy + 153, altoFila = 47;
+  ctx.fillStyle = "rgba(13, 16, 20, 0.945)";
+  rectRelleno(x - 15, oy + 53, 462, 548, 5);
+  ctx.fillStyle = "#F1B47F";
+  ctx.fillRect(x - 15, oy + 53, 462, 3);
+  fuenteTexto(29, true);
+  ctx.fillText("AJUSTE EN VIVO", x, oy + 100);
+  ctx.fillStyle = "#D6CBC0";
+  fuenteTexto(14);
+  ctx.fillText("↑ ↓ Elegir     ← → Cambiar     F2 / Esc Volver", x, oy + 127);
+
+  for (let i = 0; i < balance.parametros.length; i++) {
+    const p = balance.parametros[i];
+    const fy = y + i * altoFila;
+    ctx.fillStyle = i === filaBalance ? "#483C34" : "#242932";
+    rectRelleno(x, fy, 432, altoFila - 4, 2);
+    ctx.fillStyle = "#F2E8DD";
+    fuenteTexto(15);
+    ctx.fillText(p.etiqueta, x + 11, fy + 27);
+    ctx.textAlign = "right";
+    ctx.fillText("−     " + p.valor + p.unidad + "     +", x + 419, fy + 27);
+    ctx.textAlign = "left";
+  }
+
+  ctx.fillStyle = "#E8BC8E"; rectRelleno(x, oy + 458, 432, 32, 2);
+  ctx.fillStyle = "#232229"; fuenteTexto(15); ctx.fillText("F5   Leer balance.json", x + 11, oy + 479);
+  ctx.fillStyle = "#393742"; rectRelleno(x, oy + 499, 432, 32, 2);
+  ctx.fillStyle = "#F2E8DD"; ctx.fillText("F8   Restaurar valores iniciales", x + 11, oy + 520);
+  ctx.fillStyle = "#C4B5A6"; fuenteTexto(13); ctx.fillText(balance.aviso, x, oy + 568);
+}
+
+function dibujarCierre(j) {
+  const w = anchoUI, h = altoUI, x = w * 0.5, y = h * 0.5;
+  const altoCaja = estado === PAUSA ? 336 : 294;
+  ctx.fillStyle = "rgba(8, 13, 22, 0.84)";
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = TONO_FONDO;
+  rectRelleno(x - 281, y - 147, 562, altoCaja, 6);
+  ctx.fillStyle = estado === VICTORIA ? "#75E3B2" : TONO_NARANJA;
+  ctx.fillRect(x - 281, y - 147, 562, 4);
+
+  ctx.textAlign = "center";
+  fuenteTitulo(60);
+  ctx.fillStyle = TONO_PAPEL;
+  ctx.fillText(estado === PAUSA ? "EN PAUSA" : estado === VICTORIA ? "TURNO COMPLETADO" : "CAÍSTE EN SERVICIO", x, y - 40);
+
+  fuenteTexto(18);
+  ctx.fillStyle = TONO_GRIS;
+  if (estado === VICTORIA) ctx.fillText("El ascensor baja. Dejaste la central atrás.", x, y + 2);
+  else if (estado === DERROTA) ctx.fillText("La central sigue a oscuras.", x, y + 2);
+  else ctx.fillText(j.cfg.nombre + "   /   " + j.nivel.objetivo(), x, y + 2);
+
+  if (estado !== PAUSA) {
+    ctx.fillText(j.marcador.puntos + " pts   ·   " + j.bajas + " bajas   ·   Mejor combo ×" + j.marcador.mejorCombo, x, y + 38);
+  }
+  ctx.textAlign = "left";
+
+  if (estado === PAUSA) {
+    ctx.textAlign = "center";
+    fuenteTexto(14);
+    ctx.fillStyle = TONO_GRIS;
+    ctx.fillText("I   Abrir inventario     ·     F2   Ajuste en vivo", x, y + 39);
+    ctx.textAlign = "left";
+    dibujarBoton("AJUSTES   ·   O", opcionesX(), opcionesY(), 182);
+  }
+  dibujarBoton(estado === PAUSA ? "CONTINUAR  ·  ENTER" : "NUEVA PARTIDA  ·  ENTER", botonX(), botonY(), botonAncho());
+}
+
+// ============================================================================
+// 4. ENTRADA DE TECLADO, RATÓN Y PANTALLA TÁCTIL (1:1 con Motor_Interfaz.pde)
+// ============================================================================
+function cambiarParametroBalance(sentido) {
+  const p = balance.parametros[filaBalance];
+  balance.fijar(p, p.valor + p.paso * sentido);
+  balance.guardarSesion();
+  balance.aviso = "Cambio aplicado a esta sesión";
+}
+
+addEventListener("keydown", e => {
+  if (panel.open) {
+    if (e.code === "Escape") panel.close();
+    return;
+  }
+  const tag = document.activeElement?.tagName;
+  if (tag === "SELECT" && estado === MENU && e.code !== "Enter") return;
+
+  if (e.code === "Escape") {
+    e.preventDefault();
+    if (!e.repeat) manejarEscape();
+    return;
+  }
+  if (e.repeat) return;
+
+  if (e.code === "F2") { e.preventDefault(); alternarPanelBalance(); return; }
+  if (e.code === "F3" && estado === JUEGO && juego) { e.preventDefault(); controlesWeb.ciclarCamara(juego); return; }
+  if (e.code === "F4") { e.preventDefault(); controlesWeb.alternarGiroRaton(visor, juego); return; }
+
+  if (estado === EDICION) {
+    e.preventDefault();
+    if (e.code === "ArrowUp") filaBalance = (filaBalance + balance.parametros.length - 1) % balance.parametros.length;
+    else if (e.code === "ArrowDown") filaBalance = (filaBalance + 1) % balance.parametros.length;
+    else if (e.code === "ArrowLeft") cambiarParametroBalance(-1);
+    else if (e.code === "ArrowRight") cambiarParametroBalance(1);
+    else if (e.code === "F5") balance.cargar();
+    else if (e.code === "F8") balance.restaurar();
+    return;
+  }
+
+  if (estado === AJUSTES_PANTALLA) {
+    e.preventDefault();
+    if (e.code === "KeyO") cambiarEstado(volverDesdeAjustes);
+    else if (e.code === "ArrowUp" || e.code === "ArrowDown") {
+      opcionAjustes = (opcionAjustes + (e.code === "ArrowUp" ? 2 : 1)) % 3;
+    } else if (e.code === "ArrowLeft" || e.code === "ArrowRight" || e.code === "Enter") {
+      ajustarPreferencia(opcionAjustes, e.code === "ArrowLeft" ? -1 : 1);
+    }
+    return;
+  }
+
+  if ((estado === MENU || estado === PAUSA) && e.code === "KeyO") {
+    e.preventDefault();
+    abrirAjustes();
+    return;
+  }
+
+  teclas.add(e.code);
+
+  if (e.code === "KeyI" && (estado === JUEGO || estado === PAUSA || estado === INVENTARIO)) {
+    e.preventDefault();
+    cambiarEstado(estado === INVENTARIO ? JUEGO : INVENTARIO);
+    return;
+  }
+  if ((estado === INVENTARIO || estado === JUEGO) && /^Digit[1-7]$/.test(e.code) && juego) {
+    e.preventDefault();
+    juego.jugador.elegirArma(Number(e.code.slice(-1)) - 1);
+    return;
+  }
+
+  if (estado === JUEGO && juego) {
+    e.preventDefault();
+    if (e.code === "KeyM") {
+      audio.alternarSilencio();
+      guardarPreferencias();
+      return;
+    }
+    juego.accion(e.code);
+  } else if (estado !== INVENTARIO && (e.code === "Enter" || e.code === "NumpadEnter")) {
+    e.preventDefault();
+    iniciarPendiente = true;
+  }
+});
+
+addEventListener("keyup", e => teclas.delete(e.code));
+addEventListener("blur", () => { if (estado === JUEGO) cambiarEstado(PAUSA); else teclas.clear(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden && estado === JUEGO) cambiarEstado(PAUSA); });
+
+visor.addEventListener("contextmenu", e => e.preventDefault());
+visor.addEventListener("wheel", e => {
+  if (estado !== JUEGO || !juego || !AJUSTES.RUEDA_CAMBIA_ARMA) return;
+  e.preventDefault();
+  juego.cambiar(juego.arma + (e.deltaY > 0 ? 1 : -1));
+}, { passive: false });
+
+function actualizarRatonVirtual(e) {
+  ratonVX = e.clientX / escalaUI;
+  ratonVY = e.clientY / escalaUI;
+}
+
+visor.onpointerdown = e => {
+  audio.asegurarContexto();
+  actualizarRatonVirtual(e);
+
+  if (estado === EDICION) {
+    const oy = volverDesdeEdicion === MENU ? offsetMenuY() : 0;
+    const x = 40, y = oy + 153, altoFila = 47;
+    if (ratonVX >= x && ratonVX <= x + 432) {
+      const fila = Math.floor((ratonVY - y) / altoFila);
+      if (ratonVY >= y && fila >= 0 && fila < balance.parametros.length) {
+        filaBalance = fila;
+        if (ratonVX >= 337) cambiarParametroBalance(ratonVX < 395 ? -1 : 1);
+      } else if (ratonVY >= oy + 458 && ratonVY <= oy + 490) balance.cargar();
+      else if (ratonVY >= oy + 499 && ratonVY <= oy + 531) balance.restaurar();
+    }
+    return;
+  }
+
+  if (estado === AJUSTES_PANTALLA) {
+    const ox = offsetMenuX(), oy = offsetMenuY();
+    if (sobreRect(ox + 185, oy + 215, 670, 209)) {
+      opcionAjustes = limitar(Math.floor((ratonVY - (oy + 215)) / 70), 0, 2);
+      ajustarPreferencia(opcionAjustes, ratonVX < ox + 510 ? -1 : 1);
+    } else if (sobreRect(ox + 185, oy + 492, 235, 47)) {
+      cambiarEstado(volverDesdeAjustes);
+    }
+    return;
+  }
+
+  if (estado === INVENTARIO && juego) {
+    const ox = offsetMenuX(), oy = offsetMenuY();
+    for (let i = 0; i < 7; i++) {
+      if (sobreRect(ox + 545, oy + 110 + i * 62, 405, 53)) {
+        juego.jugador.elegirArma(i);
+        return;
+      }
+    }
+    return;
+  }
+
+  if (estado !== JUEGO) {
+    if ((estado === MENU || estado === PAUSA) && sobreRect(opcionesX(), opcionesY(), 182, 47)) {
+      abrirAjustes();
+    } else if (sobreRect(botonX(), botonY(), botonAncho(), 47)) {
+      iniciarPendiente = true;
+      if (e.pointerType === "mouse") controlesWeb.solicitarCapturaRaton(visor, juego);
+    }
+    return;
+  }
+
+  if (!juego) return;
+  if (e.pointerType === "mouse") {
+    if (e.button === 2) { juego.defensa(); return; }
+    if (e.button === 1) { juego.disparar(true); return; }
+    if (!juego.fija) controlesWeb.solicitarCapturaRaton(visor, juego);
+  }
+
+  visor.setPointerCapture(e.pointerId);
+  toque = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  if (juego.fija) juego.nivel.puesto.apuntar(e.clientX, e.clientY);
+  if (AJUSTES.DISPARO_AUTOMATICO) {
+    juego.disparoRaton = true;
+    juego.disparar(false);
+  } else if (AJUSTES.ARMAS_DE_FUEGO) {
+    juego.disparar(false);
+  }
+};
+
+visor.onpointermove = e => {
+  actualizarRatonVirtual(e);
+  if (estado !== JUEGO || !juego) return;
+  if (juego.fija) {
+    if (e.pointerType === "mouse" || toque) juego.nivel.puesto.apuntar(e.clientX, e.clientY);
+    return;
+  }
+  if (e.pointerType === "mouse" && controlesWeb.moverRatonBloqueado(e, juego, visor)) return;
+  if (toque?.id !== e.pointerId) return;
+  juego.yaw += (e.clientX - toque.x) * 0.006;
+  juego.pitch = limitar(juego.pitch - (e.clientY - toque.y) * 0.006, -0.85, 0.85);
+  toque.x = e.clientX; toque.y = e.clientY;
+};
+
+visor.onpointerup = visor.onpointercancel = () => {
+  toque = null;
+  if (juego) juego.disparoRaton = false;
+};
+
+for (const b of document.querySelectorAll("[data-key]")) {
+  const k = b.dataset.key;
+  b.onpointerdown = e => {
+    if (estado !== JUEGO || !juego) return;
+    audio.asegurarContexto();
+    e.preventDefault();
+    b.setPointerCapture(e.pointerId);
+    if (k === "Arma") juego.cambiar(juego.arma + 1);
+    else { teclas.add(k); juego.accion(k); if (k === "Space") juego.disparar(false); }
+  };
+  b.onpointerup = b.onpointercancel = () => teclas.delete(k);
+}
+
+// ============================================================================
+// 5. CICLO HÍBRIDO 3D -> 2D PRINCIPAL (Idéntico a Partida.actualizar + dibujar)
+// ============================================================================
+function cuadro(ahora) {
+  const dt = limitar((ahora - ultimo) * 0.001, 0, 0.04);
+  ultimo = ahora;
+
+  controlesWeb.actualizar(dt, juego, estado === JUEGO, {
+    onPausa: () => manejarEscape(),
+    onConfirmar: () => { if (!panel.open) iniciarPendiente = true; },
+    onVolver: () => manejarEscape()
   });
 
-  if (juego && !$("juego").hidden) {
-    if (activo) {
-      juego.actualizar(dt);
-      escena.cuadro(juego);
-      if (juego.fin) terminar();
-    } else if (vistaOverlay) {
-      escena.cuadro(juego);
+  procesarInicio();
+
+  if (estado === JUEGO && juego) {
+    juego.actualizar(dt);
+    if (juego.fin === "victoria") {
+      juego.fin = "";
+      cambiarEstado(VICTORIA);
+    } else if (juego.fin === "derrota") {
+      juego.fin = "";
+      cambiarEstado(DERROTA);
     }
-    hud(juego);
   }
-  ultimo = t;
+
+  audio.ambiente(estado === MENU || estado === JUEGO, estado === JUEGO && Boolean(juego?.fija));
+
+  // Escalado nítido del lienzo 2D sobre la base 1040x660 de Processing
+  const dpr = window.devicePixelRatio || 1;
+  const wPx = Math.max(1, Math.round(innerWidth * dpr));
+  const hPx = Math.max(1, Math.round(innerHeight * dpr));
+  if (visor.width !== wPx || visor.height !== hPx) {
+    visor.width = wPx;
+    visor.height = hPx;
+  }
+  escalaUI = limitar(Math.min(innerWidth / 1040, innerHeight / 660), 0.65, 1.5);
+  anchoUI = innerWidth / escalaUI;
+  altoUI = innerHeight / escalaUI;
+
+  ctx.setTransform(dpr * escalaUI, 0, 0, dpr * escalaUI, 0, 0);
+  ctx.clearRect(0, 0, anchoUI, altoUI);
+
+  const solo2D = estado === MENU || estado === AJUSTES_PANTALLA || estado === INVENTARIO ||
+    (estado === EDICION && volverDesdeEdicion === MENU);
+
+  if (!solo2D && escena && juego) {
+    escena.cuadro(juego);
+  }
+
+  if (estado === JUEGO && juego) {
+    dibujarArmaEnPantalla(juego);
+    if (AJUSTES.HUD_ACTIVO) dibujarHUD(juego);
+  } else if (estado === EDICION) {
+    dibujarBalance();
+  } else if (estado === INVENTARIO && juego) {
+    dibujarInventario(juego);
+  } else if (estado === AJUSTES_PANTALLA) {
+    dibujarPantallaAjustes();
+  } else if (estado === MENU) {
+    dibujarMenu();
+  } else if (juego) {
+    dibujarCierre(juego);
+  }
+
   requestAnimationFrame(cuadro);
 }
 

@@ -3,51 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#111716">
-  <title>Turno Cero · Filo del Abismo</title>
+  <meta name="theme-color" content="#100E13">
+  <title>Turno Cero: Filo del Abismo</title>
   <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-<main id="portada">
-  <header>
-    <span class="marca"><b>◈</b> TURNO CERO</span>
-    <button id="compartir">▦ &nbsp; Compartir QR</button>
-  </header>
-  <section class="entrada">
-    <p class="serie">LA CENTRAL DESPUÉS DE LA REVUELTA</p>
-    <h1>TURNO<br><em>CERO</em></h1>
-    <p class="sub">FILO DEL ABISMO</p>
-    <div class="linea"></div>
-    <label for="sector">SECTOR INICIAL</label>
-    <select id="sector">
-      <option value="0">01 · Arsenal de la Revuelta</option>
-      <option value="1">02 · Capilla de la Máquina</option>
-      <option value="2">03 · Azotea del Rito</option>
-    </select>
-    <div class="acciones">
-      <button class="principal" id="iniciar">▶ &nbsp; EMPEZAR · ENTER</button>
-      <button id="ajustes">AJUSTES · O</button>
-    </div>
-    <p style="margin-top:14px;font-size:11.5px;color:#b8b1a7;line-height:1.55;max-width:460px;">
-      WASD Mover · Ratón 360° / Flechas Apuntar · Shift Impulso · C Deslizar · V Saltar<br>
-      Q Martillo · F / Clic der. Parry · Espacio / Clic izq. Disparar · Rueda / 1–7 Armas<br>
-      E Usar · H Sonda · I Inventario · F2 Ajuste en vivo · F3 Cámara · F4 Ratón · Compatible con Mando
-    </p>
-  </section>
-  <footer>
-    <div>
-      <button id="ayuda">⌨ &nbsp; Controles</button>
-      <button id="entregables">📦 &nbsp; Manuales y .EXE</button>
-    </div>
-    <span>TRES SECTORES &nbsp; / &nbsp; EDICIÓN COMPLETA WEBGL</span>
-  </footer>
-</main>
-
-<section id="juego" hidden aria-label="Campo de juego">
+<section id="juego" aria-label="Turno Cero: Filo del Abismo">
   <canvas id="mundo"></canvas>
   <canvas id="visor"></canvas>
-  <button id="pausar" aria-label="Pausar" style="top:auto;bottom:135px;right:20px;left:auto;opacity:.75;">Ⅱ</button>
-  <div id="tactil">
+
+  <!-- Utilidades discretas exclusivas de la edición Web (visibles solo en Menú) -->
+  <div id="barraWeb" style="position:fixed;top:14px;right:18px;z-index:10;display:flex;gap:8px;align-items:center;">
+    <select id="sector" aria-label="Sector inicial" style="padding:.42rem .65rem;font-size:.82rem;background:#16151ce6;border-color:#6e655d;">
+      <option value="0">Sector 1 · Arsenal</option>
+      <option value="1">Sector 2 · Capilla</option>
+      <option value="2">Sector 3 · Azotea</option>
+    </select>
+    <button id="compartir" style="padding:.42rem .75rem;font-size:.82rem;background:#16151ce6;">▦ QR</button>
+    <button id="entregables" style="padding:.42rem .75rem;font-size:.82rem;background:#16151ce6;">📦 Manuales / .EXE</button>
+  </div>
+
+  <div id="tactil" hidden>
     <div id="cruceta">
       <button data-key="KeyW" aria-label="Avanzar">▲</button>
       <button data-key="KeyA" aria-label="Izquierda">◀</button>

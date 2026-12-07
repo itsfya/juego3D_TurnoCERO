@@ -448,10 +448,10 @@ function construirUtileriaComunWeb(escena, idx, cfg) {
 function construirDecoracionSectorWeb(escena, j) {
   const idx = j.indice;
   const cfg = CONFIG_SECTORES[idx];
-  const plano = j.nivel.plano;
+  const plano = j.nivel.mapa ? j.nivel.mapa.plano : j.nivel.plano;
   const filas = plano.length, cols = plano[0].length;
   const baldosa = (c, f) => (f < 0 || f >= filas || c < 0 || c >= cols) ? "#" : plano[f][c];
-  const alturaTecho = f => cfg.exterior ? 0 : (f >= 12 ? cfg.techoArena : cfg.techoNormal);
+  const alturaTecho = f => cfg.exterior ? 0 : ((f >= 9 && f <= 18) ? cfg.techoArena : cfg.techoNormal);
 
   const mMetal = new MallaWeb(); // Estructuras metálicas/patina
   const mSolido = new MallaWeb(); // Escenografía, camillas, raíles, vigas, raíces
@@ -672,7 +672,16 @@ function construirDecoracionSectorWeb(escena, j) {
     }
   }
 
-  // 6. Arco del Anexo Este, Banco bajo la Pieza y Detalles icónicos por Sector (Grúa / Altar / Extractor)
+  // 6. Arco del Anexo Este, Ruta al Anexo, Banco bajo la Pieza y Detalles icónicos por Sector
+  {
+    const zR = -2 * CELDA_P;
+    for (let c = 8; c < cols - 1; c++) {
+      if (baldosa(c, 2) !== ".") continue;
+      const xR = c * CELDA_P;
+      for (let i = 0; i < 2; i++) mMetal.carcasa(xR - 15 + i * 22, -0.34, zR + 16, 14, 0.66, 2.3, 0.22, "#A3895B");
+    }
+    mMetal.carcasa(14 * CELDA_P - 52, -79, zR + 19, 3, 15, 25, 1.4, "#6B573E");
+  }
   {
     const ax = 14 * CELDA_P - 48, az = -2 * CELDA_P, baseA = cfg.exterior ? -49 : -70, subA = cfg.exterior ? 45 : 32;
     const curva = [], rads = [];

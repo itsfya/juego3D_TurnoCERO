@@ -4,45 +4,51 @@
 <meta charset="utf-8">
 <title>Manual de Usuario — Turno Cero: Filo del Abismo</title>
 <style>
-  @page { size: letter; margin: 13mm 14mm; }
+  @page { size: letter; margin: 18mm 18mm 18mm 18mm; }
   * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #1c2228; font-size: 9.9pt; line-height: 1.45; background: #fff; }
-  .cover { min-height: 249mm; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(150deg, #101318 0%, #191d24 55%, #23191c 100%); color: #f3ede4; padding: 24px 28px; border-radius: 6px; page-break-after: always; }
-  .badge { display: inline-block; background: #e6b282; color: #161419; font-weight: 800; font-size: 8.5pt; letter-spacing: .14em; padding: 4px 10px; border-radius: 3px; text-transform: uppercase; }
-  .cover h1 { font-size: 35pt; line-height: 0.96; margin: 12px 0 6px; font-weight: 900; letter-spacing: -.02em; }
-  .cover h1 span { color: #e6b282; }
-  .cover .sub { color: #75e3b2; letter-spacing: .24em; font-size: 10.8pt; font-weight: 700; margin-bottom: 12px; }
-  .hero { width: 100%; border-radius: 5px; border: 1px solid #ffffff2b; box-shadow: 0 12px 30px #00000080; }
-  .qr-box { display: flex; align-items: center; gap: 18px; background: #141920; border: 1px solid #e6b28270; border-radius: 6px; padding: 12px 16px; margin-top: 12px; }
-  .qr-box img { width: 94px; height: 94px; background: #fff; padding: 4px; border-radius: 4px; }
-  .qr-box h3 { margin: 0 0 4px; font-size: 10.8pt; color: #e6b282; }
-  .qr-box p { margin: 0; font-size: 8.9pt; color: #cfc9c0; }
-  .qr-url { display: inline-block; margin-top: 4px; font-family: Consolas, monospace; font-size: 8.4pt; color: #75e3b2; word-break: break-all; }
+  body { margin: 0; font-family: Arial, sans-serif; color: #000000; font-size: 10pt; line-height: 1.4; background: #ffffff; }
 
-  h2 { font-size: 14pt; color: #141920; border-left: 5px solid #ca4855; padding-left: 10px; margin: 15px 0 8px; page-break-after: avoid; }
-  h3 { font-size: 11pt; color: #2b3440; margin: 11px 0 5px; page-break-after: avoid; }
-  p { margin: 0 0 7px; }
-  ul, ol { margin: 4px 0 9px; padding-left: 18px; }
-  li { margin-bottom: 3px; }
+  .cover { page-break-after: always; }
+  .doc-header { text-align: center; margin-bottom: 10px; }
+  .inst { font-size: 11.5pt; font-weight: 700; text-transform: uppercase; margin: 0; color: #000000; }
+  .campus { font-size: 10pt; margin: 2px 0 6px; color: #000000; }
+  .doc-type { font-size: 10pt; font-weight: 700; text-transform: uppercase; margin: 4px 0; color: #000000; }
+  .doc-title { font-size: 14pt; font-weight: 700; color: #000000; margin: 4px 0 2px; }
+  .doc-sub { font-size: 10.5pt; font-weight: 700; color: #000000; margin: 0 0 8px; }
+  .doc-desc { text-align: left; margin: 6px 0 10px; font-size: 10pt; color: #000000; }
 
-  table { width: 100%; border-collapse: collapse; margin: 6px 0 11px; font-size: 9pt; break-inside: avoid; }
-  th { background: #1b2129; color: #f3ede4; text-align: left; padding: 6px 8px; font-weight: 700; }
-  td { border: 1px solid #d5dbe2; padding: 5px 8px; vertical-align: top; }
-  tr:nth-child(even) td { background: #f6f8fa; }
-  code, kbd { font-family: Consolas, monospace; background: #eef1f5; padding: 1px 5px; border-radius: 3px; font-size: 8.7pt; color: #1a232e; }
-  .cover code { background: #ffffff1a; color: #f7e6d0; border: 1px solid #ffffff24; }
-  kbd { border: 1px solid #c5cdd6; font-weight: 700; }
+  .hero { width: 100%; border: 1px solid #000000; display: block; margin: 8px 0 10px; }
+  .qr-table { width: 100%; border-collapse: collapse; margin: 8px 0 6px; break-inside: avoid; }
+  .qr-table td { border: 1px solid #000000; padding: 8px 10px; vertical-align: middle; background: #ffffff; color: #000000; }
+  .qr-cell { width: 116px; text-align: center; }
+  .qr-cell img { width: 96px; height: 96px; display: block; margin: 0 auto; image-rendering: pixelated; }
+  .qr-title { font-size: 10pt; font-weight: 700; margin: 0 0 4px; color: #000000; }
+  .qr-text { font-size: 9.4pt; margin: 0 0 4px; color: #000000; }
+  .qr-link-line { font-size: 9.4pt; margin: 0; color: #000000; }
+  .qr-link-line a { color: #000000; text-decoration: underline; font-family: Arial, sans-serif; }
 
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin: 7px 0 11px; break-inside: avoid; }
-  .card { border: 1px solid #d8dee6; border-radius: 5px; padding: 9px 11px; background: #fafbfc; break-inside: avoid; }
-  .card h4 { margin: 0 0 5px; font-size: 10.2pt; color: #1b2129; border-bottom: 2px solid #e6b282; padding-bottom: 3px; }
-  .hud-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 12px; margin: 8px 0 10px; font-size: 8.85pt; break-inside: avoid; }
-  .hud-item { background: #f7f9fb; border: 1px solid #dde3ea; border-left: 3px solid #2b6cb0; border-radius: 4px; padding: 5px 8px; }
-  .fig { margin: 7px 0 11px; break-inside: avoid; }
-  .fig img { width: 100%; border-radius: 4px; border: 1px solid #c9d1db; display: block; }
-  .cap { font-size: 8.3pt; color: #525d69; margin-top: 3px; font-style: italic; }
-  .callout { background: #fdf6ee; border-left: 4px solid #d9823b; padding: 8px 11px; border-radius: 3px; margin: 8px 0; break-inside: avoid; font-size: 9.1pt; }
-  .tip-box { background: #eef8f4; border-left: 4px solid #25855a; padding: 8px 11px; border-radius: 3px; margin: 8px 0; break-inside: avoid; font-size: 9pt; }
+  h2 { font-size: 11.5pt; font-weight: 700; color: #000000; border-bottom: 1px solid #000000; padding-bottom: 2px; margin: 14px 0 8px; page-break-after: avoid; }
+  h3 { font-size: 10.5pt; font-weight: 700; color: #000000; margin: 11px 0 5px; page-break-after: avoid; }
+  p { margin: 0 0 6px; color: #000000; }
+  ul, ol { margin: 4px 0 10px; padding-left: 20px; }
+  li { margin-bottom: 4px; color: #000000; }
+
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 9.4pt; break-inside: avoid; color: #000000; }
+  th { background: #ffffff; color: #000000; text-align: left; padding: 4.5px 6.5px; font-weight: 700; border: 1px solid #000000; }
+  td { border: 1px solid #000000; padding: 4.5px 6.5px; vertical-align: top; background: #ffffff; color: #000000; }
+
+  code, kbd { font-family: Arial, sans-serif; background: transparent; padding: 0; border: none; font-size: inherit; color: #000000; }
+  kbd { font-weight: 700; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 7px 0 10px; break-inside: avoid; }
+  .card { border: none; padding: 0; background: transparent; break-inside: avoid; }
+  .card h4 { margin: 0 0 4px; font-size: 10pt; font-weight: 700; color: #000000; }
+  .hud-grid { margin: 6px 0 10px; font-size: 9.6pt; }
+  .hud-item { margin-bottom: 5px; color: #000000; }
+  .fig { margin: 7px 0 10px; break-inside: avoid; }
+  .fig img { width: 100%; border: 1px solid #000000; display: block; }
+  .cap { font-size: 9pt; color: #000000; margin-top: 3px; }
+  .callout, .tip-box { background: transparent; border: 1px solid #000000; padding: 6px 9px; margin: 8px 0; break-inside: avoid; font-size: 9.5pt; color: #000000; }
   .page-break { page-break-before: always; }
 </style>
 <script src="qr_config.js"></script>
@@ -50,23 +56,38 @@
 <body>
 
 <section class="cover">
-  <div>
-    <span class="badge">Manual de Usuario · Proyecto Final de Graficación</span>
-    <h1>TURNO <span>CERO</span></h1>
-    <div class="sub">FILO DEL ABISMO</div>
-    <p style="color:#d4cdc4; max-width:94%;">Guía visual de instalación, controles, interfaz 2D/3D, reglas de campaña y arsenal para las ediciones de Escritorio (Processing 4 · P3D / Windows <code>.exe</code>) y Navegador WebGL.</p>
+  <div class="doc-header">
+    <p class="inst">Instituto Tecnológico de Chilpancingo</p>
+    <p class="campus">Tecnológico Nacional de México — Campus Chilpancingo</p>
+    <p class="doc-type">Manual de Usuario — Proyecto Final de Graficación</p>
+    <div class="doc-title">Turno Cero: Filo del Abismo</div>
+    <div class="doc-sub">Guía de Instalación, Controles y Operación</div>
   </div>
+
+  <table>
+    <tbody>
+      <tr><th style="width:24%;">Alumno</th><td>Antonio Aldair Peralta Guevara</td></tr>
+      <tr><th>Institución</th><td>Instituto Tecnológico de Chilpancingo (TecNM — Campus Chilpancingo)</td></tr>
+      <tr><th>Materia / Proyecto</th><td>Graficación — Videojuego 2D/3D: Turno Cero: Filo del Abismo</td></tr>
+    </tbody>
+  </table>
+
+  <p class="doc-desc">Guía visual de instalación, controles, interfaz 2D/3D, reglas de campaña y arsenal para las ediciones de Escritorio (Processing 4 · P3D / Windows .exe) y Navegador WebGL.</p>
 
   <img class="hero" src="../capturas/01-menu.png" alt="Pantalla principal de Turno Cero">
 
-  <div class="qr-box">
-    <img src="../Codigo-QR.png" alt="Código QR de Acceso Directo">
-    <div>
-      <h3>Acceso Directo por Código QR (Versión Web Jugable sin Instalación)</h3>
-      <p>Escanea el código desde celular o computadora para abrir directamente la página del juego en el navegador y jugar al instante. Desde el botón <strong>📦 Manuales y .EXE</strong> del pie de portada también puedes descargar el paquete <code>.zip</code> o consultar ambos manuales.</p>
-      <span class="qr-url" id="qrUrlLabel">https://juego3dturnocer0.vercel.app/</span>
-    </div>
-  </div>
+  <table class="qr-table">
+    <tbody>
+      <tr>
+        <td class="qr-cell"><img src="../Codigo-QR.png" alt="Código QR de Acceso Directo"></td>
+        <td>
+          <p class="qr-title">Acceso Directo por Código QR (Versión Web Jugable sin Instalación)</p>
+          <p class="qr-text">Escanea el código desde celular o computadora para abrir directamente la página del juego en el navegador y jugar al instante. Desde el botón Manuales / .EXE de la portada también puedes descargar el paquete .zip o consultar ambos manuales.</p>
+          <p class="qr-link-line"><strong>Enlace directo:</strong> <a id="qrUrlLabel" href="https://juego3dturnocer0.vercel.app/">https://juego3dturnocer0.vercel.app/</a></p>
+        </td>
+      </tr>
+    </tbody>
+  </table>
 </section>
 
 <h2>1. Requisitos del Sistema e Instalación</h2>
@@ -115,7 +136,7 @@
       <tr><td><kbd>RT</kbd>/<kbd>RB</kbd> · <kbd>LT</kbd>/<kbd>LB</kbd></td><td>Disparar arma · Activar Parry</td></tr>
       <tr><td><kbd>A</kbd> · <kbd>B</kbd> · <kbd>X</kbd> · <kbd>Y</kbd></td><td>Saltar · Deslizar · Usar/Recargar · Cambiar arma</td></tr>
       <tr><td><kbd>L3</kbd> · <kbd>R3</kbd> · <kbd>D-Pad ↑</kbd></td><td>Impulso rápido · Martillo · Pulso de sonda (<kbd>H</kbd>)</td></tr>
-      <tr><td><kbd>F3</kbd> · <kbd>F2</kbd></td><td>Alternar cámara (1ª / 3ª / Orbital) · Editor en vivo</td></tr>
+      <tr><td><kbd>F3</kbd> · <kbd>F2</kbd></td><td>Alternar cámara (1ª / 3ª / Orbital) · Panel de balance</td></tr>
       <tr><td><kbd>I</kbd> · <kbd>O</kbd> · <kbd>M</kbd> · <kbd>Esc</kbd></td><td>Inventario · Ajustes · Silencio · Pausa / Menú</td></tr>
     </table>
   </div>
@@ -241,7 +262,9 @@
 
 <script>
   if (window.QR_TARGET_URL) {
-    document.getElementById('qrUrlLabel').textContent = window.QR_TARGET_URL;
+    var a = document.getElementById('qrUrlLabel');
+    a.textContent = window.QR_TARGET_URL;
+    a.href = window.QR_TARGET_URL;
   }
 </script>
 </body>

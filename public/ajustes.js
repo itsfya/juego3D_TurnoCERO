@@ -8,6 +8,8 @@ const AJUSTES = {
   LUCES: true,
   BRILLOS: true,
   SOMBRAS: true,
+  NIEBLA: true,
+  BRILLO_ESCENA: 12,
   LLUVIA: true,
   MINIMAPA: true,
   BORDES: true,
@@ -27,6 +29,7 @@ const AJUSTES = {
   ANIMAR_ENEMIGOS: true,
   JEFES: true,
   ARMAS_DE_FUEGO: true,
+  TODAS_LAS_ARMAS: true,
   SONIDO: true,
   MULTIPLICADOR_CADENCIA_ARMAS: 1.0,
 
@@ -43,6 +46,7 @@ const AJUSTES = {
   // 5. Transformaciones globales del escenario y mobiliario
   VELOCIDAD_GIRO_OBJETOS: 1.0,
   INTENSIDAD_SESGADO_VIENTO: 1.0,
+  ESPEJO_HORIZONTAL_MUNDO: false,
   ESCALA_GLOBAL_MUEBLES: 1.0,
   TINTE_GLOBAL_MUEBLES: null,   // Ej: "#d7ac72" para teñir muebles de dorado
 

@@ -79,8 +79,10 @@ class Zona1 extends CreadorZona {
     camilla(11, 1);
     camilla(3, 2);
     barreraSalto(14, 2);
+    pared(4, 3);
     pared(14, 3);
     paredesHorizontal(4, 1, 2);
+    paredesHorizontal(4, 6, 8);
     atajoTaller(9, 4);
     paredesHorizontal(4, 10, 14);
 

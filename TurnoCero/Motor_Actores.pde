@@ -1054,7 +1054,7 @@ class CuerpoEnemigo {
     popMatrix();
   }
 
-  // Formas geométricas 3D reemplazables desde A_AjustesRapidos.pde (1=Robot Cubos, 2=Dron Esfera, 3=Cristal)
+  // Formas geométricas 3D configurables desde A_Config.pde (1=Robot Cubos, 2=Dron Esfera, 3=Cristal)
   void dibujarFormaAlternativa(Enemigo e, int modoForma) {
     pushStyle();
     noStroke();

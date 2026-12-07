@@ -4,7 +4,7 @@ Processing 4, modo Java. Abre TurnoCero.pde y pulsa Ejecutar.
 En Processing las pestañas aparecen ordenadas alfabéticamente para no perderte:
 
 [1] AJUSTES SIMPLES Y PERSONALIZACIÓN (pestañas A_ .. I_, a la izquierda):
-- A_AjustesRapidos.pde : Interruptores true/false (gráficos, HUD, sonido, trucos/habilidades),
+- A_Config.pde         : Configuración general (gráficos, HUD, sonido, física y parámetros),
                          multiplicadores globales (velocidad, vida, daño, escala), mira,
                          cámara, altura de ojos y paleta de colores listos por nombre.
 - B_Armas.pde          : Estadísticas y aspecto de las 7 armas y el martillo.

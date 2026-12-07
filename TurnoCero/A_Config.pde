@@ -1,5 +1,5 @@
 // ============================================================================
-// AJUSTES RÁPIDOS DEL JUEGO (Edita aquí y pulsa Ejecutar)
+// CONFIGURACIÓN GENERAL DEL JUEGO
 // ============================================================================
 // true = encendido, false = apagado.
 // Para colores puedes usar nombres (verde, rojo, azul...) o formato #RRGGBB.
@@ -163,7 +163,7 @@ boolean ESPEJO_HORIZONTAL_MUNDO     = false;   // true = refleja horizontalmente
 float ESCALA_GLOBAL_MUEBLES         = 1.0;     // Multiplica el tamaño de todas las mesas, sillas, cajas, etc.
 int   TINTE_GLOBAL_MUEBLES          = DEFAULT; // Pinta todos los muebles de un color (ej: dorado, azul, maderaClara)
 
-// Ajustes rápidos extra de armas
+// Configuración adicional de armas
 float MULTIPLICADOR_CADENCIA_ARMAS  = 1.0;     // 2.0 = disparan el doble de rápido
 boolean RECARGA_INSTANTANEA         = false;   // true = las armas recargan sin tiempo de espera
 boolean DISPARO_AUTOMATICO          = true;    // true = mantener pulsado sigue disparando

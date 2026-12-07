@@ -4,7 +4,7 @@
 // LAS PESTAÑAS ESTÁN ORDENADAS EN DOS GRUPOS:
 //
 // [1] AJUSTES Y PERSONALIZACIÓN (pestañas A_ hasta I_ a la izquierda):
-//   A_AjustesRapidos -> Interruptores true/false, modos de prueba, física y colores.
+//   A_Config         -> Configuración general, banderas, física y colores.
 //   B_Armas          -> Daño, cargador, cadencia, alcance y diseño de las 7 armas.
 //   C_Efectos2D      -> Minimapa, colores, tamaños, pulso de sonda, bordes y HUD.
 //   D_Efectos3D      -> Orbes, explosiones, trazos, sangre, lluvia y rejillas.

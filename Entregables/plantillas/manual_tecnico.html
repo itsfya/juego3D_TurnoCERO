@@ -4,54 +4,52 @@
 <meta charset="utf-8">
 <title>Manual Técnico — Turno Cero: Filo del Abismo</title>
 <style>
-  @page { size: letter; margin: 12.5mm 13.5mm; }
+  @page { size: letter; margin: 14mm 15mm; }
   * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #192028; font-size: 9.5pt; line-height: 1.42; background: #fff; }
-  .cover { min-height: 251mm; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(155deg, #0d1218 0%, #16212c 58%, #1d1822 100%); color: #eef2f6; padding: 24px 26px; border-radius: 6px; page-break-after: always; }
-  .badge { display: inline-block; background: #75e3b2; color: #0f161b; font-weight: 800; font-size: 8.3pt; letter-spacing: .14em; padding: 4px 10px; border-radius: 3px; text-transform: uppercase; }
-  .cover h1 { font-size: 30pt; line-height: 1.04; margin: 12px 0 8px; font-weight: 900; }
-  .cover h1 span { color: #e6b282; }
-  .spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 12px 0; }
-  .spec-card { background: #ffffff0e; border: 1px solid #ffffff26; border-radius: 5px; padding: 9px 12px; }
-  .spec-card small { display: block; color: #75e3b2; font-family: Consolas, monospace; font-size: 7.8pt; text-transform: uppercase; letter-spacing: .08em; }
-  .spec-card strong { font-size: 10.2pt; color: #fff; }
-  .rubric-box { background: #0e151dd9; border: 1px solid #ffffff24; border-radius: 6px; padding: 12px 14px; margin: 6px 0; }
-  .rubric-box h4 { margin: 0 0 8px; font-size: 9.5pt; text-transform: uppercase; letter-spacing: .09em; color: #e6b282; }
-  .rubric-row { display: grid; grid-template-columns: 165px 1fr; gap: 10px; padding: 5px 0; border-top: 1px solid #ffffff16; font-size: 8.7pt; }
+  body { margin: 0; font-family: "Calibri", "Segoe UI", Arial, sans-serif; color: #1a1a1a; font-size: 9.8pt; line-height: 1.45; background: #ffffff; }
+  .cover { min-height: 248mm; display: flex; flex-direction: column; justify-content: space-between; background: #ffffff; color: #111111; padding: 18px 20px; border: 1px solid #cccccc; page-break-after: always; }
+  .badge { display: inline-block; background: #ffffff; color: #333333; font-weight: 700; font-size: 8.5pt; letter-spacing: .08em; padding: 3px 0; border-bottom: 1.5px solid #222222; text-transform: uppercase; }
+  .cover h1 { font-size: 26pt; line-height: 1.12; margin: 14px 0 8px; font-weight: 700; color: #111111; }
+  .cover h1 span { color: #111111; font-weight: 600; }
+  .cover-desc { color: #333333; font-size: 10pt; max-width: 96%; margin-bottom: 12px; }
+  .spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+  .spec-card { background: #fafafa; border: 1px solid #d4d4d4; padding: 8px 11px; }
+  .spec-card small { display: block; color: #555555; font-size: 7.8pt; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .spec-card strong { font-size: 9.8pt; color: #111111; }
+  .rubric-box { background: #ffffff; border: 1px solid #cccccc; padding: 11px 14px; margin: 8px 0; }
+  .rubric-box h4 { margin: 0 0 8px; font-size: 9.5pt; text-transform: uppercase; letter-spacing: .05em; color: #111111; border-bottom: 1px solid #d4d4d4; padding-bottom: 4px; }
+  .rubric-row { display: grid; grid-template-columns: 155px 1fr; gap: 10px; padding: 5px 0; border-top: 1px solid #e6e6e6; font-size: 8.8pt; }
   .rubric-row:first-of-type { border-top: none; }
-  .rubric-row b { color: #75e3b2; }
-  .rubric-row span { color: #d3dce6; }
-  .qr-box { display: flex; align-items: center; gap: 16px; background: #0f151c; border: 1px solid #75e3b266; border-radius: 6px; padding: 11px 15px; }
-  .qr-box img { width: 90px; height: 90px; background: #fff; padding: 4px; border-radius: 4px; }
-  .qr-box h3 { margin: 0 0 4px; color: #75e3b2; font-size: 10.5pt; }
-  .qr-box p { margin: 0; font-size: 8.6pt; color: #cbd4de; }
-  .qr-url { display: inline-block; margin-top: 4px; font-family: Consolas, monospace; font-size: 8.2pt; color: #e6b282; }
+  .rubric-row b { color: #111111; }
+  .rubric-row span { color: #2b2b2b; }
+  .qr-box { display: flex; align-items: center; gap: 16px; background: #fafafa; border: 1px solid #cccccc; padding: 11px 15px; }
+  .qr-box img { width: 88px; height: 88px; background: #ffffff; padding: 3px; border: 1px solid #d4d4d4; }
+  .qr-box h3 { margin: 0 0 4px; color: #111111; font-size: 10.2pt; }
+  .qr-box p { margin: 0; font-size: 8.6pt; color: #333333; }
+  .qr-url { display: inline-block; margin-top: 4px; font-family: Consolas, monospace; font-size: 8.4pt; color: #111111; }
 
-  h2 { font-size: 13.4pt; color: #111820; border-left: 5px solid #2b6cb0; padding-left: 9px; margin: 14px 0 7px; page-break-after: avoid; }
-  h3 { font-size: 10.6pt; color: #1f364d; margin: 11px 0 5px; page-break-after: avoid; }
+  h2 { font-size: 13pt; color: #111111; border-bottom: 1.5px solid #222222; padding-bottom: 3px; margin: 16px 0 8px; page-break-after: avoid; }
+  h3 { font-size: 10.5pt; color: #222222; margin: 11px 0 5px; page-break-after: avoid; }
   p { margin: 0 0 6px; }
   ul { margin: 4px 0 9px; padding-left: 18px; }
   li { margin-bottom: 2px; }
-  table { width: 100%; border-collapse: collapse; margin: 5px 0 11px; font-size: 8.6pt; break-inside: avoid; }
-  th { background: #19222d; color: #f2f5f8; text-align: left; padding: 5px 7px; }
-  td { border: 1px solid #d4dce4; padding: 4.5px 7px; vertical-align: top; }
-  tr:nth-child(even) td { background: #f7f9fb; }
-  code { font-family: Consolas, monospace; background: #edf1f6; padding: 1px 4px; border-radius: 3px; font-size: 8.3pt; color: #152230; }
-  .cover code { background: #ffffff1a; color: #f7e6d0; border: 1px solid #ffffff24; }
+  table { width: 100%; border-collapse: collapse; margin: 5px 0 11px; font-size: 8.7pt; break-inside: avoid; }
+  th { background: #efefef; color: #111111; font-weight: 700; text-align: left; padding: 5.5px 7px; border: 1px solid #cccccc; }
+  td { border: 1px solid #d4d4d4; padding: 4.5px 7px; vertical-align: top; color: #1a1a1a; }
+  tr:nth-child(even) td { background: #fafafa; }
+  code { font-family: Consolas, "Courier New", monospace; background: #f2f2f2; padding: 1px 4px; border-radius: 2px; font-size: 8.3pt; color: #111111; }
+  .cover code { background: #f2f2f2; color: #111111; border: 1px solid #e0e0e0; }
 
-  .arch-box { border: 1px solid #cfd8e3; background: #fafcff; border-radius: 6px; padding: 9px; margin: 7px 0 11px; break-inside: avoid; text-align: center; }
-  .code-entry { border: 1px solid #cfd7e0; border-left: 4px solid #2b6cb0; border-radius: 4px; padding: 7px 9px; margin-bottom: 8px; background: #fcfdff; break-inside: avoid; }
-  .code-entry.transform { border-left-color: #d97724; }
-  .code-entry.light { border-left-color: #b8324e; }
-  .code-entry.cam { border-left-color: #1e8765; }
-  .code-entry.web { border-left-color: #6b46c1; }
+  .arch-box { border: 1px solid #cccccc; background: #ffffff; padding: 10px; margin: 7px 0 11px; break-inside: avoid; text-align: center; }
+  .code-entry { border: 1px solid #d4d4d4; border-left: 3px solid #444444; padding: 7px 9px; margin-bottom: 8px; background: #ffffff; break-inside: avoid; }
+  .code-entry.transform, .code-entry.light, .code-entry.cam, .code-entry.web { border-left-color: #444444; }
   .code-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 3px; gap: 8px; }
-  .code-head strong { font-size: 9.5pt; color: #131c26; }
-  .code-head span { font-family: Consolas, monospace; font-size: 7.8pt; color: #4e5d6c; background: #e9eef4; padding: 1px 6px; border-radius: 3px; white-space: nowrap; }
-  .snippet { font-family: Consolas, monospace; font-size: 8.1pt; background: #131920; color: #eaf1f8; padding: 5.5px 8.5px; border-radius: 4px; margin: 4px 0 5px; white-space: pre-wrap; word-break: break-word; line-height: 1.35; }
-  .meta-line { margin: 2px 0; font-size: 8.85pt; }
-  .meta-line b { color: #192b3d; }
-  .note-box { background: #f0f6fc; border-left: 4px solid #2b6cb0; padding: 7px 10px; border-radius: 4px; margin: 7px 0 10px; font-size: 8.8pt; break-inside: avoid; }
+  .code-head strong { font-size: 9.5pt; color: #111111; }
+  .code-head span { font-family: Consolas, monospace; font-size: 7.9pt; color: #444444; background: #f2f2f2; padding: 1px 6px; border: 1px solid #e0e0e0; white-space: nowrap; }
+  .snippet { font-family: Consolas, "Courier New", monospace; font-size: 8.1pt; background: #f6f6f6; color: #111111; border: 1px solid #dcdcdc; padding: 5.5px 8.5px; margin: 4px 0 5px; white-space: pre-wrap; word-break: break-word; line-height: 1.35; }
+  .meta-line { margin: 2px 0; font-size: 8.85pt; color: #222222; }
+  .meta-line b { color: #111111; }
+  .note-box { background: #fafafa; border: 1px solid #d4d4d4; border-left: 3px solid #333333; padding: 7px 10px; margin: 7px 0 10px; font-size: 8.8pt; break-inside: avoid; }
   .page-break { page-break-before: always; }
 </style>
 <script src="qr_config.js"></script>
@@ -62,13 +60,13 @@
   <div>
     <span class="badge">Manual Técnico · Proyecto Final de Graficación</span>
     <h1>Arquitectura y Código<br><span>Turno Cero: Filo del Abismo</span></h1>
-    <p style="color:#c8d1dc; font-size:10pt; max-width:95%;">Documentación técnica integral del motor híbrido 2D/3D desarrollado en Processing 4 (Java Mode / P3D OpenGL) y de su edición espejo en WebGL + GLSL ES 1.0, incluyendo arquitectura modular y desglose línea por línea con sintaxis oficial.</p>
+    <p class="cover-desc">Documentación técnica del motor híbrido 2D/3D desarrollado en Processing 4 (Java Mode / P3D OpenGL) y de su edición espejo en WebGL + GLSL ES 1.0, incluyendo arquitectura modular y desglose línea por línea con sintaxis oficial.</p>
 
     <div class="spec-grid">
       <div class="spec-card"><small>Entorno Principal (Escritorio)</small><strong>Processing 4.5.6 · Java Mode (P3D / JOGL)</strong></div>
       <div class="spec-card"><small>Pipeline Híbrido 3D + 2D</small><strong>Z-Buffer Perspectiva 3D + HUD Ortogonal 2D</strong></div>
       <div class="spec-card"><small>Edición Web (Acceso QR)</small><strong>WebGL 1.0 + Shaders GLSL + Canvas 2D</strong></div>
-      <div class="spec-card"><small>Estructura Modular</small><strong>19 pestañas .pde (9 editables + 10 de motor)</strong></div>
+      <div class="spec-card"><small>Estructura Modular</small><strong>19 pestañas .pde (configuración, niveles y motor)</strong></div>
     </div>
 
     <div class="rubric-box">
@@ -91,7 +89,7 @@
 </section>
 
 <h2>1. Descripción General, Herramientas y Arquitectura</h2>
-<p><strong>Turno Cero: Filo del Abismo</strong> separa estrictamente los datos editables del motor gráfico. En Processing 4, las primeras nueve pestañas (<code>A_AjustesRapidos.pde</code> a <code>I_Zona3.pde</code>) exponen interruptores booleanos, colores con nombre, armas, efectos 2D/3D, enemigos, modelos y el diseño declarativo de los tres niveles; las nueve pestañas <code>Motor_*.pde</code> encapsulan el renderizador OpenGL <code>P3D</code>, las físicas, la IA, el audio PCM y la interfaz.</p>
+<p><strong>Turno Cero: Filo del Abismo</strong> separa los parámetros y definiciones de escenarios del motor gráfico. En Processing 4, las primeras nueve pestañas (<code>A_Config.pde</code> a <code>I_Zona3.pde</code>) definen configuración general, paleta de colores, armas, efectos 2D/3D, enemigos, modelos y el diseño de los tres niveles; las diez pestañas <code>Motor_*.pde</code> encapsulan el renderizador OpenGL <code>P3D</code>, las físicas, la IA, los controles, el audio PCM y la interfaz.</p>
 
 <h3>Herramientas y bibliotecas empleadas</h3>
 <ul>
@@ -103,60 +101,60 @@
 </ul>
 
 <div class="arch-box">
-  <svg width="100%" viewBox="0 0 760 246" xmlns="http://www.w3.org/2000/svg" style="font-family:Segoe UI,Arial,sans-serif;">
+  <svg width="100%" viewBox="0 0 760 246" xmlns="http://www.w3.org/2000/svg" style="font-family:Calibri,Arial,sans-serif;">
     <defs>
       <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-        <path d="M 0 1 L 10 5 L 0 9 z" fill="#2b4c6f"/>
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#333333"/>
       </marker>
     </defs>
-    <rect x="15" y="6" width="730" height="42" rx="6" fill="#eef5fc" stroke="#2b6cb0" stroke-width="1.5"/>
-    <text x="380" y="23" text-anchor="middle" font-size="11" font-weight="700" fill="#163b63">CAPA DE CONFIGURACIÓN Y DEFINICIÓN DE ESCENARIOS (A_AjustesRapidos.pde .. I_Zona3.pde)</text>
-    <text x="380" y="38" text-anchor="middle" font-size="9" fill="#35516e">Interruptores globales, paleta de colores, armas, HUD 2D, partículas 3D, enemigos, catálogo 3D y planos de Zonas 1–3</text>
+    <rect x="15" y="6" width="730" height="42" rx="3" fill="#f5f5f5" stroke="#444444" stroke-width="1.2"/>
+    <text x="380" y="23" text-anchor="middle" font-size="11" font-weight="700" fill="#111111">CAPA DE CONFIGURACIÓN Y DEFINICIÓN DE ESCENARIOS (A_Config.pde .. I_Zona3.pde)</text>
+    <text x="380" y="38" text-anchor="middle" font-size="9" fill="#333333">Configuración general, paleta de colores, armas, HUD 2D, partículas 3D, enemigos, catálogo 3D y planos de Zonas 1–3</text>
 
-    <line x1="380" y1="48" x2="380" y2="66" stroke="#2b4c6f" stroke-width="1.8" marker-end="url(#arr)"/>
+    <line x1="380" y1="48" x2="380" y2="66" stroke="#333333" stroke-width="1.4" marker-end="url(#arr)"/>
 
-    <rect x="20" y="68" width="160" height="58" rx="6" fill="#18222e" stroke="#e6b282" stroke-width="1.5"/>
-    <text x="100" y="88" text-anchor="middle" font-size="10" font-weight="700" fill="#e6b282">settings() / setup()</text>
-    <text x="100" y="103" text-anchor="middle" font-size="8.6" fill="#d9e2ec">size(1040,660,P3D)</text>
-    <text x="100" y="117" text-anchor="middle" font-size="8.6" fill="#d9e2ec">Partida.iniciar() · PShape</text>
+    <rect x="20" y="68" width="160" height="58" rx="3" fill="#ffffff" stroke="#333333" stroke-width="1.2"/>
+    <text x="100" y="88" text-anchor="middle" font-size="10" font-weight="700" fill="#111111">settings() / setup()</text>
+    <text x="100" y="103" text-anchor="middle" font-size="8.6" fill="#333333">size(1040,660,P3D)</text>
+    <text x="100" y="117" text-anchor="middle" font-size="8.6" fill="#333333">Partida.iniciar() · PShape</text>
 
-    <line x1="180" y1="97" x2="210" y2="97" stroke="#2b4c6f" stroke-width="1.8" marker-end="url(#arr)"/>
+    <line x1="180" y1="97" x2="210" y2="97" stroke="#333333" stroke-width="1.4" marker-end="url(#arr)"/>
 
-    <rect x="212" y="68" width="155" height="58" rx="6" fill="#18222e" stroke="#75e3b2" stroke-width="1.5"/>
-    <text x="289" y="88" text-anchor="middle" font-size="10" font-weight="700" fill="#75e3b2">draw() · Lógica (dt)</text>
-    <text x="289" y="103" text-anchor="middle" font-size="8.6" fill="#d9e2ec">Física Euler, IA, Orbes</text>
-    <text x="289" y="117" text-anchor="middle" font-size="8.6" fill="#d9e2ec">Colisiones / Oleadas</text>
+    <rect x="212" y="68" width="155" height="58" rx="3" fill="#ffffff" stroke="#333333" stroke-width="1.2"/>
+    <text x="289" y="88" text-anchor="middle" font-size="10" font-weight="700" fill="#111111">draw() · Lógica (dt)</text>
+    <text x="289" y="103" text-anchor="middle" font-size="8.6" fill="#333333">Física Euler, IA, Orbes</text>
+    <text x="289" y="117" text-anchor="middle" font-size="8.6" fill="#333333">Colisiones / Oleadas</text>
 
-    <line x1="367" y1="97" x2="397" y2="97" stroke="#2b4c6f" stroke-width="1.8" marker-end="url(#arr)"/>
+    <line x1="367" y1="97" x2="397" y2="97" stroke="#333333" stroke-width="1.4" marker-end="url(#arr)"/>
 
-    <rect x="399" y="68" width="175" height="58" rx="6" fill="#25364a" stroke="#5a9bd5" stroke-width="1.5"/>
-    <text x="486" y="87" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">Fase 1: Mundo 3D</text>
-    <text x="486" y="102" text-anchor="middle" font-size="8.5" fill="#dbe7f3">ENABLE_DEPTH_TEST · perspective()</text>
-    <text x="486" y="116" text-anchor="middle" font-size="8.5" fill="#dbe7f3">camera() · Luces · Mallas · Sombras</text>
+    <rect x="399" y="68" width="175" height="58" rx="3" fill="#f5f5f5" stroke="#333333" stroke-width="1.2"/>
+    <text x="486" y="87" text-anchor="middle" font-size="10" font-weight="700" fill="#111111">Fase 1: Mundo 3D</text>
+    <text x="486" y="102" text-anchor="middle" font-size="8.5" fill="#333333">ENABLE_DEPTH_TEST · perspective()</text>
+    <text x="486" y="116" text-anchor="middle" font-size="8.5" fill="#333333">camera() · Luces · Mallas · Sombras</text>
 
-    <line x1="574" y1="97" x2="600" y2="97" stroke="#2b4c6f" stroke-width="1.8" marker-end="url(#arr)"/>
+    <line x1="574" y1="97" x2="600" y2="97" stroke="#333333" stroke-width="1.4" marker-end="url(#arr)"/>
 
-    <rect x="602" y="68" width="143" height="58" rx="6" fill="#3a242c" stroke="#e07a84" stroke-width="1.5"/>
-    <text x="673" y="87" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">Fase 2: Capa 2D</text>
-    <text x="673" y="102" text-anchor="middle" font-size="8.5" fill="#f7dce0">DISABLE_DEPTH_TEST</text>
-    <text x="673" y="116" text-anchor="middle" font-size="8.5" fill="#f7dce0">noLights() · HUD · Minimapa</text>
+    <rect x="602" y="68" width="143" height="58" rx="3" fill="#f5f5f5" stroke="#333333" stroke-width="1.2"/>
+    <text x="673" y="87" text-anchor="middle" font-size="10" font-weight="700" fill="#111111">Fase 2: Capa 2D</text>
+    <text x="673" y="102" text-anchor="middle" font-size="8.5" fill="#333333">DISABLE_DEPTH_TEST</text>
+    <text x="673" y="116" text-anchor="middle" font-size="8.5" fill="#333333">noLights() · HUD · Minimapa</text>
 
-    <rect x="20" y="152" width="350" height="80" rx="6" fill="#f6f8fa" stroke="#8a9ba8"/>
-    <text x="195" y="170" text-anchor="middle" font-size="9.6" font-weight="700" fill="#1d2b38">Eventos y Periféricos (Motor_Interfaz + Motor_Controles)</text>
-    <text x="195" y="187" text-anchor="middle" font-size="8.5" fill="#384754">Teclado simultáneo (HashSet) + Ratón 360° (GLWindow warpPointer)</text>
-    <text x="195" y="203" text-anchor="middle" font-size="8.5" fill="#384754">Mando Xbox/PlayStation/USB (XInput + WinMM en hilo demonio)</text>
-    <text x="195" y="219" text-anchor="middle" font-size="8.5" fill="#384754">F2 Balance · F3 Cámara (1ª/3ª/Orbital) · F4 Captura Ratón</text>
+    <rect x="20" y="152" width="350" height="80" rx="3" fill="#fafafa" stroke="#666666"/>
+    <text x="195" y="170" text-anchor="middle" font-size="9.6" font-weight="700" fill="#111111">Eventos y Periféricos (Motor_Interfaz + Motor_Controles)</text>
+    <text x="195" y="187" text-anchor="middle" font-size="8.5" fill="#333333">Teclado simultáneo (HashSet) + Ratón 360° (GLWindow warpPointer)</text>
+    <text x="195" y="203" text-anchor="middle" font-size="8.5" fill="#333333">Mando Xbox/PlayStation/USB (XInput + WinMM en hilo demonio)</text>
+    <text x="195" y="219" text-anchor="middle" font-size="8.5" fill="#333333">F2 Balance · F3 Cámara (1ª/3ª/Orbital) · F4 Captura Ratón</text>
 
-    <rect x="395" y="152" width="350" height="80" rx="6" fill="#f6f8fa" stroke="#8a9ba8"/>
-    <text x="570" y="170" text-anchor="middle" font-size="9.6" font-weight="700" fill="#1d2b38">Módulos Internos del Motor (Motor_*.pde)</text>
-    <text x="570" y="187" text-anchor="middle" font-size="8.5" fill="#384754">Motor_Escena3D / Motor_Decoracion3D / Motor_Mobiliario</text>
-    <text x="570" y="203" text-anchor="middle" font-size="8.5" fill="#384754">Motor_Actores (Relieve 3D y Cámaras) / Motor_Nivel / Motor_Controles</text>
-    <text x="570" y="219" text-anchor="middle" font-size="8.5" fill="#384754">Motor_CreadorZona / Motor_Partida (Audio PCM) / Motor_Interfaz</text>
+    <rect x="395" y="152" width="350" height="80" rx="3" fill="#fafafa" stroke="#666666"/>
+    <text x="570" y="170" text-anchor="middle" font-size="9.6" font-weight="700" fill="#111111">Módulos Internos del Motor (Motor_*.pde)</text>
+    <text x="570" y="187" text-anchor="middle" font-size="8.5" fill="#333333">Motor_Escena3D / Motor_Decoracion3D / Motor_Mobiliario</text>
+    <text x="570" y="203" text-anchor="middle" font-size="8.5" fill="#333333">Motor_Actores (Relieve 3D y Cámaras) / Motor_Nivel / Motor_Controles</text>
+    <text x="570" y="219" text-anchor="middle" font-size="8.5" fill="#333333">Motor_CreadorZona / Motor_Partida (Audio PCM) / Motor_Interfaz</text>
 
-    <line x1="255" y1="152" x2="280" y2="128" stroke="#2b4c6f" stroke-width="1.5" marker-end="url(#arr)"/>
-    <line x1="510" y1="152" x2="495" y2="128" stroke="#2b4c6f" stroke-width="1.5" marker-end="url(#arr)"/>
+    <line x1="255" y1="152" x2="280" y2="128" stroke="#333333" stroke-width="1.2" marker-end="url(#arr)"/>
+    <line x1="510" y1="152" x2="495" y2="128" stroke="#333333" stroke-width="1.2" marker-end="url(#arr)"/>
   </svg>
-  <div style="font-size:8.2pt; color:#4f5d6b;">Figura 1. Flujo de ejecución por cuadro en Processing (<code>P3D</code>): actualización temporal <code>dt</code>, pasada 3D iluminada con Z-Buffer y pasada 2D ortogonal para HUD.</div>
+  <div style="font-size:8.2pt; color:#444444;">Figura 1. Flujo de ejecución por cuadro en Processing (<code>P3D</code>): actualización temporal <code>dt</code>, pasada 3D iluminada con Z-Buffer y pasada 2D ortogonal para HUD.</div>
 </div>
 
 <h3>Estructura modular de archivos del proyecto</h3>
@@ -166,7 +164,7 @@
   </thead>
   <tbody>
     <tr><td><code>TurnoCero/TurnoCero.pde</code></td><td>Punto de entrada del sketch: estado global, <code>settings()</code>, <code>setup()</code> y bucle principal <code>draw()</code>.</td></tr>
-    <tr><td><code>A_AjustesRapidos.pde</code>, <code>B_Armas.pde</code></td><td>Paleta de colores, interruptores, multiplicador/formas/animaciones de enemigos, modos de cámara, sensibilidad ratón/mando y las 7 armas.</td></tr>
+    <tr><td><code>A_Config.pde</code>, <code>B_Armas.pde</code></td><td>Paleta de colores, configuración general, parámetros de enemigos, modos de cámara, sensibilidad ratón/mando y las 7 armas.</td></tr>
     <tr><td><code>C_Efectos2D.pde</code>, <code>D_Efectos3D.pde</code></td><td>Configuración paramétrica del minimapa 2D, pulso de sonda, viñeta, hexágonos de escudo, trazos 3D, sangre, lluvia y niebla.</td></tr>
     <tr><td><code>E_Enemigos.pde</code>, <code>F_Modelos.pde</code></td><td>Atributos y curvas de marcha articulada de los 6 enemigos/jefes; catálogo de 28 muebles/objetos y generadores de tuberías/vísceras.</td></tr>
     <tr><td><code>G_Zona1.pde</code>, <code>H_Zona2.pde</code>, <code>I_Zona3.pde</code></td><td>Construcción declarativa de cada sector (<code>configurar</code>, <code>entorno</code>, <code>iluminacion</code>, <code>objetos</code>, <code>enemigos</code>).</td></tr>

@@ -429,6 +429,602 @@ gl_FragColor = vec4(mix(iluminado, nieblaColor, fNiebla), aFinal);</div>
   <div class="meta-line"><b>Función:</b> Combina luz ambiental (<code>ambColor</code>), luz direccional fría por sector (<code>dirColor</code>), 4 focos cercanos con atenuación cuadrática, emisión propia y niebla atmosférica (<code>nieblaColor</code>).</div>
 </div>
 
+<h3>Bloque F — Detalle Completo de Subsistemas Internos (Configuración, Armas, IA, Relieve 3D y Audio)</h3>
+
+<div class="code-entry">
+  <div class="code-head"><strong>23. Paleta nominal y banderas globales de renderizado</strong><span>A_Config.pde : 12-35</span></div>
+  <div class="snippet">final int DEFAULT = 0;
+final String TEXTURA_DEFAULT = "DEFAULT";
+final String SIN_TEXTURA     = "NINGUNA";
+final int rojo = #D94142, verde = #4F9D69, verdeNeon = #75E3B2, azul = #4B88D8;</div>
+  <div class="meta-line"><b>Sintaxis:</b> Constantes inmutables (<code>final int</code> / <code>final String</code>) usando literales hexadecimales RGB de Processing (<code>#RRGGBB</code>).</div>
+  <div class="meta-line"><b>Función:</b> Centraliza los identificadores de color y materiales consumidos por las zonas <code>G_Zona1..I_Zona3</code>, permitiendo reutilizar texturas base con tintes distintos sin duplicar archivos PNG.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>24. Definición paramétrica del arsenal y cuerpo a cuerpo</strong><span>B_Armas.pde : 9-30</span></div>
+  <div class="snippet">class ConfigArmas {
+  int danoMartilloNormal = 32, danoMartilloTercero = 62, danoMartilloContra = 98;
+  int[] anchos = {56, 94, 87, 71, 119, 76, 130};
+}
+new Arma("Escopeta", 6, 30, 16, 7, 0.65, 1.25, 0.095, 455, 1, false)</div>
+  <div class="meta-line"><b>Sintaxis:</b> Constructor <code>Arma(nombre, cargador, reserva, dano, perdigones, cadencia, recarga, dispersion, alcance, penetracion, explosiva)</code>.</div>
+  <div class="meta-line"><b>Función:</b> Define simultáneamente la balística (dispersión angular en radianes, alcance en unidades 3D, perdigones por disparo) y el perfil visual 2D/luminoso de cada una de las 7 armas.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>25. Traducción declarativa de sectores y constantes de entidad</strong><span>Motor_CreadorZona.pde : 7-33</span></div>
+  <div class="snippet">enum Punto { INICIO, PUESTO, JEFE, PIEZA, MECANISMO_1, MECANISMO_2, SALIDA }
+final int CARA_ARRIBA = 0, CARA_DERECHA = 1, CARA_ABAJO = 2, CARA_IZQUIERDA = 3;
+final int SALUD = 0, MUNICION = 1, ESCUDO = 2, ACELERADOR = 3;
+final int FUSIBLE = 4, GENERADOR = 5, CONSOLA = 6, SALIDA = 7, PIEZA = 8;</div>
+  <div class="meta-line"><b>Sintaxis:</b> Tipo enumerado <code>enum</code> y enteros constantes usados como códigos de registro en el mapa de grilla.</div>
+  <div class="meta-line"><b>Función:</b> Mapea cada símbolo declarado en <code>Zona1..Zona3</code> hacia su objeto interactivo, orientación de pared (<code>CARA_*</code>) o mecanismo de progresión de nivel.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>26. Búsqueda de rutas en grilla (BFS) para persecución de enemigos</strong><span>Motor_Nivel.pde : 431-452</span></div>
+  <div class="snippet">rutas[f][c] = 0; colaRutas[fin++] = f * ancho + c;
+while (inicio &lt; fin) {
+  int celda = colaRutas[inicio++], c = celda % ancho, f = celda / ancho;
+  for (int i = 0; i &lt; 4; i++) {
+    int a = c + pasoColumna[i], b = f + pasoFila[i];
+    if (alturaBloque(casilla) == 0 &amp;&amp; casilla != CASILLA_CON_MUEBLE &amp;&amp; rutas[b][a] == 999) {
+      rutas[b][a] = rutas[f][c] + 1; colaRutas[fin++] = b * ancho + a;
+    }
+  }
+}</div>
+  <div class="meta-line"><b>Sintaxis:</b> Recorrido en anchura (<em>Breadth-First Search</em>) sobre una cola circular plana de enteros <code>fila * ancho + columna</code>.</div>
+  <div class="meta-line"><b>Función:</b> Calcula en cada intervalo la distancia mínima en pasos desde cada casilla transitable hasta el jugador, permitiendo que los enemigos rodeen muros y mobiliario sin atascarse.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>27. Extrusión 3D automática desde siluetas 2D (<code>RelieveEnemigo</code>)</strong><span>Motor_Actores.pde : 1169-1197</span></div>
+  <div class="snippet">columnas = dibujo.width / PASO; filas = dibujo.height / PASO;
+mascara = new boolean[filas][columnas];
+frente = new float[filas + 1][columnas + 1];
+dorso = new float[filas + 1][columnas + 1];</div>
+  <div class="meta-line"><b>Sintaxis:</b> Muestreo matricial sobre un <code>PImage</code> segmentado en franjas (<code>PARTES_ENEMIGO</code>: torso, cabeza, brazos y piernas) para construir mallas <code>PShape</code>.</div>
+  <div class="meta-line"><b>Función:</b> Convierte los sprites de <code>revenants.png</code> en volúmenes 3D con grosor calculado según la distancia al borde alfa, separando cada extremidad con su propio pivote de rotación.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>28. Cinemática articular por cuadros (<code>PoseEnemigo</code>) y Jefes</strong><span>Motor_Actores.pde : 883-915, 729-758</span></div>
+  <div class="snippet">float marcha = sin(e.paso * ritmo + e.lado) * e.amplitudPaso * factorAmp;
+avance[brazo] = .08 + respirar * cfg.amplitudRespirar - lado * marcha * cfg.amplitudBrazos;
+avance[pierna] = lado * marcha * cfg.amplitudPiernas;
+if (etapa == 2 &amp;&amp; !furioso &amp;&amp; vida &lt;= vidaMaxima / 2) { furioso = true; velocidad = max(velocidad, 110); }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Ondas senoidales acopladas al desplazamiento acumulado (<code>e.paso</code>) e interpolación cúbica <code>3t² - 2t³</code> (<em>smoothstep</em>) durante ataques.</div>
+  <div class="meta-line"><b>Función:</b> Anima respiración, braceo, zancada y golpe telegrafiado en extremidades independientes, además de gestionar las fases y transiciones de estado de los 3 jefes finales.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>29. Descarte por campo visual (<em>Frustum Culling</em>) y sombras proyectadas</strong><span>Motor_Mobiliario.pde : 409-426</span></div>
+  <div class="snippet">if (!sitio.ocupaPaso || sq(sitio.x - jugador.movimiento.x) + sq(sitio.z - jugador.movimiento.z) &gt; sq(480)) continue;
+float frenteX = sin(jugador.movimiento.giro), frenteZ = -cos(jugador.movimiento.giro);
+if (dx * frenteX + dz * frenteZ &lt; -140) continue;</div>
+  <div class="meta-line"><b>Sintaxis:</b> Producto escalar 2D <code>dx * frenteX + dz * frenteZ</code> contra el vector dirección de cámara y distancia al cuadrado <code>sq()</code>.</div>
+  <div class="meta-line"><b>Función:</b> Evita dibujar muebles que quedan detrás de la cámara y limita el renderizado de sombras suaves en el suelo a un radio cercano de 480 unidades para mantener 60 FPS.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>30. Primitivas 2D paramétricas del HUD y hexágonos de escudo</strong><span>Motor_Interfaz.pde : 289-311</span></div>
+  <div class="snippet">beginShape();
+for (int j = 0; j &lt; 6; j++) {
+  vertex(x + cos(j * PI / 3) * efectos2D.radioHexagonoX, y + sin(j * PI / 3) * efectos2D.radioHexagonoY);
+}
+endShape(CLOSE);</div>
+  <div class="meta-line"><b>Sintaxis:</b> Construcción poligonal cerrada <code>beginShape()</code> / <code>vertex(x, y)</code> / <code>endShape(CLOSE)</code> en pasos angulares de <code>PI / 3</code> (60°).</div>
+  <div class="meta-line"><b>Función:</b> Dibuja sobre el borde lateral de la pantalla los indicadores hexagonales semitransparentes del campo azul cuando el jugador activa la guardia o bloquea un ataque.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>31. Síntesis procedural de audio PCM en memoria (<code>javax.sound.sampled</code>)</strong><span>Motor_Partida.pde : 152-175</span></div>
+  <div class="snippet">final int frecuencia = 22050;
+byte[] datos = new byte[cantidad * 2];
+fase += TWO_PI * lerp(f0, f1, t) / frecuencia;
+double env = min(1, i / 70.0) * Math.pow(1 - t, 1.55);
+double mezcla = tono * (1 - ruido) + (rng.nextDouble() * 2 - 1) * ruido;</div>
+  <div class="meta-line"><b>Sintaxis:</b> Muestreo digital de 16 bits con signo a <code>22050 Hz</code> mediante barrido de frecuencia (<code>lerp(f0, f1, t)</code>), envolvente exponencial y mezcla de ruido blanco determinista.</div>
+  <div class="meta-line"><b>Función:</b> Genera por código todos los efectos sonoros (armas, impactos, pasos, parry, alarmas y zumbido ambiental) directamente en RAM sin archivos externos.</div>
+</div>
+
+<h3>Bloque G — Desglose Complementario de la Edición Web (<code>public/</code>)</h3>
+
+<div class="code-entry">
+  <div class="code-head"><strong>32. Doble lienzo HTML5 superpuesto (3D WebGL + HUD 2D)</strong><span>public/index.html : 11-13</span></div>
+  <div class="snippet">&lt;section id="juego" aria-label="Turno Cero: Filo del Abismo"&gt;
+  &lt;canvas id="mundo"&gt;&lt;/canvas&gt;
+  &lt;canvas id="visor"&gt;&lt;/canvas&gt;</div>
+  <div class="meta-line"><b>Sintaxis:</b> Elementos <code>&lt;canvas&gt;</code> posicionados por CSS uno encima del otro dentro del contenedor principal.</div>
+  <div class="meta-line"><b>Función:</b> Separa el contexto <code>webgl</code> (<code>#mundo</code>) del contexto <code>2d</code> (<code>#visor</code>), replicando en el navegador exactamente las dos pasadas (3D con Z-Buffer y HUD ortogonal) de Processing.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>33. Álgebra matricial 4×4 en orden columna-mayor (<em>Column-Major</em>)</strong><span>public/escena.js : 88-112</span></div>
+  <div class="snippet">function mat4Trasladar(m, tx, ty, tz) {
+  m[12] += m[0] * tx + m[4] * ty + m[8] * tz;
+  m[13] += m[1] * tx + m[5] * ty + m[9] * tz;
+  m[14] += m[2] * tx + m[6] * ty + m[10] * tz;
+}</div>
+  <div class="meta-line"><b>Sintaxis:</b> Arreglos tipados <code>Float32Array(16)</code> con multiplicación post-ordenada compatible directamente con los <code>uniform mat4</code> de OpenGL/WebGL.</div>
+  <div class="meta-line"><b>Función:</b> Implementa <code>pushMatrix</code>, traslación, rotación X/Y/Z, escala y sesgado (<code>mat4SesgarXY</code>) sin librerías matemáticas externas como glMatrix o Three.js.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>34. Captura de puntero (<em>Pointer Lock</em>) y lectura de Gamepads HTML5</strong><span>public/controles.js : 11-38</span></div>
+  <div class="snippet">if (document.pointerLockElement !== lienzo &amp;&amp; lienzo.requestPointerLock) {
+  try { lienzo.requestPointerLock(); } catch {}
+}</div>
+  <div class="meta-line"><b>Sintaxis:</b> API nativa del navegador <code>Element.requestPointerLock()</code> y sondeo por cuadro con <code>navigator.getGamepads()</code>.</div>
+  <div class="meta-line"><b>Función:</b> Bloquea el cursor para permitir giro libre en 360° con <code>movementX/Y</code> en PC y traduce automáticamente palancas y gatillos de mandos conectados por USB o Bluetooth.</div>
+</div>
+
+<div class="page-break"></div>
+<h2>4. Desglose Extendido: Colisiones, Balística, Decoración 3D y Subsistemas</h2>
+<p>Complementando el núcleo de graficación, esta sección documenta línea por línea las mecánicas de colisión, trazado de rayos (<em>raycasting</em>), combate, generación procedural de escenarios, persistencia de balance y la correspondencia completa entre Processing 4 y WebGL.</p>
+
+<h3>Bloque H — Colisiones 3D, Balística (<em>Raycasting</em>), Parry y Progresión de Zonas</h3>
+
+<div class="code-entry">
+  <div class="code-head"><strong>35. Deslizamiento axial en colisiones y restricción de techo</strong><span>Motor_Actores.pde : 220-255</span></div>
+  <div class="snippet">float nx = x + dx * dt, nz = z + dz * dt;
+if (!nivel.mapa.bloqueado(nx, z, radio, elevacion)) x = nx;
+if (!nivel.mapa.bloqueado(x, nz, radio, elevacion)) z = nz;
+elevacion = constrain(elevacion + vertical * dt, piso, 44);</div>
+  <div class="meta-line"><b>Sintaxis:</b> Resolución independiente de ejes <code>X</code> y <code>Z</code> contra el mapa de colisiones <code>bloqueado(x, z, radio, elevacion)</code> y acotamiento vertical <code>constrain(..., piso, 44)</code>.</div>
+  <div class="meta-line"><b>Función:</b> Permite que el jugador se deslice suavemente a lo largo de muros en diagonal sin quedarse trabado, suba a barreras bajas al saltar (<code>apoyo = 25</code>) y nunca atraviese el techo normal del recinto (<code>alturaTechoNormal = 112</code>).</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>36. Balística por <em>Raycasting</em> y multiplicadores por zona de impacto</strong><span>Motor_Nivel.pde : 744-805</span></div>
+  <div class="snippet">void dispararRayo(float giro, float angulo, float alcance, int dano, int impactos, boolean mostrar, boolean explosivo) {
+  ...
+  for (Enemigo e : nivel.enemigos) {
+    Impacto impacto = impactoActor(e, rayo, muro);
+    if (impacto != null) lista.add(impacto);
+  }
+  // Ordena impactos por distancia y aplica daño crítico en CABEZA o NUCLEO
+}</div>
+  <div class="meta-line"><b>Sintaxis:</b> Intersección analítica rayo-cilindro/esfera (<code>impactoActor</code>) acotada por la distancia al muro más cercano (<code>muro</code>), ordenamiento por distancia <code>t</code> y clasificación en <code>CUERPO</code>, <code>CABEZA</code>, <code>EXTREMIDAD</code> o <code>NUCLEO</code>.</div>
+  <div class="meta-line"><b>Función:</b> Calcula impactos instantáneos (<em>hitscan</em>) con penetración múltiple (Rifle de pulsos y Clavador), dispersión cónica de 7 perdigones (Escopeta) y daño radial explosivo (Lanzacargas), dibujando el trazo luminoso 3D y manchas de sangre en muros.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>37. Sistema de <em>Parry</em>, desvío de proyectiles y contraataque</strong><span>Motor_Nivel.pde : 555-620 · B_Armas.pde : 11-14</span></div>
+  <div class="snippet">int danoMartilloNormal  = 32;
+int danoMartilloTercero = 62;
+int danoMartilloContra  = 98; // Daño potenciado inmediatamente tras un parry exitoso
+float alcanceMartillo   = 79;</div>
+  <div class="meta-line"><b>Sintaxis:</b> Ventana temporal estricta de guardia activa (tecla <code>F</code> o clic derecho) evaluada contra proyectiles enemigos y golpes cuerpo a cuerpo telegrafiados.</div>
+  <div class="meta-line"><b>Función:</b> Al coincidir el <em>Parry</em> con un ataque entrante, refleja el proyectil hacia el enemigo, anula el daño recibido, activa el destello hexagonal azul del HUD y habilita el golpe crítico de contraataque del martillo (<code>98</code> de daño).</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>38. Máquina de estados de sector y disparo de oleadas</strong><span>Motor_Nivel.pde : 5-37, 120-180</span></div>
+  <div class="snippet">final int EXPLORACION = 0, ASALTO = 1, DUELO = 2, SECTOR_LIBRE = 3;
+...
+// Transición automática por eventos de misión:
+// EXPLORACION (recoger pieza + instalar mecanismo) -&gt; ASALTO (oleadas en puesto)
+// -&gt; DUELO (jefe de sector) -&gt; SECTOR_LIBRE (abrir salida / ascensor)</div>
+  <div class="meta-line"><b>Sintaxis:</b> Variable de estado entero <code>int fase</code> evaluada en <code>Nivel.actualizar(float dt)</code> junto con contadores de tareas completadas (<code>tareas &gt;= necesarias</code>), índice de oleada y bandera <code>puertaAbierta</code>.</div>
+  <div class="meta-line"><b>Función:</b> Orquesta el ritmo completo de los 3 sectores, controlando la apertura animada de compuertas (<code>alturaCompuerta</code>), la luz roja de alarma durante asedios y la activación del ascensor final en la Azotea.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>39. Integridad estructural de sectores y estaciones de muro</strong><span>G_Zona1.pde : 66-125 · H_Zona2.pde · I_Zona3.pde</span></div>
+  <div class="snippet">pared(4, 3);                   // Muro de respaldo para rejilla de conducto
+paredesHorizontal(4, 6, 8);    // Muro de soporte para estación de tubos y vísceras
+instalacion(7,  4, CARA_ARRIBA);
+instalacion(24, 4, CARA_IZQUIERDA);
+instalacion(0, 13, CARA_DERECHA);
+instalacion(13, 21, CARA_ARRIBA);</div>
+  <div class="meta-line"><b>Sintaxis:</b> Declaración de geometría sobre la matriz del plano (<code>25×22</code> en Zona 1) seguida de anclajes de pared <code>instalacion(x, y, cara)</code> orientados según la normal de la cara libre.</div>
+  <div class="meta-line"><b>Función:</b> Asegura que cada estación industrial (tubería en U, válvula, manómetro y masa orgánica) y cada rejilla de conducto queden firmemente empotrados en un muro sólido, eliminando cualquier elemento flotante en los tres sectores.</div>
+</div>
+
+<h3>Bloque I — Decoración Procedural 3D, Atmósfera, Arma en Pantalla y Balance</h3>
+
+<div class="code-entry">
+  <div class="code-head"><strong>40. Generación procedural de tuberías, manómetros y vísceras</strong><span>Motor_Decoracion3D.pde : 540-620 · F_Modelos.pde</span></div>
+  <div class="snippet">if (ev != 1.0) scale(ev);
+if (i % 2 == 1) scale(-1, 1, 1);
+rotateZ(-0.45 + 0.18 * sin(reloj * 2.4 + i)); // Aguja oscilante del manómetro
+rotateZ(reloj * 1.8 + i);                     // Aspas del ventilador extractor</div>
+  <div class="meta-line"><b>Sintaxis:</b> Composición jerárquica de primitivas 3D (<code>box()</code>, cilindros poligonales y mallas retenidas) combinando <code>translate</code>, <code>scale</code>, reflexión espejo <code>scale(-1, 1, 1)</code> y rotación dependiente de <code>reloj</code>.</div>
+  <div class="meta-line"><b>Función:</b> Construye la ambientación industrial-orgánica directamente por código sin importar archivos externos <code>.obj</code> o <code>.fbx</code>, manteniendo el tamaño del proyecto ligero y 100% editable.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>41. Atmósfera exterior: horizonte urbano, lluvia 3D y niebla</strong><span>Motor_Decoracion3D.pde · D_Efectos3D.pde</span></div>
+  <div class="snippet">// Sector 3 (Azotea del Rito): esZonaExterior = true
+// Dibuja siluetas de edificios distantes alrededor del perímetro exterior
+// y actualiza gotas de lluvia 3D en caída continua alrededor de la cámara</div>
+  <div class="meta-line"><b>Sintaxis:</b> Generación determinista de prismas arquitectónicos lejanos con ventanas emisivas y arreglo cíclico de partículas lineales en coordenadas de mundo alrededor del jugador.</div>
+  <div class="meta-line"><b>Función:</b> Diferencia visualmente el Sector 3 al aire libre frente a los interiores cerrados de los Sectores 1 y 2, integrando lluvia, mayor amplitud de viento en estandartes (<code>0.11 rad</code>) y niebla atmosférica.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>42. Arma en primera persona, inventario y menús interactivos</strong><span>Motor_Interfaz.pde : 350-440, 699-760</span></div>
+  <div class="snippet">void inventario() {
+  // Superpone panel semitransparente con estado de la pieza del sector,
+  // herramientas activas, tabla de las 7 armas desbloqueadas y munición restante
+}</div>
+  <div class="meta-line"><b>Sintaxis:</b> Dibujo ortogonal 2D sobre la pasada de HUD con desplazamiento sinusoidal de balanceo al caminar, retroceso amortiguado al disparar y composición de rectángulos/tipografía alineada.</div>
+  <div class="meta-line"><b>Función:</b> Muestra en todo momento el arma equipada (junto con su fogonazo y animación de recarga), la mira dinámica y el panel de inventario (<code>I</code>) con el progreso exacto de la misión.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>43. Lectura de parámetros externos <code>balance.json</code> y panel <code>F2</code></strong><span>Motor_Interfaz.pde : 72-155</span></div>
+  <div class="snippet">String[] lineas = loadStrings(sketchPath("balance.json"));
+...
+void dibujarBalance() {
+  // Muestra parámetros ajustables (velocidad, parry, daño, luces, sombras)
+  // F5 recarga balance.json · F8 restaura valores originales
+}</div>
+  <div class="meta-line"><b>Sintaxis:</b> Carga de archivo plano con <code>loadStrings(sketchPath("balance.json"))</code>, análisis clave-valor y navegación por teclado dentro del panel superpuesto.</div>
+  <div class="meta-line"><b>Función:</b> Permite calibrar parámetros de jugabilidad e iluminación sin recompilar el proyecto, con restauración instantánea a valores de fábrica mediante <code>F8</code>.</div>
+</div>
+
+<div class="page-break"></div>
+<h3>Bloque J — Arquitectura Interna Completa de la Edición WebGL (<code>public/</code>)</h3>
+
+<div class="code-entry">
+  <div class="code-head"><strong>44. Decodificación binaria Base64 de mallas y atlas de texturas</strong><span>public/mallas.js · public/texturas.js</span></div>
+  <div class="snippet">// public/mallas.js: mallas 3D exportadas desde Processing en Base64 (12 bytes/vértice)
+// Decodificación a Uint8Array -&gt; Float32Array -&gt; gl.bufferData(gl.ARRAY_BUFFER, ...)
+// public/texturas.js: carga 16 texturas PNG reales + public/materiales/figuras.png</div>
+  <div class="meta-line"><b>Sintaxis:</b> Decodificación nativa <code>atob()</code> hacia búferes binarios <code>ArrayBuffer</code> / <code>Float32Array</code> cargados en VBOs de WebGL (<code>gl.createBuffer()</code>, <code>gl.bufferData()</code>) y texturas <code>gl.texImage2D()</code> con filtrado <code>gl.NEAREST</code>.</div>
+  <div class="meta-line"><b>Función:</b> Reproduce en navegador exactamente la misma geometría 3D, el filtrado puntual estilo retro y el relieve 3D articulado de enemigos (<code>figuras.png</code>) que la versión de escritorio en Processing.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>45. Rotaciones, sesgado <code>mat4SesgarXY</code> y matriz normal <code>mat3</code></strong><span>public/escena.js : 115-146</span></div>
+  <div class="snippet">function mat4RotarX(m, rad) { ... }
+function mat4RotarY(m, rad) { ... }
+function mat4RotarZ(m, rad) { ... }
+function mat4SesgarXY(m, k) { ... }
+function extraerMat3Normal(m4, m3) { ... }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Transformaciones afines 4×4 post-multiplicadas en memoria continua y extracción de la submatriz rotacional 3×3 enviada al <em>Vertex Shader</em> mediante <code>gl.uniformMatrix3fv(uNormal, false, m3)</code>.</div>
+  <div class="meta-line"><b>Función:</b> Garantiza que al rotar brazos/piernas de enemigos, girar aspas de ventiladores o sesgar estandartes con el viento, las normales se transformen correctamente para el cálculo de luz difusa y especular Blinn-Phong.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>46. Bucle <code>requestAnimationFrame</code>, física 1:1 y jefes en JavaScript</strong><span>public/partida.js : 22, 56-180</span></div>
+  <div class="snippet">const SALUD = 0, MUNICION = 1, ESCUDO = 2, ACELERADOR = 3,
+      FUSIBLE = 4, GENERADOR = 5, CONSOLA = 6, SALIDA = 7, PIEZA = 8;
+// Bucle principal sincronizado con V-Sync del navegador (dt acotado a 0.04 s)
+// Incluye colisiones con CELDA = 82, tope de techo (elevacion &lt;= 44),
+// rutas BFS y los 3 patrones de ataque de jefes idénticos a Processing.</div>
+  <div class="meta-line"><b>Sintaxis:</b> Constantes de entidad sincronizadas 1:1 con <code>Motor_CreadorZona.pde</code> y actualización por cuadro mediante <code>window.requestAnimationFrame(bucle)</code>.</div>
+  <div class="meta-line"><b>Función:</b> Asegura que la experiencia de juego en PC y móvil desde el Código QR tenga exactamente las mismas físicas, colisiones, recolección de piezas (bobina/llave/rotor) y comportamiento de jefes que el ejecutable de Windows.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>47. Sintetizador Web Audio API y persistencia de usuario</strong><span>public/partida.js : 29-38, 56-179 · public/interfaz.js : 83-105</span></div>
+  <div class="snippet">function hashJavaString(str) {
+  let h = 0;
+  for (let i = 0; i &lt; str.length; i++) h = (Math.imul(31, h) + str.charCodeAt(i)) | 0;
+  return h;
+}
+const Ctx = window.AudioContext || window.webkitAudioContext;
+const buf = this.ctx.createBuffer(1, cantidad, frecuencia); // 22050 Hz PCM</div>
+  <div class="meta-line"><b>Sintaxis:</b> Multiplicación entera de 32 bits <code>Math.imul(31, h)</code> idéntica a <code>String.hashCode()</code> de Java, búferes de audio procedurales con <code>AudioBufferSourceNode</code> y almacenamiento en <code>window.localStorage</code>.</div>
+  <div class="meta-line"><b>Función:</b> Sintetiza en el navegador los mismos 31 clips de sonido de Processing sin descargar archivos de audio y guarda las preferencias de brillo, volumen y cámara estable entre sesiones.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>48. Despliegue estático en Vercel y correspondencia 1:1</strong><span>vercel.json : 1-5</span></div>
+  <div class="snippet">{
+  "outputDirectory": "public",
+  "cleanUrls": true
+}</div>
+  <div class="meta-line"><b>Sintaxis:</b> Configuración JSON de despliegue estático para Vercel conectada a la rama <code>main</code> del repositorio GitHub.</div>
+  <div class="meta-line"><b>Función:</b> Publica automáticamente <code>public/</code> y las descargas (<code>public/descargas/</code>) en <code>https://juego3dturnocer0.vercel.app/</code> sin servidor backend ni dependencias externas.</div>
+</div>
+
+<div class="page-break"></div>
+<h2>5. Desglose Exhaustivo de Configuración, Efectos, Enemigos, Zonas y WebGL</h2>
+<p>Esta sección completa la documentación línea por línea cubriendo la parametrización de efectos 2D/3D, la definición de las seis clases de enemigos, el catálogo de 28 muebles sólidos, los Sectores 2 y 3, los controladores nativos de ratón/mando y las conversiones de coordenadas de la edición WebGL.</p>
+
+<h3>Bloque K — Parámetros de Efectos 2D/3D, Enemigos y Catálogo de Modelos</h3>
+
+<div class="code-entry">
+  <div class="code-head"><strong>49. Configuración paramétrica del minimapa 2D y colores de estado</strong><span>TurnoCero/C_Efectos2D.pde : 9-32</span></div>
+  <div class="snippet">class ConfigEfectos2D {
+  boolean minimapaActivo = true;
+  float minimapaAnchoMax = 132, minimapaAltoMax = 119;
+  int minimapaColorMuro = #202D43, minimapaColorSuelo = #43556A;
+  int minimapaColorPuertaCerrada = #FF6475, minimapaColorPuertaAbierta = #75E3B2;
+  int minimapaColorJugador = #9AF2E0;
+  boolean minimapaUsarColorPared = true;
+}</div>
+  <div class="meta-line"><b>Sintaxis:</b> Clase contenedora <code>ConfigEfectos2D</code> instanciada como <code>final ConfigEfectos2D efectos2D</code> con dimensiones en píxeles, opacidad alfa (<code>0..255</code>) y colores hexadecimales.</div>
+  <div class="meta-line"><b>Función:</b> Controla la geometría y paleta del radar 2D en pantalla, reflejando dinámicamente en rojo/verde el estado de compuertas cerradas o abiertas y el tinte real de cada muro.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>50. Parámetros 3D de orbes enemigos, estelas y devolución por <em>Parry</em></strong><span>TurnoCero/D_Efectos3D.pde : 8-28</span></div>
+  <div class="snippet">class ConfigEfectos3D {
+  float velocidadOrbe = 360, velocidadOrbeDevuelto = 790;
+  float radioOrbe = 12, radioOrbeDevuelto = 10, vidaOrbe = 2.6;
+  int colorOrbeEnemigo = #FF75B0, colorOrbeDevuelto = #92FFDD;
+  int segmentosEstelaOrbe = 4;
+  int danoOrbe = 20, danoOrbeDevuelto = 84;
+  float radioExplosionDevuelto = 79;
+}</div>
+  <div class="meta-line"><b>Sintaxis:</b> Atributos de física cinemática (<code>velocidadOrbe</code> en unidades/seg), radio de colisión esférica y tiempos de vida en segundos.</div>
+  <div class="meta-line"><b>Función:</b> Diferencia física y visualmente los proyectiles enemigos (rosa, <code>360 u/s</code>, daño <code>20</code>) de los proyectiles reflejados mediante <em>Parry</em> (cian brillante, <code>790 u/s</code>, daño <code>84</code> con explosión de área de <code>79 u</code>).</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>51. Taxonomía de enemigos, jefes y tipos de ataque</strong><span>TurnoCero/E_Enemigos.pde : 7-20</span></div>
+  <div class="snippet">final int ACECHADOR = 0, CORREDOR = 1, VIGIA = 2;
+final int JEFE_ARSENAL = 3, JEFE_CAPILLA = 4, JEFE_AZOTEA = 5;
+final int ATAQUE_GOLPE = 0, ATAQUE_EMBESTIDA = 1, ATAQUE_ORBE = 2;
+class ConfigEnemigo {
+  String nombre;
+  int figura; // 0 a 5 (siluetas de data/revenants.png)
+}</div>
+  <div class="meta-line"><b>Sintaxis:</b> Constantes enteras de clasificación de arquetipos (<code>0..5</code>), enumeración de comportamiento ofensivo (<code>ATAQUE_*</code>) y estructura de atributos por entidad.</div>
+  <div class="meta-line"><b>Función:</b> Asocia cada enemigo y jefe a su silueta del atlas <code>revenants.png</code>, su patrón de combate (cuerpo a cuerpo, embestida rápida o disparo de orbes) y sus curvas de marcha articulada.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>52. Catálogo de 28 muebles y cajas de colisión <code>PiezaSolida</code></strong><span>TurnoCero/F_Modelos.pde · public/editor.js : 10-30</span></div>
+  <div class="snippet">const catalogo = {
+  mesa: "M", silla: "C", taquilla: "L", estanteria: "E", banco: "B",
+  atril: "K", carro: "U", compresor: "A", barandal: "R", tabique: "P",
+  expediente: "F", taza: "t", lamparaMesa: "H", libro: "b", jeringa: "j"
+};
+// PiezaSolida(x, y, z, mitadX, mitadY, mitadZ) en unidades Processing:
+// M (Mesa): tablero [0, -33, 0, 33, 2, 16] + 4 patas de [1.5, 15.5, 1.5]</div>
+  <div class="meta-line"><b>Sintaxis:</b> Descomposición de cada mueble en sub-cajas AABB (<em>Axis-Aligned Bounding Box</em>) definidas por centro local <code>(x, y, z)</code> y semiejes <code>(mitadX, mitadY, mitadZ)</code>.</div>
+  <div class="meta-line"><b>Función:</b> Permite que tanto el renderizado de prismas compuestos como el <em>raycasting</em> de balas detecten con precisión tableros, patas, respaldos y cajones sin utilizar mallas externas pesadas.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>53. Diseño del Sector 2: Capilla del Filo (Arcos, Altar y Generadores)</strong><span>TurnoCero/H_Zona2.pde : 1-35</span></div>
+  <div class="snippet">class Zona2 extends CreadorZona {
+  void configurar() {
+    nombreZona = "Capilla del Filo";
+    misionZona = "Activa los 2 generadores.";
+    nombrePieza = "Llave";
+    tipoMecanismo = GENERADOR;
+    mecanismosNecesarios = 2;
+    tieneAltar = true; tieneArcosCapilla = true;
+  }
+}</div>
+  <div class="meta-line"><b>Sintaxis:</b> Subclase de <code>CreadorZona</code> configurada con <code>mecanismosNecesarios = 2</code>, iluminación fría azulada y arcos arquitectónicos elevados sobre la nave central.</div>
+  <div class="meta-line"><b>Función:</b> Introduce un objetivo doble (activar dos generadores con la llave del sector), bancos y atriles ceremoniales, y el duelo contra <em>La Bobina</em> con franjas eléctricas de peligro en el suelo.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>54. Diseño del Sector 3: Azotea del Rito (Exterior, Lluvia y Ascensor)</strong><span>TurnoCero/I_Zona3.pde : 1-35</span></div>
+  <div class="snippet">class Zona3 extends CreadorZona {
+  void configurar() {
+    nombreZona = "Azotea del Rito";
+    misionZona = "Instala el rotor y alcanza el ascensor.";
+    nombrePieza = "Rotor";
+    tipoMecanismo = CONSOLA;
+    esZonaExterior = true;
+    tieneExtractor = true; tieneAscensor = true; tieneCiudad = true;
+  }
+}</div>
+  <div class="meta-line"><b>Sintaxis:</b> Banderas de escenario exterior (<code>esZonaExterior = true</code>, <code>tieneCiudad = true</code>, <code>tieneExtractor = true</code>, <code>tieneAscensor = true</code>) que activan módulos específicos de <code>Motor_Decoracion3D.pde</code>.</div>
+  <div class="meta-line"><b>Función:</b> Configura el cierre de campaña a cielo abierto bajo lluvia 3D, con extractor rotatorio de seis aspas, silueta urbana perimetral, duelo contra <em>El Celador</em> y extracción final en ascensor animado.</div>
+</div>
+
+<div class="page-break"></div>
+<h3>Bloque L — Controles Nativos, Cámara en 3ª Persona, Formas 3D y Mallas</h3>
+
+<div class="code-entry">
+  <div class="code-head"><strong>55. Mapeo de bits para botones de Mando / Gamepad (XInput y WinMM)</strong><span>TurnoCero/Motor_Controles.pde : 1-40</span></div>
+  <div class="snippet">static final int BTN_A      = 1 &lt;&lt; 0; // Saltar (V) / Confirmar
+static final int BTN_B      = 1 &lt;&lt; 1; // Deslizar (C) / Cancelar
+static final int BTN_X      = 1 &lt;&lt; 2; // Recargar (R) / Usar (E)
+static final int BTN_Y      = 1 &lt;&lt; 3; // Sonda (H) / Martillo (Q)
+static final int BTN_LB     = 1 &lt;&lt; 4; // Parry / Arma anterior
+static final int BTN_RB     = 1 &lt;&lt; 5; // Disparar / Arma siguiente
+static final int BTN_BACK   = 1 &lt;&lt; 6; // Inventario (I)
+static final int BTN_START  = 1 &lt;&lt; 7; // Pausa / Iniciar (Enter/Esc)</div>
+  <div class="meta-line"><b>Sintaxis:</b> Máscaras de bits con operador de desplazamiento izquierdo (<code>1 &lt;&lt; n</code>) evaluadas con AND bit a bit (<code>(estado &amp; BTN_X) != 0</code>) y detección de flanco ascendente (<code>ahora &amp;&amp; !antes</code>).</div>
+  <div class="meta-line"><b>Función:</b> Compacta todos los botones digitales de mandos Xbox, PlayStation o USB en un único entero de 32 bits leído desde un hilo demonio asíncrono, evitando bloqueos del bucle de dibujo <code>draw()</code>.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>56. Zona muerta analógica y suavizado de palancas</strong><span>TurnoCero/Motor_Controles.pde : 45-88</span></div>
+  <div class="snippet">float aplicarZonaMuerta(float v) {
+  float dz = constrain(ZONA_MUERTA_MANDO, 0.02, 0.5);
+  if (abs(v) &lt; dz) return 0;
+  return (v &gt; 0 ? 1 : -1) * (abs(v) - dz) / (1 - dz);
+}</div>
+  <div class="meta-line"><b>Sintaxis:</b> Normalización lineal por tramos tras umbral <code>dz</code>, remapeando el intervalo <code>[dz, 1.0]</code> al rango continuo <code>[0.0, 1.0]</code> preservando el signo.</div>
+  <div class="meta-line"><b>Función:</b> Elimina el movimiento involuntario (<em>drift</em>) de joysticks analógicos desgastados sin perder precisión en giros lentos de cámara ni en desplazamientos diagonales suaves.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>57. Detección de muros para cámara en 3ª persona y avatar del jugador</strong><span>TurnoCero/Motor_Actores.pde : 228-280</span></div>
+  <div class="snippet">// Trazado hacia atrás desde la cabeza del jugador para evitar que la cámara
+// en 3ª persona atraviese paredes sólidas:
+float distCam = distanciaLibre(x, z, -sin(giro), cos(giro), 118);
+float camX = x - sin(giro) * distCam;
+float camZ = z + cos(giro) * distCam;</div>
+  <div class="meta-line"><b>Sintaxis:</b> Rayo inverso sobre el vector trasero <code>(-sin(giro), cos(giro))</code> acotado por la pared más cercana (<code>distanciaLibre</code>) y dibujo condicional del avatar 3D del jugador cuando <code>modo != 0</code>.</div>
+  <div class="meta-line"><b>Función:</b> Garantiza que al pulsar <code>F3</code> (3ª persona u Orbital) la cámara nunca quede incrustada detrás de un muro ocultando la escena, acercándose automáticamente en pasillos estrechos.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>58. Formas geométricas 3D alternativas para enemigos</strong><span>TurnoCero/Motor_Actores.pde : 1057-1120</span></div>
+  <div class="snippet">// FORMA_GEOMETRICA_ENEMIGOS:
+// 0 = Relieve 3D original (revenants.png)
+// 1 = Robot articulado compuesto por primitivas box()
+// 2 = Dron esférico sphere() rodeado de anillos rotatorios
+// 3 = Cristal octaédrico con núcleo emisivo pulsante</div>
+  <div class="meta-line"><b>Sintaxis:</b> Despacho condicional que sustituye el <code>PShape</code> de relieve por primitivas 3D paramétricas (<code>box(w, h, d)</code>, <code>sphere(r)</code>, pirámides con <code>TRIANGLES</code>) heredando las mismas matrices de pose.</div>
+  <div class="meta-line"><b>Función:</b> Demuestra la separación entre lógica/cinemática del actor y su representación visual 3D, permitiendo intercambiar la geometría de todos los enemigos sin alterar su IA ni sus colisiones.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>59. Agrupación por textura y cálculo de oclusión ambiental en esquinas</strong><span>TurnoCero/Motor_Escena3D.pde : 215-310</span></div>
+  <div class="snippet">// Cada cara arquitectónica se subdivide internamente para interpolar
+// la oclusión ambiental (sombra suave en contacto con suelo, techo y esquinas)
+// antes de añadir los vértices al lote PShape correspondiente a su PNG.</div>
+  <div class="meta-line"><b>Sintaxis:</b> Diccionario <code>HashMap&lt;String, PShape&gt;</code> indexado por nombre de textura, con subdivisión bilineal de cada cuadrilátero y tinte multiplicativo por vértice (<code>malla.tint(tr * sombra, tg * sombra, tb * sombra)</code>).</div>
+  <div class="meta-line"><b>Función:</b> Aporta profundidad realista en las uniones entre muros, suelo y techo (<em>Ambient Occlusion</em> horneada al cargar el nivel) sin costo adicional de cálculo por cuadro durante la partida.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>60. Selección de los 4 focos puntuales más cercanos y luz de alarma</strong><span>TurnoCero/Motor_Escena3D.pde : 445-480</span></div>
+  <div class="snippet">// OpenGL P3D limita el número de luces simultáneas activas (máx. 8).
+// El motor ordena las lámparas del sector por distancia cuadrática al jugador
+// y enciende únicamente las 4 más cercanas + luz direccional + fogonazo + alarma.</div>
+  <div class="meta-line"><b>Sintaxis:</b> Selección parcial de los 4 índices mínimos por <code>sq(lx - jx) + sq(lz - jz)</code> seguida de llamadas <code>pointLight(...)</code> con atenuación <code>lightFalloff(1, .0024, .000037)</code>.</div>
+  <div class="meta-line"><b>Función:</b> Permite colocar más de una docena de lámparas en cada sector sin exceder el límite de hardware de OpenGL/WebGL ni provocar parpadeos al cruzar pasillos.</div>
+</div>
+
+<div class="page-break"></div>
+<h3>Bloque M — Proyectiles, Partículas 3D, Sangre en Muros y Puesto de Defensa</h3>
+
+<div class="code-entry">
+  <div class="code-head"><strong>61. Trazos balísticos 3D y desvanecimiento alfa por tiempo</strong><span>TurnoCero/Motor_Nivel.pde · D_Efectos3D.pde</span></div>
+  <div class="snippet">// Cada disparo registra un segmento 3D (origen -> punto de impacto)
+// que se dibuja con strokeWeight() y opacidad proporcional a vida / vidaMax.</div>
+  <div class="meta-line"><b>Sintaxis:</b> Primitiva lineal 3D <code>line(x1, y1, z1, x2, y2, z2)</code> con color RGBA atenuado por el temporizador de vida restante del trazo.</div>
+  <div class="meta-line"><b>Función:</b> Comunica visualmente la trayectoria exacta de cada bala, perdigón de escopeta o rayo perforante dentro del espacio tridimensional.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>62. Proyección de manchas de sangre sobre muros y suelo</strong><span>TurnoCero/Motor_Nivel.pde : 19-21</span></div>
+  <div class="snippet">final ArrayList&lt;RastroMuro&gt; sangreEnMuros = new ArrayList&lt;RastroMuro&gt;();
+final ArrayList&lt;Mancha&gt; manchas = new ArrayList&lt;Mancha&gt;();
+final ArrayList&lt;Fragmento&gt; restos = new ArrayList&lt;Fragmento&gt;();</div>
+  <div class="meta-line"><b>Sintaxis:</b> Listas dinámicas <code>ArrayList</code> con desplazamiento mínimo <code>+0.6</code> a lo largo de la normal del muro para prevenir <em>Z-fighting</em> (parpadeo por coplanaridad en el Z-Buffer).</div>
+  <div class="meta-line"><b>Función:</b> Registra impactos sobre enemigos salpicando el muro detrás de ellos y el piso cercano, además de lanzar fragmentos con física balística de rebote al derrotar rivales o destruir coberturas.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>63. Puesto de defensa fijo y transición suave de cámara</strong><span>TurnoCero/Motor_Nivel.pde : 25 · Motor_Actores.pde</span></div>
+  <div class="snippet">// Al activar el Puesto de Defensa en cada sector:
+// - Se fija la posición de disparo detrás de las rejillas de asedio.
+// - Se inicia la secuencia de 3 oleadas progresivas con luz de alarma.
+// - Al terminar la última oleada, se libera al jugador y aparece el Jefe.</div>
+  <div class="meta-line"><b>Sintaxis:</b> Clase <code>Puesto</code> acoplada a las coordenadas de <code>Punto.PUESTO</code> y controlada por la fase <code>ASALTO</code> de la máquina de estados del nivel.</div>
+  <div class="meta-line"><b>Función:</b> Cambia temporalmente el ritmo de exploración a defensa táctica de posición, aprovechando el sistema de <em>Parry</em> y el cambio rápido de armas para contener las oleadas.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>64. Coberturas destructibles y colisión con embestida de jefe</strong><span>TurnoCero/G_Zona1.pde : 114-115 · Motor_Actores.pde</span></div>
+  <div class="snippet">coberturaRompible(6, 13);
+coberturaRompible(8, 13);
+// Cuando El Capataz embiste una cobertura rompible:
+// la casilla cambia a suelo libre, genera fragmentos 3D y deja al jefe vulnerable.</div>
+  <div class="meta-line"><b>Sintaxis:</b> Mutación en tiempo real del plano de colisiones acompañada de reconstrucción del bloque afectado, sonido <code>"rotura"</code> y ventana <code>vulnerable &gt; 0</code>.</div>
+  <div class="meta-line"><b>Función:</b> Crea una mecánica interactiva donde el entorno 3D reacciona a los ataques del jefe, obligando al jugador a reposicionarse y aprovechar la ventana de daño crítico.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>65. Pulso de sonda táctica (<code>H</code>) y orientación a objetivos</strong><span>TurnoCero/Motor_Interfaz.pde : 599-627</span></div>
+  <div class="snippet">float pulso = efectos2D.minimapaTamanoBasePulso
+            + sin(reloj * efectos2D.minimapaVelocidadPulso) * efectos2D.minimapaAmplitudPulso;
+ellipse(x + (nivel.mapa.col(objeto.x) + 0.5) * s,
+        y + (nivel.mapa.fila(objeto.z) + 0.5) * s, pulso, pulso);</div>
+  <div class="meta-line"><b>Sintaxis:</b> Temporizador <code>ecoHasta</code> activado al pulsar <code>H</code> que resalta el objetivo activo (pieza, mecanismo, puesto de defensa o salida) mediante un círculo oscilante en el minimapa 2D.</div>
+  <div class="meta-line"><b>Función:</b> Evita que el jugador se desoriente en pasillos cerrados mostrando en todo momento el siguiente objetivo de la misión sin saturar la vista 3D principal.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>66. Menú de portada, pausa, victoria y resumen de campaña</strong><span>TurnoCero/Motor_Interfaz.pde : 1-280</span></div>
+  <div class="snippet">// Estados globales de partida:
+// MENU_INICIO -&gt; JUGANDO -&gt; PAUSA / INVENTARIO -&gt; VICTORIA_SECTOR -&gt; FIN_CAMPANA / DERROTA
+// Cada pantalla se dibuja en la pasada 2D con navegación por teclado, ratón y mando.</div>
+  <div class="meta-line"><b>Sintaxis:</b> Despacho por estado entero en <code>Motor_Interfaz.pde</code> que gestiona botones interactivos, puntuación acumulada (<code>PTS</code>), tiempo de sector y transiciones entre los tres niveles.</div>
+  <div class="meta-line"><b>Función:</b> Completa el ciclo de vida profesional del videojuego, permitiendo reiniciar sectores, ajustar brillo/sonido/cámara estable en caliente y consultar estadísticas al concluir los tres sectores.</div>
+</div>
+
+<div class="page-break"></div>
+<h3>Bloque N — Detalle Completo de Paridad 1:1 en la Edición WebGL (<code>public/</code>)</h3>
+
+<div class="code-entry">
+  <div class="code-head"><strong>67. Constantes de escala y conmutadores globales 1:1 en JavaScript</strong><span>public/ajustes.js : 6-30</span></div>
+  <div class="snippet">const CELDA = 82;
+const ALTO_MURO = 112;
+const AJUSTES = {
+  LUCES: true, BRILLOS: true, SOMBRAS: true, NIEBLA: true, LLUVIA: true,
+  TEXTURAS_ACTIVAS: true, VISCERAS_ACTIVAS: true, ESTANDARTES_ACTIVOS: true,
+  HUD_ACTIVO: true, MINIMAPA: true, BORDES: true, MIRA_ACTIVA: true
+};</div>
+  <div class="meta-line"><b>Sintaxis:</b> Objeto global constante <code>AJUSTES</code> y métricas espaciales idénticas a Processing (<code>CELDA = 82</code>, <code>ALTO_MURO = 112</code>).</div>
+  <div class="meta-line"><b>Función:</b> Garantiza que velocidades, radios de colisión, distancias de luz y alturas de salto coincidan numéricamente entre el ejecutable de Java y el navegador WebGL.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>68. Conversión de espacio de coordenadas Processing ↔ WebGL</strong><span>public/decoracion.js : 7-29</span></div>
+  <div class="snippet">// Escala exacta: 1 unidad WebGL = 1 casilla (CELDA = 82 u. Processing).
+// Conversión de coordenadas: wx = px / 82, wy = -py / 82, wz = -pz / 82.
+const CONFIG_SECTORES = [
+  { nombre: "Arsenal de la Revuelta", alturaPared: 164, techoNormal: 112,
+    instalaciones: [[7, 4, 0], [24, 4, 3], [0, 13, 1], [13, 21, 0]] }, ...
+];</div>
+  <div class="meta-line"><b>Sintaxis:</b> Transformación lineal de ejes (inversión del eje vertical <code>Y</code> hacia arriba y profundidad <code>Z</code> normalizada por <code>82</code>) junto con la tabla <code>CONFIG_SECTORES</code> para los 3 niveles.</div>
+  <div class="meta-line"><b>Función:</b> Permite portar directamente las posiciones de lámparas, muebles, instalaciones y enemigos desde <code>G_Zona1..I_Zona3.pde</code> hacia WebGL sin desfases geométricos ni texturas invertidas.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>69. Generación de caras arquitectónicas con oclusión y UV en WebGL</strong><span>public/escena.js : 149-185</span></div>
+  <div class="snippet">function cubo(lista, x, y, z, w, h, d, color = [1, 1, 1], repetir = true) { ... }
+function agregarCaraArquitectura(lista, a, b, c, d, normal, vertical, sa, sb, sc, sd) {
+  // Empaqueta posición (3), normal (3), UV (2) y color/sombra (3) = 11 floats/vértice
+}</div>
+  <div class="meta-line"><b>Sintaxis:</b> Arreglo plano intercalado (<em>interleaved VBO</em>) de 11 flotantes por vértice (<code>stride = 44 bytes</code>) vinculado con <code>gl.vertexAttribPointer</code> a los atributos del <em>Vertex Shader</em>.</div>
+  <div class="meta-line"><b>Función:</b> Reduce el tráfico CPU→GPU enviando toda la geometría estática de un sector en unos pocos <code>gl.drawArrays(gl.TRIANGLES, ...)</code> agrupados por textura.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>70. Reconstrucción de relieve 3D de enemigos desde <code>figuras.png</code></strong><span>public/partida.js · public/materiales/figuras.png</span></div>
+  <div class="snippet">// Carga public/materiales/figuras.png (atlas con los 6 sprites reales de revenants.png)
+// en un &lt;canvas&gt; auxiliar fuera de pantalla, lee getImageData() píxel a píxel
+// y extruye las 5 piezas articuladas (torso, cabeza, brazos, piernas) en VBOs WebGL.</div>
+  <div class="meta-line"><b>Sintaxis:</b> Lectura de píxeles RGBA mediante <code>CanvasRenderingContext2D.getImageData()</code> y construcción de triángulos frontales, dorsales y perimetrales por extremidad.</div>
+  <div class="meta-line"><b>Función:</b> Logra que los enemigos y jefes en el navegador presenten exactamente el mismo volumen 3D articulado y siluetas detalladas que en Processing 4, en lugar de planos 2D simples.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>71. Interfaz de portada, selector de sector y modal de entregables Web</strong><span>public/interfaz.js : 83-175 · public/index.html : 15-25</span></div>
+  <div class="snippet">function nuevaPartida() { ... }
+function cambiarEstado(nuevo) { ... }
+function abrirAjustes() { ... }
+function alternarPanelBalance() { ... }
+function manejarEscape() { ... }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Gestión de eventos DOM y teclado (<code>addEventListener("keydown")</code>), dibujo del menú principal en Canvas 2D (<code>EMPEZAR · ENTER</code>, <code>AJUSTES</code>, <code>CONTROLES</code>) y enlaces directos a <code>descargas/</code>.</div>
+  <div class="meta-line"><b>Función:</b> Mantiene la estética visual idéntica a la portada de Processing y añade utilidades discretas en la versión web (selector de sector, vista de Código QR y descarga de los manuales PDF y del <code>.zip</code>).</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>72. Diseño responsivo y controles táctiles para dispositivos móviles</strong><span>public/estilo.css · public/index.html : 26-45</span></div>
+  <div class="snippet">&lt;div id="tactil" hidden&gt;
+  &lt;div id="cruceta"&gt; ... &lt;/div&gt;
+  &lt;!-- Botones táctiles de disparo, parry, salto, deslizamiento, uso y recarga --&gt;
+&lt;/div&gt;</div>
+  <div class="meta-line"><b>Sintaxis:</b> Reglas CSS <code>@media (pointer: coarse)</code>, eventos <code>pointerdown</code> / <code>pointermove</code> / <code>pointerup</code> con <code>touch-action: none</code> y reescalado dinámico de ambos <code>&lt;canvas&gt;</code> según <code>devicePixelRatio</code>.</div>
+  <div class="meta-line"><b>Función:</b> Permite que al escanear el Código QR desde un teléfono o tableta el juego detecte automáticamente la pantalla táctil, muestre la cruceta/botones de acción y permita girar la cámara arrastrando el dedo.</div>
+</div>
+
+<h3>Tabla de Correspondencia Arquitectónica 1:1 (Processing 4 ↔ WebGL)</h3>
+<table>
+  <thead>
+    <tr><th>Subsistema</th><th>Implementación en Processing 4 (<code>TurnoCero/</code>)</th><th>Implementación en WebGL (<code>public/</code>)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Configuración y Zonas</td><td><code>A_Config.pde .. I_Zona3.pde</code> + <code>Motor_CreadorZona.pde</code></td><td><code>ajustes.js</code> + <code>editor.js</code> + <code>nivel1.js .. nivel3.js</code></td></tr>
+    <tr><td>Motor 3D e Iluminación</td><td><code>Motor_Escena3D.pde</code> (<code>PShape</code> + Phong OpenGL P3D)</td><td><code>escena.js</code> (VBOs + Shaders GLSL Blinn-Phong)</td></tr>
+    <tr><td>Decoración y Mobiliario</td><td><code>Motor_Decoracion3D.pde</code> + <code>Motor_Mobiliario.pde</code></td><td><code>decoracion.js</code> + <code>mallas.js</code> + <code>texturas.js</code></td></tr>
+    <tr><td>Físicas, IA, Jefes y Audio</td><td><code>Motor_Partida.pde</code> + <code>Motor_Nivel.pde</code> + <code>Motor_Actores.pde</code></td><td><code>partida.js</code> (física 1:1, BFS, jefes, Web Audio PCM)</td></tr>
+    <tr><td>Controles Multiplataforma</td><td><code>Motor_Controles.pde</code> (Teclado, <code>GLWindow</code>, XInput/WinMM)</td><td><code>controles.js</code> (Teclado, Pointer Lock, Gamepad, Táctil)</td></tr>
+    <tr><td>HUD 2D, Menús e Inventario</td><td><code>Motor_Interfaz.pde</code> (<code>DISABLE_DEPTH_TEST</code> + 2D)</td><td><code>interfaz.js</code> + <code>index.html</code> (<code>&lt;canvas id="visor"&gt;</code>)</td></tr>
+  </tbody>
+</table>
+
 <script>
   if (window.QR_TARGET_URL) {
     document.getElementById('qrUrlLabel').textContent = window.QR_TARGET_URL;

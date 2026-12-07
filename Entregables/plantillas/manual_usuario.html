@@ -54,7 +54,7 @@
     <span class="badge">Manual de Usuario · Proyecto Final de Graficación</span>
     <h1>TURNO <span>CERO</span></h1>
     <div class="sub">FILO DEL ABISMO</div>
-    <p style="color:#d4cdc4; max-width:94%;">Guía visual de instalación, controles, interfaz 2D/3D, reglas de campaña, arsenal y personalización rápida para las ediciones de Escritorio (Processing 4 · P3D / Windows <code>.exe</code>) y Navegador WebGL.</p>
+    <p style="color:#d4cdc4; max-width:94%;">Guía visual de instalación, controles, interfaz 2D/3D, reglas de campaña y arsenal para las ediciones de Escritorio (Processing 4 · P3D / Windows <code>.exe</code>) y Navegador WebGL.</p>
   </div>
 
   <img class="hero" src="../capturas/01-menu.png" alt="Pantalla principal de Turno Cero">
@@ -89,7 +89,7 @@
     </tr>
     <tr>
       <td><strong>3. Código Fuente<br>(Processing 4 IDE)</strong></td>
-      <td>Processing 4.5.6 o superior en Modo Java (Windows, macOS o Linux). Ideal para modificar parámetros o zonas en vivo.</td>
+      <td>Processing 4.5.6 o superior en Modo Java (Windows, macOS o Linux).</td>
       <td>Abre Processing, carga <code>TurnoCero/TurnoCero.pde</code> (se abrirán automáticamente las 19 pestañas) y haz clic en <strong>Ejecutar (Play / Ctrl+R)</strong>.</td>
     </tr>
   </tbody>
@@ -202,7 +202,7 @@
   <div class="cap">Figura 4. Sector 3 — Azotea del Rito: combate exterior bajo lluvia, silueta industrial lejana, extractor rotatorio y ascensor de extracción.</div>
 </div>
 
-<h2>5. Inventario, Ajustes en Vivo y Guía de Personalización</h2>
+<h2>5. Inventario y Controles de Cámara</h2>
 <div class="grid2">
   <div class="fig">
     <img src="../capturas/06-inventario.png" alt="Pantalla de Inventario con tecla I">
@@ -210,19 +210,12 @@
   </div>
   <div class="fig">
     <img src="../capturas/07-editor-f2.png" alt="Panel de Balance en vivo F2">
-    <div class="cap">Figura 6. Editor en vivo (<kbd>F2</kbd>): ajusta velocidad, parry, daño, luces y sombras al vuelo (<kbd>F5</kbd> lee JSON, <kbd>F8</kbd> restaura).</div>
+    <div class="cap">Figura 6. Panel de Balance (<kbd>F2</kbd>): consulta y ajusta parámetros de juego (<kbd>F5</kbd> lee JSON, <kbd>F8</kbd> restaura).</div>
   </div>
 </div>
 
-<h3>Personalización sencilla en Processing (pestañas <code>A_</code> a <code>I_</code>) y consejos útiles</h3>
-<ul>
-  <li><strong><code>A_AjustesRapidos.pde</code>:</strong> Activa modos de prueba (<code>MODO_INVENCIBLE</code>, <code>TODAS_LAS_ARMAS</code>), multiplica o transforma a todos los enemigos (<code>CANTIDAD_COPIAS_ENEMIGOS = 2</code>, <code>FORMA_GEOMETRICA_ENEMIGOS = 1..3</code> para robots de cubos, drones u octaedros, <code>TINTE_GLOBAL_ENEMIGOS</code>, <code>ESTILO_ANIMACION_ENEMIGOS = 0..4</code>), cambia la cámara (<code>MODO_CAMARA = 0..2</code>) y ajusta la sensibilidad de ratón y mando.</li>
-  <li><strong><code>B_Armas.pde</code> a <code>F_Modelos.pde</code>:</strong> Edita daño/cadencia de armas, colores y medidas del minimapa 2D, partículas 3D, vida/tamaño de enemigos y colores del catálogo de muebles, tubos y vísceras.</li>
-  <li><strong><code>G_Zona1.pde</code>, <code>H_Zona2.pde</code>, <code>I_Zona3.pde</code>:</strong> Modifica cualquier nivel con una línea: <code>pared(5, 3, TEXTURA_DEFAULT, rojo)</code>, <code>lampara(7, 3, verdeNeon)</code> o <code>mesa(7, 3, verde, 1.3, 45)</code>.</li>
-</ul>
-
 <div class="tip-box">
-  <strong>Notas rápidas de operación:</strong> En PC puedes girar la cámara 360° con el <strong>ratón</strong> o con las <strong>flechas</strong> (pulsa <kbd>F4</kbd> en cualquier momento para liberar o volver a capturar el cursor, y <kbd>F3</kbd> para cambiar entre vista en 1ª persona, 3ª persona y cámara orbital). Al conectar un mando Xbox, PlayStation o USB se detecta automáticamente sin configurar nada.
+  <strong>Notas de operación:</strong> En PC puedes girar la cámara 360° con el <strong>ratón</strong> o con las <strong>flechas</strong> (pulsa <kbd>F4</kbd> en cualquier momento para liberar o volver a capturar el cursor, y <kbd>F3</kbd> para cambiar entre vista en 1ª persona, 3ª persona y cámara orbital). Al conectar un mando Xbox, PlayStation o USB se detecta automáticamente sin configurar nada.
 </div>
 
 <h2>6. Solución de Problemas y Preguntas Frecuentes</h2>
@@ -232,20 +225,16 @@
   </thead>
   <tbody>
     <tr>
-      <td><strong>Quiero recorrer los sectores libremente o tener todas las armas desde el inicio</strong></td>
-      <td>En Processing abre la primera pestaña <code>A_AjustesRapidos.pde</code> y cambia a <code>true</code> las opciones <code>TODAS_LAS_ARMAS</code>, <code>MODO_INVENCIBLE</code>, <code>MUNICION_INFINITA</code> o <code>ENEMIGOS_ACTIVOS = false</code>; en la versión Web abre <strong>Ajustes</strong> en la portada y desmarca <em>Enemigos</em> o <em>Ataques enemigos</em>.</td>
-    </tr>
-    <tr>
       <td><strong>Al abrir <code>TurnoCero.exe</code> en Windows pide instalar Java</strong></td>
       <td>La carpeta <code>Ejecutable-Windows</code> usa el Java del sistema (Java 17+). Si la computadora no tiene Java instalado, ejecuta el archivo incluido en <code>Ejecutable-Portable-ConJava\TurnoCero.exe</code> o abre directamente el enlace del <strong>Código QR</strong> en cualquier navegador.</td>
     </tr>
     <tr>
-      <td><strong>Cambié parámetros en el editor en vivo (<kbd>F2</kbd>) y quiero volver al estado original</strong></td>
+      <td><strong>Cambié parámetros en el panel de balance (<kbd>F2</kbd>) y quiero volver al estado original</strong></td>
       <td>Presiona <kbd>F2</kbd> y luego <kbd>F8</kbd> para restaurar al instante todos los valores de fábrica de la sesión, o <kbd>F5</kbd> para volver a cargar el archivo <code>balance.json</code>.</td>
     </tr>
     <tr>
       <td><strong>La versión Web en navegador se ve lenta o sin sonido al iniciar</strong></td>
-      <td>Verifica que la <em>Aceleración por hardware</em> del navegador esté activa para habilitar WebGL. El sonido Web Audio se desbloquea automáticamente al pulsar <strong>▶ Iniciar incursión</strong>; usa <kbd>M</kbd> o el menú <strong>Ajustes</strong> si deseas silenciarlo.</td>
+      <td>Verifica que la <em>Aceleración por hardware</em> del navegador esté activa para habilitar WebGL. El sonido Web Audio se desbloquea automáticamente al pulsar <strong>EMPEZAR · ENTER</strong>; usa <kbd>M</kbd> o el menú <strong>Ajustes</strong> si deseas silenciarlo.</td>
     </tr>
   </tbody>
 </table>

@@ -62,7 +62,7 @@
   <div>
     <span class="badge">Manual Técnico · Proyecto Final de Graficación</span>
     <h1>Arquitectura y Código<br><span>Turno Cero: Filo del Abismo</span></h1>
-    <p style="color:#c8d1dc; font-size:10pt; max-width:95%;">Documentación técnica integral del motor híbrido 2D/3D desarrollado en Processing 4 (Java Mode / P3D OpenGL) y de su edición espejo en WebGL + GLSL ES 1.0, incluyendo arquitectura modular, desglose línea por línea con sintaxis oficial y guía de modificación en vivo.</p>
+    <p style="color:#c8d1dc; font-size:10pt; max-width:95%;">Documentación técnica integral del motor híbrido 2D/3D desarrollado en Processing 4 (Java Mode / P3D OpenGL) y de su edición espejo en WebGL + GLSL ES 1.0, incluyendo arquitectura modular y desglose línea por línea con sintaxis oficial.</p>
 
     <div class="spec-grid">
       <div class="spec-card"><small>Entorno Principal (Escritorio)</small><strong>Processing 4.5.6 · Java Mode (P3D / JOGL)</strong></div>
@@ -110,7 +110,7 @@
       </marker>
     </defs>
     <rect x="15" y="6" width="730" height="42" rx="6" fill="#eef5fc" stroke="#2b6cb0" stroke-width="1.5"/>
-    <text x="380" y="23" text-anchor="middle" font-size="11" font-weight="700" fill="#163b63">CAPA DE PERSONALIZACIÓN DECLARATIVA (A_AjustesRapidos.pde .. I_Zona3.pde)</text>
+    <text x="380" y="23" text-anchor="middle" font-size="11" font-weight="700" fill="#163b63">CAPA DE CONFIGURACIÓN Y DEFINICIÓN DE ESCENARIOS (A_AjustesRapidos.pde .. I_Zona3.pde)</text>
     <text x="380" y="38" text-anchor="middle" font-size="9" fill="#35516e">Interruptores globales, paleta de colores, armas, HUD 2D, partículas 3D, enemigos, catálogo 3D y planos de Zonas 1–3</text>
 
     <line x1="380" y1="48" x2="380" y2="66" stroke="#2b4c6f" stroke-width="1.8" marker-end="url(#arr)"/>
@@ -430,49 +430,6 @@ gl_FragColor = vec4(mix(iluminado, nieblaColor, fNiebla), aFinal);</div>
   <div class="meta-line"><b>Sintaxis:</b> Cálculo por píxel en GPU usando producto punto <code>dot()</code>, vector medio <code>normalize(L + V)</code>, exponente especular <code>pow(..., 19.0)</code>, muestreo <code>texture2D()</code> e interpolación <code>mix()</code>.</div>
   <div class="meta-line"><b>Función:</b> Combina luz ambiental (<code>ambColor</code>), luz direccional fría por sector (<code>dirColor</code>), 4 focos cercanos con atenuación cuadrática, emisión propia y niebla atmosférica (<code>nieblaColor</code>).</div>
 </div>
-
-<h2>4. Guía de Modificación Rápida en Vivo (Mapa para Evaluación Oral)</h2>
-<div class="note-box">
-  Esta tabla localiza de inmediato los puntos clave del código fuente de Processing (<code>TurnoCero/</code>) para realizar cualquier ajuste solicitado en tiempo real durante la defensa oral y volver a ejecutar con <strong>Play (Ctrl+R)</strong>.
-</div>
-
-<table>
-  <thead>
-    <tr><th>Modificación solicitada en vivo</th><th>Pestaña y línea exacta</th><th>Variable o instrucción a editar</th></tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><strong>Cambiar velocidad o eje de rotación de un objeto 3D</strong></td>
-      <td><code>A_AjustesRapidos.pde</code> línea <code>162</code><br><code>Motor_Decoracion3D.pde : 573, 580</code></td>
-      <td>Cambia <code>VELOCIDAD_GIRO_OBJETOS = 4.0</code> (o <code>-2.0</code> para invertir el giro), o edita <code>rotateZ(...)</code> por <code>rotateY(...)</code> / <code>rotateX(...)</code>.</td>
-    </tr>
-    <tr>
-      <td><strong>Modificar sesgado (skew) o espejo de un modelo</strong></td>
-      <td><code>A_AjustesRapidos.pde : 163–164</code><br><code>Motor_Decoracion3D.pde : 316–320</code></td>
-      <td>Sube <code>INTENSIDAD_SESGADO_VIENTO = 3.5</code> para exagerar <code>shearX(sesgo)</code>, o activa <code>ESPEJO_HORIZONTAL_MUNDO = true</code>.</td>
-    </tr>
-    <tr>
-      <td><strong>Multiplicar enemigos o cambiar su forma, color y animación</strong></td>
-      <td><code>A_AjustesRapidos.pde</code><br>líneas <code>145–155</code></td>
-      <td>Pon <code>CANTIDAD_COPIAS_ENEMIGOS = 2</code>, <code>FORMA_GEOMETRICA_ENEMIGOS = 1</code> (robots) o <code>2</code> (drones), <code>TINTE_GLOBAL_ENEMIGOS = verdeNeon</code> y <code>ESTILO_ANIMACION_ENEMIGOS = 2</code> (flotar).</td>
-    </tr>
-    <tr>
-      <td><strong>Alterar color, posición o intensidad de una fuente de luz</strong></td>
-      <td><code>G_Zona1.pde</code> líneas <code>140–156</code><br><code>Motor_Escena3D.pde : 450–462</code></td>
-      <td>En <code>Zona1.iluminacion()</code> edita <code>lampara(7, 3, verdeNeon, 1.8)</code> para cambiar color/posición/potencia, o modifica <code>ambientLight(...)</code> / <code>directionalLight(...)</code>.</td>
-    </tr>
-    <tr>
-      <td><strong>Cambiar modo de cámara, sensibilidad o FOV</strong></td>
-      <td><code>A_AjustesRapidos.pde : 103–108, 160</code><br>(o tecla <code>F3</code> en vivo)</td>
-      <td>Pulsa <code>F3</code> o pon <code>MODO_CAMARA = 1</code> (3ª persona) / <code>2</code> (Orbital), <code>VISION_CAMARA = 85</code>, <code>SENSIBILIDAD_RATON = 1.6</code> o <code>SENSIBILIDAD_MANDO = 1.5</code>.</td>
-    </tr>
-    <tr>
-      <td><strong>Modificar HUD 2D, minimapa o agregar muros/muebles</strong></td>
-      <td><code>C_Efectos2D.pde : 13–60</code><br><code>G_Zona1.pde</code> (<code>entorno</code>/<code>objetos</code>)</td>
-      <td>Cambia <code>minimapaAnchoMax = 190</code>, <code>minimapaMostrarEnemigos = true</code>, o añade <code>pared(6, 3, TEXTURA_DEFAULT, rojo);</code> y <code>mesa(7, 3, verde, 1.4, 45);</code>.</td>
-    </tr>
-  </tbody>
-</table>
 
 <script>
   if (window.QR_TARGET_URL) {

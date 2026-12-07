@@ -85,7 +85,7 @@
     <div>
       <h3>Código QR de Acceso Directo a la Versión Web Operativa</h3>
       <p>Dirige sin pasos intermedios a la edición WebGL en navegador (PC y móvil táctil). Desde la portada web también se descargan los manuales y <code>TurnoCero-CodigoFuente-y-Ejecutable.zip</code>.</p>
-      <span class="qr-url" id="qrUrlLabel">https://turno-cero-filo-del-abismo.vercel.app</span>
+      <span class="qr-url" id="qrUrlLabel">https://juego3dturnocer0.vercel.app/</span>
     </div>
   </div>
 </section>
@@ -175,7 +175,7 @@
     <tr><td><code>Motor_Escena3D.pde</code>, <code>Motor_Decoracion3D.pde</code></td><td>Agrupación de geometría en <code>PShape</code> por textura, modelo de iluminación de 4 focos cercanos + alarma, sombras, ciudad, estandartes y vísceras.</td></tr>
     <tr><td><code>Motor_Mobiliario.pde</code>, <code>Motor_Actores.pde</code></td><td>Mallas compuestas de utilería, relieve 3D articulado + formas geométricas de enemigos, 3 modos de cámara (1ª/3ª/Orbital) y físicas.</td></tr>
     <tr><td><code>Motor_Interfaz.pde</code> + <code>data/</code></td><td>HUD 2D, minimapa rotatorio, arma en pantalla, inventario, editor en vivo <code>F2</code>, atajos <code>F3</code>/<code>F4</code> y 18 recursos PNG.</td></tr>
-    <tr><td><code>public/</code> + <code>Entregables/</code></td><td>Edición WebGL completa en Vercel (<code>escena.js</code>, <code>partida.js</code>, <code>controles.js</code>, <code>interfaz.js</code>, <code>mallas.js</code>) y paquetes de entrega.</td></tr>
+    <tr><td><code>public/</code> + <code>Entregables/</code></td><td>Edición WebGL 1:1 en Vercel (<code>escena.js</code>, <code>decoracion.js</code>, <code>partida.js</code>, <code>controles.js</code>, <code>interfaz.js</code>, <code>mallas.js</code>) y paquetes de entrega.</td></tr>
   </tbody>
 </table>
 
@@ -393,39 +393,42 @@ stickIzqX = aplicarZonaMuerta(puenteMando.lx); // Lectura analógica XInput / Wi
   </thead>
   <tbody>
     <tr><td><code>index.html</code> + <code>estilo.css</code></td><td>Portada responsiva, selector de sector, modal de entregables/descargas y superposición de doble lienzo: <code>&lt;canvas id="mundo"&gt;</code> (WebGL 3D) bajo <code>&lt;canvas id="visor"&gt;</code> (HUD 2D + eventos táctiles).</td></tr>
-    <tr><td><code>escena.js</code></td><td>Motor WebGL 1.0 puro: compila shaders GLSL ES 1.0 propios, desempaqueta mallas binarias en VBOs (<code>STATIC_DRAW</code>), gestiona mipmaps de texturas y selecciona en cada cuadro las 4 luces más cercanas.</td></tr>
-    <tr><td><code>mallas.js</code> + <code>texturas.js</code></td><td>Geometría 3D exportada desde Processing codificada en Base64 binario (12 bytes por vértice: posición <code>Int16</code>, normal <code>Int8</code> y color <code>Uint8</code>, leídos con <code>DataView</code>) y atlas PNG embebidos como Data URLs.</td></tr>
-    <tr><td><code>editor.js</code> + <code>nivel1..3.js</code> + <code>ajustes.js</code></td><td>API declarativa idéntica en concepto a Processing (<code>definirNivel</code>, <code>sala.mesa(...)</code>, <code>sala.lampara(...)</code>, <code>acechador(...)</code>) y objeto global <code>AJUSTES</code> / <code>ARMAS</code> para modificar parámetros rápidamente.</td></tr>
-    <tr><td><code>partida.js</code> + <code>controles.js</code> + <code>interfaz.js</code></td><td>Física con <code>dt</code>, colisiones, multiplicador/formas de enemigos, audio procedural (<code>Web Audio API</code>), ratón 360° (<code>Pointer Lock API</code>), mandos (<code>navigator.getGamepads()</code>), HUD 2D, cruceta táctil y QR.</td></tr>
+    <tr><td><code>escena.js</code> + <code>decoracion.js</code></td><td>Motor WebGL 1.0 puro con pila jerárquica de matrices <code>mat4</code>, shaders GLSL ES 1.0, 16 texturas PNG reales, mallas de tuberías/vísceras/ciudad y 4 luces cercanas + alarma.</td></tr>
+    <tr><td><code>mallas.js</code> + <code>texturas.js</code></td><td>Geometría 3D exportada desde Processing codificada en Base64 binario (12 bytes por vértice) + atlas de enemigos <code>figuras.png</code> reconstruido en relieve 3D articulado.</td></tr>
+    <tr><td><code>editor.js</code> + <code>nivel1..3.js</code> + <code>ajustes.js</code></td><td>API declarativa idéntica en concepto a Processing (<code>definirNivel</code>, <code>sala.mesa(...)</code>, <code>sala.lampara(...)</code>, <code>acechador(...)</code>) y constantes físicas 1:1 (<code>CELDA = 82</code>).</td></tr>
+    <tr><td><code>partida.js</code> + <code>controles.js</code> + <code>interfaz.js</code></td><td>Física exacta con tope de techo, rutas BFS, patrones de los 3 jefes, audio PCM <code>22050 Hz</code>, ratón 360° (<code>Pointer Lock</code>), mandos (<code>getGamepads()</code>), menú y HUD 2D idénticos.</td></tr>
   </tbody>
 </table>
 
 <div class="code-entry web">
-  <div class="code-head"><strong>21. Vertex Shader GLSL: Escala, Espejo, Sesgado y Proyección Perspectiva</strong><span>public/escena.js : 11-25</span></div>
-  <div class="snippet">vec3 p = posicion * escala;
-p.x += p.y * sesgo;
-float c = cos(rotacion.x), s = sin(rotacion.x), b = cos(rotacion.y), a = sin(rotacion.y);
-p.yz = mat2(b, a, -a, b) * p.yz;
-p.xz = mat2(c, -s, s, c) * p.xz;
-mundo = p + origen;
-...
-gl_Position = vec4(lado * lente.x, arriba * lente.y, profundidad * 1.002 - .061, profundidad);</div>
-  <div class="meta-line"><b>Sintaxis:</b> Lenguaje de sombreado <code>GLSL ES 1.0</code> ejecutado en paralelo por cada vértice en la GPU mediante <code>gl.drawArrays(gl.TRIANGLES, 0, m.n)</code>.</div>
-  <div class="meta-line"><b>Función:</b> Reproduce en WebGL exactamente las mismas transformaciones de Processing: escalado y espejo (cuando <code>escala.x &lt; 0</code>), sesgado horizontal continuo (<code>p.x += p.y * sesgo</code>), doble rotación matricial <code>mat2</code>, traslación al mundo y división perspectiva hacia <code>gl_Position</code>.</div>
+  <div class="code-head"><strong>21. Vertex Shader GLSL: Pila de Matrices <code>uModelo</code>, Normal y Proyección</strong><span>public/escena.js : 10-33</span></div>
+  <div class="snippet">vec4 mPos = uModelo * vec4(posicion, 1.0);
+mundo = mPos.xyz;
+vec3 d = mundo - ojo;
+float lado = (d.x * cos(vista.x) - d.z * sin(vista.x)) * espejoMundo;
+float frente = d.x * sin(vista.x) + d.z * cos(vista.x);
+profundidad = frente * cos(vista.y) + d.y * sin(vista.y);
+float arriba = d.y * cos(vista.y) - frente * sin(vista.y);
+gl_Position = vec4(lado * lente.x, arriba * lente.y, profundidad * 1.0023 - 0.073, profundidad);
+n = uNormal * normal;</div>
+  <div class="meta-line"><b>Sintaxis:</b> Lenguaje de sombreado <code>GLSL ES 1.0</code> con matrices uniformes <code>mat4 uModelo</code> y <code>mat3 uNormal</code> calculadas mediante pila jerárquica (<code>pushMatrix</code>, <code>pTrasladar</code>, <code>pRotarX/Y/Z</code>, <code>pEscalar</code>, <code>pSesgarX</code>).</div>
+  <div class="meta-line"><b>Función:</b> Reproduce en WebGL exactamente las mismas transformaciones articuladas y de escenario de Processing (brazos/piernas en relieve, sesgado en estandartes, espejo horizontal y proyección perspectiva con Z-Buffer).</div>
 </div>
 
 <div class="code-entry web">
-  <div class="code-head"><strong>22. Fragment Shader GLSL: Iluminación Blinn-Phong de 4 Focos y Niebla</strong><span>public/escena.js : 32-42</span></div>
+  <div class="code-head"><strong>22. Fragment Shader GLSL: Iluminación Blinn-Phong por Sector y Niebla</strong><span>public/escena.js : 35-65</span></div>
   <div class="snippet">vec3 N = normalize(n); vec3 V = normalize(ojo - mundo);
-vec3 luz = vec3(.37, .36, .40) + .31 * max(0., dot(N, normalize(vec3(-.25, .85, -.4))));
+vec3 luz = ambColor + dirColor * max(0.0, dot(N, normalize(vec3(0.68, 0.52, 0.49))));
 for (int i = 0; i &lt; 4; i++) {
-  vec3 d = foco[i] - mundo; float r = length(d); vec3 L = d / max(.001, r);
-  luz += tono[i] * (.22 + .9 * max(0., dot(N, L)) + .46 * pow(max(0., dot(N, normalize(L + V))), 18.)) / (1. + r * r * .65);
+  vec3 d = foco[i] - mundo; float r = length(d); vec3 L = d / max(0.001, r);
+  float difusa = 0.95 * max(0.0, dot(N, L));
+  float especular = 0.44 * pow(max(0.0, dot(N, normalize(L + V))), 19.0);
+  luz += tono[i] * (0.18 + difusa + especular) / (1.0 + 0.197 * r + 0.249 * r * r);
 }
-vec3 base = texture2D(muestra, textura).rgb * color * tinte;
-gl_FragColor = vec4(mix(base * mix(vec3(.94), luz, luces) + base * emision, vec3(.075, .052, .068), clamp(profundidad / 30., 0., .80)), 1.);</div>
-  <div class="meta-line"><b>Sintaxis:</b> Cálculo por píxel en GPU usando producto punto <code>dot()</code>, vector medio <code>normalize(L + V)</code>, exponente especular <code>pow(..., 18.)</code>, muestreo <code>texture2D()</code> e interpolación <code>mix()</code>.</div>
-  <div class="meta-line"><b>Función:</b> Combina luz ambiental, luz direccional difusa, 4 luces puntuales con brillo especular y atenuación cuadrática, emisión propia y niebla atmosférica proporcional a la profundidad Z.</div>
+vec3 iluminado = base * mix(vec3(1.0), luz, luces) + base * emision;
+gl_FragColor = vec4(mix(iluminado, nieblaColor, fNiebla), aFinal);</div>
+  <div class="meta-line"><b>Sintaxis:</b> Cálculo por píxel en GPU usando producto punto <code>dot()</code>, vector medio <code>normalize(L + V)</code>, exponente especular <code>pow(..., 19.0)</code>, muestreo <code>texture2D()</code> e interpolación <code>mix()</code>.</div>
+  <div class="meta-line"><b>Función:</b> Combina luz ambiental (<code>ambColor</code>), luz direccional fría por sector (<code>dirColor</code>), 4 focos cercanos con atenuación cuadrática, emisión propia y niebla atmosférica (<code>nieblaColor</code>).</div>
 </div>
 
 <h2>4. Guía de Modificación Rápida en Vivo (Mapa para Evaluación Oral)</h2>

@@ -1,5 +1,5 @@
 param(
-  [string]$Url = "https://turno-cero-filo-del-abismo.vercel.app"
+  [string]$Url = "https://juego3dturnocer0.vercel.app/"
 )
 
 $ErrorActionPreference = "Stop"

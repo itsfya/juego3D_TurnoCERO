@@ -6,61 +6,57 @@
 <style>
   @page { size: letter; margin: 18mm 18mm 18mm 18mm; }
   * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body { margin: 0; font-family: Arial, Calibri, sans-serif; color: #000000; font-size: 10pt; line-height: 1.42; background: #ffffff; }
+  body { margin: 0; font-family: Arial, sans-serif; color: #000000; font-size: 10pt; line-height: 1.4; background: #ffffff; }
 
-  /* Portada sencilla estilo documento escolar en Word */
-  .doc-header { text-align: center; margin-bottom: 12px; }
-  .inst { font-size: 11.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; margin: 0; color: #000000; }
-  .campus { font-size: 9.8pt; margin: 2px 0 6px; color: #333333; }
-  .doc-type { font-size: 9.8pt; font-weight: 700; text-transform: uppercase; margin: 6px 0 4px; color: #000000; }
-  .doc-title { font-size: 19pt; font-weight: 700; color: #1F4E79; margin: 4px 0 3px; }
-  .doc-sub { font-size: 11pt; font-weight: 700; color: #000000; margin: 0 0 8px; }
-  .doc-desc { text-align: left; margin: 6px 0 10px; font-size: 9.8pt; color: #000000; }
+  .doc-header { text-align: center; margin-bottom: 10px; }
+  .inst { font-size: 11.5pt; font-weight: 700; text-transform: uppercase; margin: 0; color: #000000; }
+  .campus { font-size: 10pt; margin: 2px 0 6px; color: #000000; }
+  .doc-type { font-size: 10pt; font-weight: 700; text-transform: uppercase; margin: 4px 0; color: #000000; }
+  .doc-title { font-size: 14pt; font-weight: 700; color: #000000; margin: 4px 0 2px; }
+  .doc-sub { font-size: 10.5pt; font-weight: 700; color: #000000; margin: 0 0 8px; }
+  .doc-desc { text-align: left; margin: 6px 0 10px; font-size: 10pt; color: #000000; }
 
   .qr-table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; break-inside: avoid; }
-  .qr-table td { border: 1.2px solid #000000; padding: 8px 10px; vertical-align: middle; background: #ffffff; }
-  .qr-cell { width: 124px; text-align: center; }
-  .qr-cell img { width: 104px; height: 104px; display: block; margin: 0 auto; image-rendering: pixelated; }
-  .qr-title { font-size: 10.2pt; font-weight: 700; margin: 0 0 4px; color: #000000; }
-  .qr-text { font-size: 9.3pt; margin: 0 0 5px; color: #000000; }
-  .qr-link-line { font-size: 9.4pt; margin: 0; }
-  .qr-link-line a { color: #1F4E79; text-decoration: underline; font-family: "Courier New", Consolas, monospace; font-weight: 700; }
+  .qr-table td { border: 1px solid #000000; padding: 8px 10px; vertical-align: middle; background: #ffffff; color: #000000; }
+  .qr-cell { width: 120px; text-align: center; }
+  .qr-cell img { width: 102px; height: 102px; display: block; margin: 0 auto; image-rendering: pixelated; }
+  .qr-title { font-size: 10pt; font-weight: 700; margin: 0 0 4px; color: #000000; }
+  .qr-text { font-size: 9.5pt; margin: 0 0 5px; color: #000000; }
+  .qr-link-line { font-size: 9.5pt; margin: 0; color: #000000; }
+  .qr-link-line a { color: #000000; text-decoration: underline; font-family: Arial, sans-serif; font-weight: 400; }
 
-  /* Encabezados y bloques estilo Word clásico */
-  h2 { font-size: 12.5pt; font-weight: 700; color: #1F4E79; border-bottom: 1px solid #000000; padding-bottom: 2px; margin: 16px 0 8px; page-break-after: avoid; }
-  h3 { font-size: 10pt; font-weight: 700; color: #000000; background: #E6E6E6; border: 1px solid #808080; padding: 4px 8px; margin: 13px 0 8px; page-break-after: avoid; }
+  h2 { font-size: 11.5pt; font-weight: 700; color: #000000; border-bottom: 1px solid #000000; padding-bottom: 2px; margin: 14px 0 8px; page-break-after: avoid; }
+  h3 { font-size: 10.5pt; font-weight: 700; color: #000000; background: transparent; border: none; padding: 0; margin: 12px 0 6px; page-break-after: avoid; }
   h4.sub { font-size: 10pt; font-weight: 700; color: #000000; margin: 10px 0 5px; page-break-after: avoid; }
-  p { margin: 0 0 6px; }
+  p { margin: 0 0 6px; color: #000000; }
   ul { margin: 4px 0 10px; padding-left: 20px; }
-  li { margin-bottom: 4px; }
+  li { margin-bottom: 4px; color: #000000; }
 
-  /* Tablas rústicas con borde negro simple */
-  table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 9.2pt; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 9.5pt; color: #000000; }
+  table.keep-together { break-inside: avoid; }
   thead { display: table-header-group; }
   tr { break-inside: avoid; }
-  th { background: #E6E6E6; color: #000000; font-weight: 700; text-align: left; padding: 4.5px 6.5px; border: 1px solid #000000; }
+  th { background: #ffffff; color: #000000; font-weight: 700; text-align: left; padding: 4.5px 6.5px; border: 1px solid #000000; }
   td { border: 1px solid #000000; padding: 4.5px 6.5px; vertical-align: top; color: #000000; background: #ffffff; }
 
-  /* Diagrama tabular sencillo */
-  .diag-table { width: 100%; border-collapse: collapse; margin: 8px 0 4px; font-size: 8.8pt; break-inside: avoid; }
-  .diag-table td { border: 1px solid #000000; padding: 6px 7px; vertical-align: top; }
-  .diag-top { background: #E6E6E6 !important; text-align: center; }
+  .diag-table { width: 100%; border-collapse: collapse; margin: 8px 0 4px; font-size: 9pt; break-inside: avoid; }
+  .diag-table td { border: 1px solid #000000; padding: 5px 6px; vertical-align: top; background: #ffffff; color: #000000; }
+  .diag-top { text-align: center; }
   .diag-mid { text-align: center; width: 25%; }
-  .diag-caption { text-align: center; font-style: italic; font-size: 8.8pt; color: #222222; margin: 3px 0 12px; }
+  .diag-caption { text-align: center; font-size: 9pt; color: #000000; margin: 3px 0 12px; }
 
-  /* Sin cuadros ni pastillas de color alrededor de código inline */
-  code { font-family: inherit; background: transparent; padding: 0; border: none; font-size: inherit; color: #000000; }
+  code { font-family: Arial, sans-serif; background: transparent; padding: 0; border: none; font-size: inherit; color: #000000; }
 
-  /* Entradas de código limpias y sencillas (sin borde exterior ni barras de color) */
+  /* Formato 100% casero: sin cuadritos, misma fuente Arial y mismo color negro */
   .code-entry { border: none; padding: 0; margin: 0 0 11px 0; background: transparent; break-inside: avoid; }
-  .code-head { display: block; margin-bottom: 3px; }
+  .code-head { display: block; margin-bottom: 2px; }
   .code-head strong { display: block; font-size: 10pt; font-weight: 700; color: #000000; }
-  .code-head span { display: block; font-family: Arial, Calibri, sans-serif; font-style: italic; font-size: 8.8pt; color: #333333; background: transparent; padding: 0; border: none; margin-top: 1px; }
-  .code-head span::before { content: "Archivo: "; font-style: italic; }
-  .snippet { font-family: "Courier New", Consolas, monospace; font-size: 8.5pt; background: #F2F2F2; color: #000000; border: 1px solid #999999; padding: 6px 8px; margin: 4px 0 5px; white-space: pre-wrap; word-break: break-word; line-height: 1.35; }
-  .meta-line { margin: 2px 0 3px; font-size: 9.4pt; color: #000000; }
+  .code-head span { display: block; font-family: Arial, sans-serif; font-style: normal; font-size: 9.5pt; color: #000000; background: transparent; padding: 0; border: none; margin-top: 1px; }
+  .code-head span::before { content: "Archivo: "; font-weight: 700; }
+  .snippet { font-family: Arial, sans-serif; font-size: 9.5pt; background: transparent; color: #000000; border: none; padding: 2px 0 2px 16px; margin: 2px 0 4px; white-space: pre-wrap; word-break: break-word; line-height: 1.35; }
+  .meta-line { margin: 2px 0 2px; font-size: 9.8pt; color: #000000; }
   .meta-line b { color: #000000; }
-  .note-box { background: #F2F2F2; border: 1px solid #808080; padding: 6px 9px; margin: 7px 0 10px; font-size: 9.3pt; break-inside: avoid; }
+  .note-box { background: transparent; border: none; padding: 0; margin: 6px 0 8px; font-size: 9.8pt; color: #000000; }
   .page-break { display: none; }
 </style>
 <script src="qr_config.js"></script>
@@ -1020,8 +1016,1413 @@ function manejarEscape() { ... }</div>
   <div class="meta-line"><b>Función:</b> Permite que al escanear el Código QR desde un teléfono o tableta el juego detecte automáticamente la pantalla táctil, muestre la cruceta/botones de acción y permita girar la cámara arrastrando el dedo.</div>
 </div>
 
+
+<h2>6. Documentación Extendida de Clases, Métodos y Funciones (Entradas 73 a 130)</h2>
+<p>Para completar el análisis del proyecto, se desglosan los métodos internos restantes de todas las pestañas de Processing 4 y de los módulos de la edición WebGL, manteniendo el formato uniforme de archivo, código fuente, sintaxis y función.</p>
+
+<h3>Bloque Ñ — Ciclo de Vida Global, Estados de Partida y Mezcla de Audio (TurnoCero.pde y Motor_Partida.pde)</h3>
+
+<div class="code-entry">
+  <div class="code-head"><strong>73. Declaración de estado global y punto de entrada del sketch</strong><span>TurnoCero/TurnoCero.pde : 38-49</span></div>
+  <div class="snippet">// Estados del juego
+final int MENU = 0, JUEGO = 1, PAUSA = 2, DERROTA = 3, VICTORIA = 4, INVENTARIO = 5, AJUSTES = 6, EDICION = 7;
+
+final Balance balance = new Balance();
+int volverDesdeEdicion = MENU;
+int volverDesdeAjustes = MENU, opcionAjustes = 0, brilloEscena = 12;
+boolean camaraEstable = false;
+int estado = MENU, indiceNivel, bajas;
+int ultimoCuadro;
+volatile boolean iniciarPendiente;
+boolean disparoRaton;
+float reloj;</div>
+  <div class="meta-line"><b>Sintaxis:</b> Variables globales de instancia única (Partida, Audio, Balance, GestorControles, HUD, Nivel y Jugador) declaradas en la pestaña principal.</div>
+  <div class="meta-line"><b>Función:</b> Mantiene referencias accesibles desde las 19 pestañas .pde sin pasar decenas de parámetros en cada llamada de renderizado o actualización.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>74. Bucle principal draw() y despacho de eventos de entrada</strong><span>TurnoCero/TurnoCero.pde : 60-75</span></div>
+  <div class="snippet">ModelosEnemigos modelosEnemigos;
+
+void settings() {
+  size(1040, 660, P3D);
+  pixelDensity(1);
+  noSmooth();
+}
+
+void setup() {
+  partida.iniciar();
+}
+
+void draw() {
+  float segundos = partida.segundosDesdeUltimoCuadro();
+  partida.actualizar(segundos);
+  partida.dibujar();</div>
+  <div class="meta-line"><b>Sintaxis:</b> Métodos de callback de Processing: draw(), keyPressed(), keyReleased(), mousePressed() y mouseWheel().</div>
+  <div class="meta-line"><b>Función:</b> Ejecuta cada cuadro calculando dt, actualizando controles y simulación, dibujando la escena 3D/2D y reenviando teclado y ratón a las clases gestoras.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>75. Inicialización del motor gráfico, audio y controles</strong><span>TurnoCero/Motor_Partida.pde : 10-22</span></div>
+  <div class="snippet">  void iniciar() {
+    surface.setTitle("Turno Cero: Filo del Abismo");
+    frameRate(60);
+    textureMode(NORMAL);
+    ((processing.opengl.PGraphicsOpenGL) g).textureSampling(2);
+    arte = new Animacion();
+    modelosEnemigos = new ModelosEnemigos();
+    audio = new Audio();
+    cargarPreferencias();
+    if (!AUDIO_ACTIVO) audio.silencio = true;
+    balance.cargar();
+    interfaz = new Interfaz();
+    controles.iniciar();</div>
+  <div class="meta-line"><b>Sintaxis:</b> Método iniciar() invocado una sola vez dentro de setup() para preparar audio, controles, balance y recursos visuales.</div>
+  <div class="meta-line"><b>Función:</b> Configura la tasa de 60 FPS, modo UV normalizado, filtrado puntual sin borrosidad, síntesis PCM en memoria y captura inicial de periféricos.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>76. Reinicio limpio de campaña en nuevaPartida()</strong><span>TurnoCero/Motor_Partida.pde : 28-35</span></div>
+  <div class="snippet">  void nuevaPartida() {
+    reloj = 0;
+    bajas = 0;
+    marcador = new Marcador();
+    jugador = new Jugador();
+    cargarNivel(constrain(NIVEL_INICIAL - 1, 0, 2));
+  }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Restablecimiento de instancias Jugador, Marcador, nivelActual = 0 y carga inmediata del Sector 1.</div>
+  <div class="meta-line"><b>Función:</b> Limpia vida, inventario, armas desbloqueadas, puntaje y banderas de misión para garantizar que cada nueva incursión inicie sin residuos.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>77. Carga secuencial de sectores en cargarNivel(int indice)</strong><span>TurnoCero/Motor_Partida.pde : 36-45</span></div>
+  <div class="snippet">  void cargarNivel(int indice) {
+    indiceNivel = indice;
+    nivel = new Nivel(indice, true);
+    Colocacion inicio = nivel.diseno.puntos.en(Punto.INICIO);
+    jugador.colocar(nivel.mapa.centroX(inicio.columna), nivel.mapa.centroZ(inicio.fila));
+    if (indice == 0) jugador.movimiento.giro = radians(37);
+    efectos.clear();
+    marcador.titulo("SECTOR " + (indice + 1), nivel.diseno.zona.nombreZona, 2.4);
+  }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Instanciación dinámica de Nivel(indice, true) seguida de posicionamiento del jugador en el punto de inicio del sector.</div>
+  <div class="meta-line"><b>Función:</b> Construye mallas retenidas PShape, coloca muebles, luces y patrullas del sector solicitado y actualiza el título de misión en el HUD.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>78. Actualización condicional por estado de partida</strong><span>TurnoCero/Motor_Partida.pde : 55-72</span></div>
+  <div class="snippet">  void actualizar(float dt) {
+    controles.actualizar(dt);
+    procesarInicio();
+
+    if (estado == JUEGO) {
+      float simDt = dt * max(0.05, VELOCIDAD_JUEGO);
+      reloj += simDt;
+      marcador.actualizar(simDt);
+      jugador.actualizar(simDt);
+      nivel.actualizar(simDt);
+      for (int i = efectos.size() - 1; i &gt;= 0; i--) {
+        if (!efectos.get(i).actualizar(simDt)) efectos.remove(i);
+      }
+      if (jugador.vida &lt;= 0) cambiarEstado(DERROTA);
+    }
+    audio.ambiente(estado == MENU || estado == JUEGO, estado == JUEGO &amp;&amp; nivel.puesto.activo);
+  }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Estructura condicional sobre la variable estado (INICIO, JUGANDO, PAUSA, INVENTARIO, VICTORIA, DERROTA).</div>
+  <div class="meta-line"><b>Función:</b> Congela la física de enemigos y proyectiles cuando el jugador abre pausa o inventario, manteniendo activa la lectura de menús y el reloj de interfaz.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>79. Secuencia completa de dibujado 3D seguido de 2D</strong><span>TurnoCero/Motor_Partida.pde : 74-92</span></div>
+  <div class="snippet">  void dibujar() {
+    if (estado == MENU || estado == AJUSTES || estado == INVENTARIO ||
+        (estado == EDICION &amp;&amp; volverDesdeEdicion == MENU)) {
+      background(#11161D);
+      interfaz.dibujar();
+      return;
+    }
+    background(nivel.cielo);
+    hint(ENABLE_DEPTH_TEST);
+    perspective(jugador.movimiento.campoVisual(), width / float(height), 3, DISTANCIA_VISION_3D);
+    pushMatrix();
+    if (ESPEJO_HORIZONTAL_MUNDO) scale(-1, 1, 1); // Opción de espejo global de la escena 3D
+    jugador.movimiento.camara();
+    nivel.escena.dibujar();
+    if (MODO_CAMARA != 0 &amp;&amp; !nivel.puesto.activo) jugador.dibujarAvatar3D();
+    for (Efecto efecto : efectos) efecto.dibujar();
+    popMatrix();
+    interfaz.dibujar();
+  }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Llamadas secuenciales a background(), hint(ENABLE_DEPTH_TEST), perspective(), camara(), nivel.escena.dibujar() y interfaz.dibujar().</div>
+  <div class="meta-line"><b>Función:</b> Define el orden estricto de pintado por cuadro: fondo de cielo, geometría 3D con Z-Buffer y finalmente capa ortogonal 2D encima.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>80. Transición controlada de estados en cambiarEstado(int nuevo)</strong><span>TurnoCero/Motor_Partida.pde : 101-108</span></div>
+  <div class="snippet">  void cambiarEstado(int nuevo) {
+    estado = nuevo;
+    teclas.clear();
+    disparoRaton = false;
+    controles.sincronizarPuntero();
+  }
+}</div>
+  <div class="meta-line"><b>Sintaxis:</b> Método centralizado que asigna estado = nuevo, libera teclas atascadas y sincroniza el puntero del ratón y el audio ambiental.</div>
+  <div class="meta-line"><b>Función:</b> Evita errores típicos al cambiar de menú a partida (como disparos fantasma o cursor bloqueado en menús).</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>81. Reproducción instantánea de clips PCM en Audio.tocar()</strong><span>TurnoCero/Motor_Partida.pde : 195-203</span></div>
+  <div class="snippet">  void tocar(String nombre) {
+    if (silencio) return;
+    Clip clip = clips.get(nombre);
+    if (clip == null) return;
+    clip.stop();
+    clip.setFramePosition(0);
+    clip.start();
+  }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Consulta en HashMap&lt;String, byte[]&gt; y reproducción asíncrona mediante javax.sound.sampled.Clip en memoria.</div>
+  <div class="meta-line"><b>Función:</b> Dispara efectos cortos de armas, pasos, impactos o parry con latencia mínima y respetando el estado global de silencio (tecla M).</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>82. Conmutación de zumbido ambiental y música de asedio</strong><span>TurnoCero/Motor_Partida.pde : 209-220</span></div>
+  <div class="snippet">  void ambiente(boolean habilitado, boolean combate) {
+    int siguiente = !habilitado || silencio ? -1 : combate ? 1 : 0;
+    if (siguiente == modo) return;
+    if (fondo != null) fondo.stop();
+    modo = siguiente;
+    fondo = modo &lt; 0 ? null : clips.get(modo == 1 ? "asedio" : "ambiente");
+    if (fondo != null) {
+      fondo.setFramePosition(0);
+      fondo.loop(Clip.LOOP_CONTINUOUSLY);
+    }
+  }
+}</div>
+  <div class="meta-line"><b>Sintaxis:</b> Método ambiente(boolean habilitado, boolean combate) que alterna bucles continuos LOOP_CONTINUOUSLY entre pista industrial y pista de combate.</div>
+  <div class="meta-line"><b>Función:</b> Incrementa la tensión auditiva automáticamente cuando se activa una oleada o un duelo de jefe y vuelve al ambiente calmo al limpiar la sala.</div>
+</div>
+
+<h3>Bloque O — Gestión Avanzada de Ratón 360°, Cámaras y Mandos (Motor_Controles.pde)</h3>
+
+<div class="code-entry">
+  <div class="code-head"><strong>83. Alternancia manual de captura de ratón (tecla F4)</strong><span>TurnoCero/Motor_Controles.pde : 58-68</span></div>
+  <div class="snippet">  void alternarCapturaRaton() {
+    capturaRatonActiva = !capturaRatonActiva;
+    GIRO_CON_RATON = capturaRatonActiva;
+    sincronizarPuntero();
+    if (marcador != null) {
+      marcador.titulo(capturaRatonActiva ? "RATÓN 360° ACTIVO" : "RATÓN LIBRE",
+        capturaRatonActiva ? "Mueve el ratón para girar · F4 liberar" : "Giro solo con flechas · F4 capturar", 1.5);
+    }
+  }
+
+  // Alterna entre Primera Persona (0), Tercera Persona (1) y Cámara Orbital (2) con F3</div>
+  <div class="meta-line"><b>Sintaxis:</b> Conmutación de la bandera GIRO_CON_RATON seguida de sincronizarPuntero() y aviso en pantalla.</div>
+  <div class="meta-line"><b>Función:</b> Permite liberar el cursor en cualquier momento durante la partida o volver a capturar el giro 360° sin cerrar el juego.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>84. Ciclo en vivo entre las 3 cámaras (tecla F3)</strong><span>TurnoCero/Motor_Controles.pde : 69-76</span></div>
+  <div class="snippet">  void ciclarModoCamara() {
+    MODO_CAMARA = (MODO_CAMARA + 1) % 3;
+    String[] nombres = {"CÁMARA: 1ª PERSONA", "CÁMARA: 3ª PERSONA", "CÁMARA: ORBITAL"};
+    String[] sub = {"Vista táctica subjetiva", "Avatar visible con colisión de cámara", "Vista elevada panorámica"};
+    if (marcador != null) marcador.titulo(nombres[MODO_CAMARA], sub[MODO_CAMARA], 1.6);
+  }
+
+  // Muestra u oculta el cursor según si estamos en combate o en menús</div>
+  <div class="meta-line"><b>Sintaxis:</b> Aritmética modular MODO_CAMARA = (MODO_CAMARA + 1) % 3 para recorrer 1ª Persona, 3ª Persona y Orbital.</div>
+  <div class="meta-line"><b>Función:</b> Cambia la perspectiva en tiempo real mostrando en el HUD el modo activo para inspeccionar el avatar 3D o el escenario completo.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>85. Sincronización del cursor con la ventana OpenGL (JOGL)</strong><span>TurnoCero/Motor_Controles.pde : 77-97</span></div>
+  <div class="snippet">  void sincronizarPuntero() {
+    boolean ocultar = (estado == JUEGO) &amp;&amp; (nivel == null || !nivel.puesto.activo || !GIRO_CON_RATON ? (estado == JUEGO &amp;&amp; (capturaRatonActiva || (nivel != null &amp;&amp; nivel.puesto.activo))) : true);
+    if (estado == JUEGO &amp;&amp; !capturaRatonActiva &amp;&amp; (nivel == null || !nivel.puesto.activo)) ocultar = false;
+    Object nativo = surface.getNative();
+    if (nativo instanceof GLWindow) {
+      GLWindow gl = (GLWindow) nativo;
+      final boolean visible = !ocultar;
+      gl.runOnEDTIfAvail(false, () -&gt; {
+        gl.setPointerVisible(visible);
+        if (!visible &amp;&amp; capturaRatonActiva &amp;&amp; (nivel == null || !nivel.puesto.activo)) {
+          IgnorarEventosWarp = 2;
+          gl.warpPointer(width / 2, height / 2);
+        }
+      });
+    } else if (ocultar) {
+      noCursor();
+    } else {
+      cursor();
+    }
+  }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Acceso a surface.getNative() convertido a com.jogamp.newt.opengl.GLWindow para ocultar cursor y centrar puntero.</div>
+  <div class="meta-line"><b>Función:</b> Oculta la flecha del sistema solo durante juego activo con captura habilitada y la restaura automáticamente en pausa, inventario o menús.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>86. Cálculo de delta horizontal y vertical en moverRaton()</strong><span>TurnoCero/Motor_Controles.pde : 99-118</span></div>
+  <div class="snippet">  void moverRaton(int mx, int my) {
+    if (estado != JUEGO || jugador == null || nivel == null) return;
+    if (nivel.puesto.activo) {
+      nivel.puesto.apuntar(mx, my);
+      return;
+    }
+    if (!GIRO_CON_RATON || !capturaRatonActiva) return;
+
+    Object nativo = surface.getNative();
+    if (!(nativo instanceof GLWindow)) return;
+    GLWindow gl = (GLWindow) nativo;
+    if (!gl.hasFocus()) return;
+
+    int cx = width / 2, cy = height / 2;
+    int dx = mx - cx, dy = my - cy;
+    if (IgnorarEventosWarp &gt; 0) {
+      IgnorarEventosWarp--;
+      if (abs(dx) &lt;= 3 &amp;&amp; abs(dy) &lt;= 3) return;
+    }
+    if (dx == 0 &amp;&amp; dy == 0) return;</div>
+  <div class="meta-line"><b>Sintaxis:</b> Diferencia (mx - cx, my - cy) escalada por SENSIBILIDAD_RATON con acotamiento de inclinación vertical entre límites seguros.</div>
+  <div class="meta-line"><b>Función:</b> Convierte desplazamientos relativos del ratón en ángulo horizontal giro (360° infinitos) y ángulo vertical inclinacion sin que la cámara dé vuelta de campana.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>87. Asignación de botones izquierdo, derecho y central del ratón</strong><span>TurnoCero/Motor_Controles.pde : 134-147</span></div>
+  <div class="snippet">  boolean botonRatonPresionado(int boton) {
+    if (estado != JUEGO || jugador == null) return false;
+    if (boton == RIGHT) {
+      jugador.iniciarParry();
+      return true;
+    }
+    if (boton == CENTER) {
+      jugador.martillar();
+      return true;
+    }
+    return false;
+  }
+
+  // Rueda del ratón para cambiar rápidamente entre las armas desbloqueadas</div>
+  <div class="meta-line"><b>Sintaxis:</b> Evaluación de constantes LEFT, RIGHT y CENTER de Processing dentro de botonRatonPresionado(int boton).</div>
+  <div class="meta-line"><b>Función:</b> Mapea clic izquierdo a disparo, clic derecho a Parry inmediato y clic central al golpe de martillo cuerpo a cuerpo.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>88. Cambio secuencial de armas con rueda del ratón</strong><span>TurnoCero/Motor_Controles.pde : 148-166</span></div>
+  <div class="snippet">  void ruedaRaton(float cuenta) {
+    if (!RUEDA_CAMBIA_ARMA || cuenta == 0 || jugador == null) return;
+    if (estado != JUEGO &amp;&amp; estado != INVENTARIO) return;
+    cambiarArmaDisponible(cuenta &gt; 0 ? 1 : -1);
+  }
+
+  void cambiarArmaDisponible(int paso) {
+    if (jugador == null) return;
+    int total = jugador.armas.length;
+    int idx = jugador.seleccion;
+    for (int k = 0; k &lt; total; k++) {
+      idx = Math.floorMod(idx + paso, total);
+      if (jugador.armas[idx].disponible) {
+        jugador.elegirArma(idx);
+        return;
+      }
+    }
+  }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Lectura del signo de MouseEvent.getCount() en ruedaRaton(float cuenta) buscando la siguiente arma desbloqueada.</div>
+  <div class="meta-line"><b>Función:</b> Salta automáticamente las armas bloqueadas para que girar la rueda siempre seleccione un arma disponible en el inventario.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>89. Lectura de sticks y gatillos del mando en partida</strong><span>TurnoCero/Motor_Controles.pde : 203-224</span></div>
+  <div class="snippet">  void actualizarMandoEnJuego(float dt) {
+    float sens = max(0.15, SENSIBILIDAD_MANDO);
+    float signoY = INVERTIR_EJE_Y_MANDO ? -1.0 : 1.0;
+
+    // Giro con stick derecho (o movimiento de mira si está en el Puesto Fijo)
+    if (nivel.puesto.activo) {
+      if (abs(stickDerX) &gt; 0 || abs(stickDerY) &gt; 0) {
+        float vel = VELOCIDAD_MIRA * dt * sens;
+        nivel.puesto.apuntar(nivel.puesto.miraX + stickDerX * vel, nivel.puesto.miraY - stickDerY * signoY * vel);
+      }
+    } else {
+      jugador.movimiento.giro += stickDerX * 2.85 * sens * dt;
+      jugador.movimiento.inclinacion = constrain(
+        jugador.movimiento.inclinacion + stickDerY * signoY * 2.05 * sens * dt, -0.85, 0.85);
+    }
+
+    // Gatillo derecho o RB para disparar
+    boolean quiereDisparar = gatilloDer &gt; 0.35 || presionado(BTN_RB);
+    if (DISPARO_AUTOMATICO) {
+      disparoMandoActivo = quiereDisparar;
+    } else {
+      disparoMandoActivo = false;</div>
+  <div class="meta-line"><b>Sintaxis:</b> Aplicación de aplicarZonaMuerta() sobre ejes analógicos lx/ly/rx/ry y lectura de disparadores lt/rt para disparo y parry.</div>
+  <div class="meta-line"><b>Función:</b> Traduce controles analógicos de Xbox, PlayStation o USB a movimiento proporcional, giro suave de cámara y acciones tácticas.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>90. Navegación de menús mediante cruceta y botones del mando</strong><span>TurnoCero/Motor_Controles.pde : 258-280</span></div>
+  <div class="snippet">  void actualizarMandoEnMenus() {
+    if (recienPulsado(BTN_START) || recienPulsado(BTN_A)) {
+      if (estado == MENU || estado == PAUSA || estado == DERROTA || estado == VICTORIA) iniciarPendiente = true;
+      else if (estado == AJUSTES) interfaz.ajustar(opcionAjustes, 1);
+    }
+    if (recienPulsado(BTN_B)) manejarEscape();
+    if (recienPulsado(BTN_BACK) &amp;&amp; estado == INVENTARIO) partida.cambiarEstado(JUEGO);
+
+    // Navegación con cruceta o stick en menús
+    boolean arriba = recienPulsado(BTN_UP) || (esperaMenuMando &lt;= 0 &amp;&amp; stickIzqY &gt; 0.65);
+    boolean abajo  = recienPulsado(BTN_DOWN) || (esperaMenuMando &lt;= 0 &amp;&amp; stickIzqY &lt; -0.65);
+    boolean izq    = recienPulsado(BTN_LEFT) || (esperaMenuMando &lt;= 0 &amp;&amp; stickIzqX &lt; -0.65);
+    boolean der    = recienPulsado(BTN_RIGHT) || (esperaMenuMando &lt;= 0 &amp;&amp; stickIzqX &gt; 0.65);
+
+    if (arriba || abajo || izq || der) esperaMenuMando = 0.20;
+    if (estado == AJUSTES) {
+      if (arriba) opcionAjustes = Math.floorMod(opcionAjustes - 1, 3);
+      if (abajo)  opcionAjustes = Math.floorMod(opcionAjustes + 1, 3);
+      if (izq)    interfaz.ajustar(opcionAjustes, -1);
+      if (der)    interfaz.ajustar(opcionAjustes, 1);
+    } else if (estado == EDICION) {
+      if (arriba) teclaBalance(UP);
+      if (abajo)  teclaBalance(DOWN);</div>
+  <div class="meta-line"><b>Sintaxis:</b> Detección de flanco con recienPulsado(BTN_A / BTN_B / BTN_START) con temporizador de anti-rebote esperaMenu.</div>
+  <div class="meta-line"><b>Función:</b> Permite iniciar partida, pausar, cambiar ajustes o reiniciar niveles por completo desde un mando sin tocar el teclado.</div>
+</div>
+
+<h3>Bloque P — Jugador, Avatar 3D, Movilidad, Parry y Combate (Motor_Actores.pde)</h3>
+
+<div class="code-entry">
+  <div class="code-head"><strong>91. Bucle de actualización del jugador y recarga de escudo</strong><span>TurnoCero/Motor_Actores.pde : 26-43</span></div>
+  <div class="snippet">  void actualizar(float dt) {
+    destello = max(0, destello - dt);
+    escudo = max(0, escudo - dt);
+    aceleracion = max(0, aceleracion - dt);
+    bloqueo = max(0, bloqueo - dt);
+    ventanaParry = max(0, ventanaParry - dt);
+    recargaParry = max(0, recargaParry - dt);
+    martillo = max(0, martillo - dt);
+    if (bloqueo == 0 &amp;&amp; REGENERACION_ESCUDO &gt; 0) energiaEscudo = min(ENERGIA_ESCUDO, energiaEscudo + dt * REGENERACION_ESCUDO);
+    for (Arma arma : armas) arma.actualizar(dt);
+
+    movimiento.actualizar(dt);
+    boolean gatilloContinuo = teclas.contains(KeyEvent.VK_SPACE) || disparoRaton || controles.disparoMandoActivo;
+    if (ARMAS_DE_FUEGO &amp;&amp; DISPARO_AUTOMATICO &amp;&amp; gatilloContinuo) {
+      arma().disparar(seleccion);
+    }
+  }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Actualización por paso dt de temporizadores de parry, bloqueo, recuperación de escudo, invulnerabilidad breve y movimiento.</div>
+  <div class="meta-line"><b>Función:</b> Coordina todas las acciones del protagonista cada cuadro, regenerando la barra azul del escudo cuando no recibe ataques.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>92. Dibujo del avatar 3D del jugador en 3ª persona y orbital</strong><span>TurnoCero/Motor_Actores.pde : 45-66</span></div>
+  <div class="snippet">  void dibujarAvatar3D() {
+    pushStyle();
+    pushMatrix();
+    float bob = abs(sin(movimiento.paso * 0.5)) * 2.2;
+    float agachado = sin(PI * constrain(movimiento.desliz / TIEMPO_DESLIZ, 0, 1)) * 18;
+    translate(movimiento.x, -movimiento.elevacion + agachado, movimiento.z);
+    rotateY(-movimiento.giro + PI);
+
+    float marcha = sin(movimiento.paso * 0.5) * (abs(movimiento.vx) + abs(movimiento.vz) &gt; 4 ? 0.52 : 0);
+    int colorAbrigo = ventanaParry &gt; 0 ? #3A6B88 : #2B2D35;
+    int colorArmadura = #4B5059;
+    int colorVisor = contraHasta &gt; reloj ? #75E3B2 : #E04848;
+
+    // Piernas articuladas
+    for (int lado = -1; lado &lt;= 1; lado += 2) {
+      pushMatrix();
+      translate(lado * 5.5, -24, 0);
+      rotateX(lado * marcha);
+      luzCaja(0, 11, 0, 6.5, 22, 7.5, #1D2026);
+      popMatrix();
+    }
+    // Torso, gabardina táctica y hombreras</div>
+  <div class="meta-line"><b>Sintaxis:</b> Composición jerárquica con pushMatrix(), translate(x, y, z), rotateY(-giro) y primitivas box() para torso, visor, brazos y piernas.</div>
+  <div class="meta-line"><b>Función:</b> Renderiza un personaje articulado visible al pulsar F3, con balanceo sincronizado al caminar y brillo frontal en el visor del casco.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>93. Activación de ventana de Parry en iniciarParry()</strong><span>TurnoCero/Motor_Actores.pde : 105-117</span></div>
+  <div class="snippet">  void iniciarParry() {
+    if (!PERMITIR_PARRY || recargaParry &gt; 0) return;
+    ventanaParry = balance.parry.valor / 1000.0;
+    recargaParry = RECARGA_PARRY;
+    audio.tocar("parryListo");
+  }
+
+  boolean deFrente(float ox, float oz) {
+    float dx = ox - movimiento.x, dz = oz - movimiento.z;
+    float frente = movimiento.apuntado().x;
+    return dx * sin(frente) - dz * cos(frente) &gt;= sqrt(dx * dx + dz * dz) * 0.16;
+  }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Verificación de enfriamiento y activación del temporizador de guardia más cálculo geométrico de orientación deFrente(ox, oz).</div>
+  <div class="meta-line"><b>Función:</b> Exige que el jugador mire aproximadamente hacia el atacante o proyectil (producto escalar positivo) para validar un desvío perfecto.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>94. Validación de bloqueo y recompensa en pararAtaque()</strong><span>TurnoCero/Motor_Actores.pde : 118-134</span></div>
+  <div class="snippet">  boolean pararAtaque(float ox, float oy, float oz) {
+    if (ventanaParry &lt;= 0 || !deFrente(ox, oz)) return false;
+    ventanaParry = 0;
+    contraHasta = reloj + 1.15;
+    recargaParry = 0.24;
+    vida = min(VIDA_INICIAL, vida + VIDA_AL_PARRY);
+    energiaEscudo = min(ENERGIA_ESCUDO, energiaEscudo + 34);
+    arma().reserva = min(arma().capacidad * 7, arma().reserva + 2);
+    efectos.add(new OndaImpacto(movimiento.x, movimiento.ojo() + 12, movimiento.z,
+      efectos3D.radioOndaParry, efectos3D.colorOndaParry));
+    marcador.defensa("PARRY", 125);
+    marcador.sacudida = 0.12;
+    agregarImpacto(ox, oy, oz, efectos3D.colorChispasParry, 18);
+    audio.tocar("parry");
+    return true;
+  }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Evaluación de ventana activa + orientación frontal que activa contraataque, restaura escudo y reproduce sonido parry.</div>
+  <div class="meta-line"><b>Función:</b> Anula el daño recibido, genera onda expansiva de empuje contra enemigos cercanos y habilita el martillazo crítico.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>95. Gestión de daño dirigido y absorción por escudo</strong><span>TurnoCero/Motor_Actores.pde : 135-147</span></div>
+  <div class="snippet">  void golpeDirigido(int cantidad, float ox, float oz) {
+    if (MODO_INVENCIBLE || destello &gt; 0 || movimiento.impulso &gt; 0) return;
+    if (guardiaActiva()) {
+      int absorbido = min(cantidad, floor(energiaEscudo / 2));
+      energiaEscudo = max(0, energiaEscudo - cantidad * 2);
+      bloqueo = 1.05;
+      marcador.defensa(energiaEscudo == 0 ? "ESCUDO ROTO" : "BLOQUEO", 0);
+      audio.tocar("escudo");
+      cantidad -= absorbido;
+    }
+    if (cantidad &gt; 0) danar(cantidad);
+  }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Comprobación previa con pararAtaque(); si falla, descuenta daño de escudo/vida respetando MODO_INVENCIBLE.</div>
+  <div class="meta-line"><b>Función:</b> Centraliza todo el daño recibido por golpes cuerpo a cuerpo o proyectiles, activando retroalimentación sonora y destello de daño.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>96. Golpe de martillo cuerpo a cuerpo y combo de tres golpes</strong><span>TurnoCero/Motor_Actores.pde : 148-169</span></div>
+  <div class="snippet">  void martillar() {
+    if (!PERMITIR_MARTILLO || martillo &gt; 0) return;
+    comboMartillo = reloj &lt; cadenaHasta ? comboMartillo % 3 + 1 : 1;
+    boolean contra = contraHasta &gt; reloj;
+    contraHasta = 0;
+    martillo = comboMartillo == 3 ? 0.44 : 0.29;
+    cadenaHasta = reloj + 0.87;
+    audio.tocar("raspar");
+    float frente = movimiento.apuntado().x;
+    for (Enemigo e : nivel.enemigos) {
+      float dx = e.x - movimiento.x, dz = e.z - movimiento.z, distancia = max(1, sqrt(dx * dx + dz * dz));
+      if (e.vida &lt;= 0 || distancia &gt; configArmas.alcanceMartillo + e.radio || movimiento.elevacion &gt; e.altoVisible()
+          || (dx * sin(frente) - dz * cos(frente)) / distancia &lt; 0.46
+          || !nivel.mapa.visible(movimiento.x, movimiento.z, e.x, e.z, 0)) continue;
+      if (contra || comboMartillo == 3) e.aturdir();
+      int danoMartillo = contra ? configArmas.danoMartilloContra
+        : comboMartillo == 3 ? configArmas.danoMartilloTercero : configArmas.danoMartilloNormal;
+      e.recibir(max(1, round(danoMartillo * MULTIPLICADOR_DANO_JUGADOR)));
+      salpicar(e.x, -e.altoVisible() * 0.62, e.z, false);
+      marcador.sacudida = 0.10;
+    }
+  }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Barrido en cono frontal dentro de alcanceMartillo aplicando danoMartilloNormal, danoMartilloTercero o danoMartilloContra.</div>
+  <div class="meta-line"><b>Función:</b> Permite combatir a corta distancia sin gastar munición, rompiendo defensas y rematando enemigos tras un parry exitoso.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>97. Cálculo de altura de ojos y FOV dinámico en Movilidad</strong><span>TurnoCero/Motor_Actores.pde : 212-227</span></div>
+  <div class="snippet">  float ojo() {
+    float agachado = sin(PI * constrain(desliz / TIEMPO_DESLIZ, 0, 1)) * 22;
+    boolean moverCam = !camaraEstable &amp;&amp; BALANCEO_CAMARA;
+    float alturaBase = ALTURA_OJOS;
+    return nivel.puesto.activo ? -alturaBase : -alturaBase - elevacion + agachado + (moverCam ? (sin(paso) * 1.6 + sin(reloj * 86) * marcador.sacudida * 9) * SENSIBILIDAD_BALANCEO : 0);
+  }
+
+  float campoVisual() {
+    return radians(constrain(VISION_CAMARA, 45, 100)) + impulso * 0.68 + desliz * 0.20;
+  }
+
+  PVector apuntado() {
+    return nivel.puesto.activo ? nivel.puesto.angulos() : new PVector(giro, inclinacion);
+  }
+
+  // Configura la matriz de vista 3D según MODO_CAMARA:</div>
+  <div class="meta-line"><b>Sintaxis:</b> Cálculo de ojo() sumando altura base, elevacion de salto, agachado en deslizamiento y oscilación sinusoidal de pasos.</div>
+  <div class="meta-line"><b>Función:</b> Aporta sensación física al caminar, saltar y deslizarse, ensanchando ligeramente campoVisual() durante impulsos rápidos.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>98. Desbloqueo progresivo y cambio de armas del arsenal</strong><span>TurnoCero/Motor_Actores.pde : 171-183</span></div>
+  <div class="snippet">  Arma arma() { return armas[seleccion]; }
+
+  void elegirArma(int indice) {
+    if (indice &gt;= 0 &amp;&amp; indice &lt; armas.length &amp;&amp; armas[indice].disponible) seleccion = indice;
+  }
+
+  void desbloquear(int indice) {
+    if (indice &lt; 0 || indice &gt;= armas.length) return;
+    armas[indice].disponible = true;
+    seleccion = indice;
+    audio.tocar("objeto");
+  }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Arreglo Arma[] armas con banderas de desbloqueo y selección indexada por teclas numéricas 1..7 o rueda.</div>
+  <div class="meta-line"><b>Función:</b> Recompensa al jugador entregando nuevas armas al cumplir misiones, resistir oleadas y derrotar al jefe de cada sector.</div>
+</div>
+
+<h3>Bloque Q — Dinámica de Nivel, Misiones, Oleadas y Ascensor (Motor_Nivel.pde)</h3>
+
+<div class="code-entry">
+  <div class="code-head"><strong>99. Actualización de entorno, partículas y puertas animadas</strong><span>TurnoCero/Motor_Nivel.pde : 126-137</span></div>
+  <div class="snippet">  void actualizarEntorno(float dt) {
+    float avancePuerta = dt * (puertaAbierta ? 170 : -220);
+    alturaCompuerta = constrain(alturaCompuerta + avancePuerta, 0, ALTO_MURO);
+    if (arsenal != null) arsenal.actualizar(dt);
+    actualizarRefuerzos(dt);
+    tiempoRuta -= dt;
+    if (tiempoRuta &lt;= 0) {
+      mapa.calcularRutas();
+      tiempoRuta = 0.20;
+    }
+  }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Interpolación continua de alturaCompuerta hacia la altura abierta cuando puertaAbierta == true y actualización de restos.</div>
+  <div class="meta-line"><b>Función:</b> Mueve suavemente las compuertas metálicas al abrirse y actualiza fragmentos, trazos de disparo y peligros activos en el suelo.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>100. Actualización simultánea de patrullas, jefes y proyectiles</strong><span>TurnoCero/Motor_Nivel.pde : 138-151</span></div>
+  <div class="snippet">  void actualizarActores(float dt) {
+    for (Objeto objeto : objetos) objeto.actualizar();
+    for (int i = enemigos.size() - 1; i &gt;= 0; i--) {
+      Enemigo enemigo = enemigos.get(i);
+      if (!enemigo.actualizar(dt)) caidos.add(enemigos.remove(i));
+    }
+    for (int i = peligros.size() - 1; i &gt;= 0; i--) {
+      if (!peligros.get(i).actualizar(dt)) peligros.remove(i);
+    }
+    for (int i = proyectiles.size() - 1; i &gt;= 0; i--) {
+      if (!proyectiles.get(i).actualizar(dt)) proyectiles.remove(i);
+    }
+  }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Recorrido inverso sobre listas enemigos y proyectiles llamando actualizar(dt) y retirando entidades eliminadas.</div>
+  <div class="meta-line"><b>Función:</b> Garantiza eliminación segura durante iteración (sin ConcurrentModificationException) y recalcula periódicamente el mapa BFS.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>101. Evaluación de progreso de misión en actualizarMision()</strong><span>TurnoCero/Motor_Nivel.pde : 152-175</span></div>
+  <div class="snippet">  void actualizarMision(float dt) {
+    if (fase == ASALTO) {
+      esperaOleada -= dt;
+      if (esperaOleada &lt;= 0 &amp;&amp; !arenaOcupada()) {
+        int balas = reabastecerArma();
+        if (balas &gt; 0) marcador.defensa("+ " + balas + " MUNICIÓN", 0);
+        if (ENEMIGOS_ACTIVOS &amp;&amp; oleada &lt; diseno.oleadas.size()) {
+          lanzarOleada();
+        } else {
+          if (!ENEMIGOS_ACTIVOS || !JEFES_ACTIVOS) {
+            completarSector();
+            return;
+          }
+          fase = DUELO;
+          puesto.liberar();
+          proyectiles.clear();
+          Colocacion sitioJefe = diseno.puntos.en(Punto.JEFE);
+          jefe = new Jefe(numero, mapa.centroX(sitioJefe.columna), mapa.centroZ(sitioJefe.fila), zona);
+          enemigos.add(jefe);
+          marcador.titulo(jefe.nombre, "Movimiento restaurado · WASD y flechas", 2.8);
+          audio.tocar("alarma");
+        }
+      }
+    } else if (fase == DUELO &amp;&amp; (jefe == null || jefe.vida &lt;= 0)) {</div>
+  <div class="meta-line"><b>Sintaxis:</b> Verificación de transición EXPLORACION -&gt; ASALTO -&gt; DUELO -&gt; SECTOR_LIBRE y secuencia de extracción del ascensor.</div>
+  <div class="meta-line"><b>Función:</b> Detecta cuando termina la última oleada para invocar al jefe del sector y abre la salida definitiva al derrotarlo.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>102. Cierre de sector y paso al siguiente nivel en completarSector()</strong><span>TurnoCero/Motor_Nivel.pde : 185-204</span></div>
+  <div class="snippet">  void completarSector() {
+    fase = SECTOR_LIBRE;
+    terminado = true;
+    puertaAbierta = true;
+    puesto.liberar();
+    peligros.clear();
+    proyectiles.clear();
+    if (zona.tieneAscensor) {
+      inicioAscensor = reloj;
+      marcador.titulo("ASCENSOR EN MARCHA", "Sigue las luces al final de la cubierta", 2.8);
+      audio.tocar("ascensor");
+    } else {
+      marcador.titulo("SECTOR LIBRE", "Salida al final de la sala", 2.1);
+    }
+    if (zona.armaDesbloqueadaJefe &gt;= 0) {
+      jugador.desbloquear(zona.armaDesbloqueadaJefe);
+      if (zona.armaDesbloqueadaJefe == 5) marcador.titulo("AGUIJÓN", "Nueva arma · 6", 1.9);
+    }
+    if (!zona.tieneAscensor) audio.tocar("exito");
+  }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Registro de estadísticas del sector y transición al siguiente índice (0 -&gt; 1 -&gt; 2) o a la pantalla de victoria de campaña.</div>
+  <div class="meta-line"><b>Función:</b> Conserva armas y progreso del jugador al avanzar del Arsenal a la Capilla y finalmente a la Azotea del Rito.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>103. Activación del puesto de defensa en ocuparPuesto()</strong><span>TurnoCero/Motor_Nivel.pde : 208-217</span></div>
+  <div class="snippet">  void ocuparPuesto() {
+    if (!puestoListo() || !puesto.cerca()) return;
+    puesto.activar();
+    fase = ASALTO;
+    puertaAbierta = false;
+    tiempoRuta = 0;
+    if (!ENEMIGOS_SE_MUEVEN || !ARMAS_DE_FUEGO) puesto.liberar();
+    if (ENEMIGOS_ACTIVOS &amp;&amp; !diseno.oleadas.isEmpty()) lanzarOleada();
+  }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Cambio de fase = ASALTO, posicionamiento en el puesto táctico y disparo inmediato de la primera oleada.</div>
+  <div class="meta-line"><b>Función:</b> Inicia el evento de defensa con alarma roja intermitente y cierre de rejillas hasta contener las tres oleadas.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>104. Despliegue progresivo de oleadas en lanzarOleada()</strong><span>TurnoCero/Motor_Nivel.pde : 218-238</span></div>
+  <div class="snippet">  void lanzarOleada() {
+    Colocacion[] base = diseno.oleadas.get(oleada);
+    int copias = constrain(CANTIDAD_COPIAS_ENEMIGOS, 1, 8);
+    if (copias &lt;= 1) {
+      grupoActual = base;
+    } else {
+      grupoActual = new Colocacion[base.length * copias];
+      for (int i = 0; i &lt; base.length; i++) {
+        for (int c = 0; c &lt; copias; c++) grupoActual[i * copias + c] = base[i];
+      }
+    }
+    siguienteRefuerzo = 0;
+    retrasoRefuerzo = 0;
+    oleada++;
+    esperaOleada = 1.55;
+
+    if (arsenal != null &amp;&amp; oleada == 2) {
+      arsenal.reventarRejilla(-1);
+      arsenal.reventarRejilla(1);
+    }
+    if (oleada == 2 &amp;&amp; zona.armaDesbloqueadaOleada2 &gt;= 0) {</div>
+  <div class="meta-line"><b>Sintaxis:</b> Lectura del arreglo Colocacion[] de la oleada activa y escalonamiento de refuerzos con retrasoRefuerzo.</div>
+  <div class="meta-line"><b>Función:</b> Evita que todos los enemigos aparezcan en un solo cuadro, dosificando la entrada en la arena y aplicando el multiplicador configurado.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>105. Interacción contextual con tecla E en interactuar()</strong><span>TurnoCero/Motor_Nivel.pde : 288-318</span></div>
+  <div class="snippet">  void interactuar() {
+    if (puestoListo() &amp;&amp; puesto.cerca()) {
+      ocuparPuesto();
+      return;
+    }
+    Objeto objeto = interaccion();
+    if (objeto == null) return;
+    if (objeto.tipo == PIEZA) {
+      piezaRecogida = objeto.usado = true;
+      audio.tocar("objeto");
+      marcador.titulo(zona.nombrePieza, "Guardado en el inventario", 1.4);
+      return;
+    }
+    if (!piezaRecogida &amp;&amp; objeto.tipo != SALIDA) {
+      marcador.titulo("FALTA UN COMPONENTE", zona.nombrePieza + " · H para rastrear", 1.6);
+      return;
+    }
+    objeto.usado = true;
+    if (objeto.tipo == SALIDA) {
+      if (numero &gt;= 2) {
+        audio.tocar("exito");
+        partida.cambiarEstado(VICTORIA);
+      } else {
+        jugador.vida = min(VIDA_INICIAL, jugador.vida + VIDA_AL_CAMBIAR_ZONA);
+        partida.cargarNivel(numero + 1);
+      }
+      return;
+    }
+    tareas++;
+    audio.tocar("objeto");
+    if (tareas == necesarias) {</div>
+  <div class="meta-line"><b>Sintaxis:</b> Búsqueda del objeto interactivo más cercano al jugador dentro del radio de alcance (PIEZA, FUSIBLE, GENERADOR, CONSOLA, SALIDA).</div>
+  <div class="meta-line"><b>Función:</b> Permite recoger la bobina/llave/rotor, instalar mecanismos, activar el puesto de defensa y abordar la salida con una sola tecla.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>106. Cálculo del ascenso final en avanceAscensor()</strong><span>TurnoCero/Motor_Nivel.pde : 325-336</span></div>
+  <div class="snippet">  float avanceAscensor() {
+    return terminado ? constrain((reloj - inicioAscensor) / 3.2, 0, 1) : 0;
+  }
+
+  boolean salidaLista() {
+    return terminado &amp;&amp; (!zona.tieneAscensor || avanceAscensor() &gt;= 1);
+  }
+
+  String objetivo() {
+    if (terminado) {
+      if (!zona.tieneAscensor) return "Avanza a la salida marcada.";
+      return salidaLista() ? "Sube al ascensor." : "El ascensor está subiendo.";</div>
+  <div class="meta-line"><b>Sintaxis:</b> Normalización del tiempo transcurrido desde inicioAscensor en el rango [0.0, 1.0] mediante constrain().</div>
+  <div class="meta-line"><b>Función:</b> Controla la elevación suave de la plataforma y las puertas del ascensor en el cierre del Sector 3.</div>
+</div>
+
+<h3>Bloque R — Renderizado 3D, Arquitectura, Conductos y Escenografía (Motor_Escena3D.pde y Motor_Decoracion3D.pde)</h3>
+
+<div class="code-entry">
+  <div class="code-head"><strong>107. Pasada de entorno 3D en EscenaNivel.dibujarEntorno()</strong><span>TurnoCero/Motor_Escena3D.pde : 111-134</span></div>
+  <div class="snippet">  void dibujarEntorno() {
+    boolean alarma = nivel.fase == ASALTO || nivel.fase == DUELO;
+    if (CIUDAD_AZOTEA_ACTIVA &amp;&amp; ciudad != null) ciudad.dibujar();
+
+    luces.buscarFocos();
+    if (LUCES_ACTIVAS) luces.encender();
+    else noLights();
+
+    arquitectura.dibujar();
+    mapa.mobiliario.dibujar();
+    if (CONDUCTOS_ACTIVOS &amp;&amp; nivel.zona.tieneConductos) shape(conductos.forma);
+    if ((DECORACION_PARED_ACTIVA || VISCERAS_ACTIVAS) &amp;&amp; (nivel.zona.tieneInstalaciones || nivel.zona.tieneInfeccion)) instalaciones.dibujar();
+    taller.dibujar(nivel);
+    utileria.dibujarLamparas();
+    shape(utileria.estructuras);
+    if (ascensor != null) ascensor.dibujar();
+    if (VISCERAS_ACTIVAS &amp;&amp; nivel.zona.tieneInfeccion &amp;&amp; nivel.zona.tieneRaicesYCharcos) santuario.dibujar();
+    letreroAnexo();
+    decoracion.dibujar(alarma);
+    if (nivel.arsenal != null) nivel.arsenal.dibujar();
+    dibujarCompuerta();
+    nivel.puesto.dibujar(nivel.puestoListo());
+
+    if (nivel.arsenal != null &amp;&amp; nivel.arsenal.emergencia) {</div>
+  <div class="meta-line"><b>Sintaxis:</b> Activación de luces del sector, dibujo de lotes PShape de materiales, mobiliario, conductos, instalaciones, estandartes y escenografía.</div>
+  <div class="meta-line"><b>Función:</b> Agrupa en una sola pasada ordenada toda la arquitectura opaca antes de dibujar elementos translúcidos y actores móviles.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>108. Animación vertical de compuertas en dibujarCompuerta()</strong><span>TurnoCero/Motor_Escena3D.pde : 166-184</span></div>
+  <div class="snippet">  void dibujarCompuerta() {
+    int gc = 7, gf = 7;
+    for (int f = 1; f &lt; mapa.plano.length - 1; f++) {
+      for (int c = 1; c &lt; mapa.plano[f].length() - 1; c++) {
+        if (mapa.plano[f].charAt(c) == '|') { gc = c; gf = f; break; }
+      }
+    }
+    float x = mapa.centroX(gc), z = mapa.centroZ(gf);
+    for (int i = 0; i &lt; 7; i++) {
+      float panel = -8 - i * 16 - nivel.alturaCompuerta;
+      if (panel &gt; -ALTO_MURO - 1) {
+        luzCaja(x, panel, z, CELDA, 15, CELDA - 1, i % 2 == 0 ? #576075 : #444D62);
+      }
+    }
+    int luz = nivel.puertaAbierta ? efectos3D.colorPuertaAbierta : efectos3D.colorPuertaAlarma;
+    luzCaja(x, -94, z + 42, 48, 6, 5, luz);
+    luzCaja(x, -94, z - 42, 48, 6, 5, luz);
+  }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Traslación vertical proporcional a alturaCompuerta con franja luminosa emisiva que cambia de rojo (cerrada) a verde (abierta).</div>
+  <div class="meta-line"><b>Función:</b> Muestra físicamente en 3D el bloqueo de cada sector y su apertura deslizante al completar las tareas.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>109. Sistema de partículas de lluvia 3D en lluvia()</strong><span>TurnoCero/Motor_Escena3D.pde : 185-198</span></div>
+  <div class="snippet">  void lluvia() {
+    pushStyle();
+    stroke(red(efectos3D.colorLluvia), green(efectos3D.colorLluvia), blue(efectos3D.colorLluvia), efectos3D.opacidadLluvia);
+    for (int i = 0; i &lt; efectos3D.cantidadLluvia; i++) {
+      float x = 53 + (i * 197 % 1820);
+      float z = -80 - (i * 127 % 1630);
+      float y = -((i * 79 + reloj * efectos3D.velocidadLluvia) % 160);
+      line(x, y, z, x + 4, y + efectos3D.largoLluvia, z);
+    }
+    popStyle();
+  }
+}
+
+// Construye las mallas del escenario respetando texturas, colores y tintes por celda.</div>
+  <div class="meta-line"><b>Sintaxis:</b> Envoltura modular alrededor de la posición del jugador dibujando segmentos inclinados line() con alfa translúcido.</div>
+  <div class="meta-line"><b>Función:</b> Simula lluvia constante sobre la Azotea del Sector 3 usando un volumen compacto centrado en la cámara para mínimo costo de CPU.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>110. Resolución de color y textura por casilla en Materiales</strong><span>TurnoCero/Motor_Escena3D.pde : 244-261</span></div>
+  <div class="snippet">  int resolverColorPared(int c, int f) {
+    EstiloCelda e = mapa.estilo(c, f);
+    if (e == null || e.texturaPared == null) return zona.tonoPared;
+    return e.colorPared;
+  }
+
+  String resolverTexPiso(int c, int f) {
+    EstiloCelda e = mapa.estilo(c, f);
+    if (e == null || e.texturaPiso == null || e.texturaPiso.equals(TEXTURA_DEFAULT)) return zona.texPiso;
+    return e.texturaPiso;
+  }
+
+  int resolverColorPiso(int c, int f) {
+    EstiloCelda e = mapa.estilo(c, f);
+    if (e == null || e.texturaPiso == null) return zona.tonoPiso;
+    return e.colorPiso;
+  }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Consulta del mapa de estilos por casilla (EstiloCelda) con respaldo al tono por defecto del sector.</div>
+  <div class="meta-line"><b>Función:</b> Permite que cualquier muro o baldosa declarada con color personalizado sobrescriba la apariencia general sin duplicar geometría.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>111. Cálculo de sombra de contacto en esquinas en contactoSuelo()</strong><span>TurnoCero/Motor_Escena3D.pde : 307-317</span></div>
+  <div class="snippet">  float contactoSuelo(PVector esquina) {
+    int muros = 0;
+    for (int dx : new int[]{-1, 1}) {
+      for (int dz : new int[]{-1, 1}) {
+        char baldosa = mapa.baldosa(mapa.col(esquina.x + dx), mapa.fila(esquina.z + dz));
+        if (baldosa == '#' || baldosa == 'x') muros++;
+      }
+    }
+    return 1 - 0.12 * muros;
+  }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Inspección de las casillas vecinas alrededor de cada vértice de suelo para atenuar el factor de iluminación local.</div>
+  <div class="meta-line"><b>Función:</b> Oscurece suavemente las esquinas junto a muros y columnas simulando oclusión ambiental horneada en los vértices.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>112. Construcción de arcos y focos en Escenografia</strong><span>TurnoCero/Motor_Decoracion3D.pde : 29-46</span></div>
+  <div class="snippet">  void construirCapilla() {
+    for (int f = 8; f &lt; 15; f++) {
+      pieza(sector.mapa.centroX(7) - 55, -0.6, sector.mapa.centroZ(f), 14, 0.75, 64, #573445);
+      pieza(sector.mapa.centroX(7) + 55, -0.6, sector.mapa.centroZ(f), 14, 0.75, 64, #573445);
+    }
+  }
+
+  void construirAzotea() {
+    Colocacion salida = sector.diseno.puntos.en(Punto.SALIDA);
+    float z = sector.mapa.centroZ(salida.fila + 1) + 13;
+    for (int lado = -1; lado &lt;= 1; lado += 2) {
+      float x = sector.mapa.centroX(7 + lado * 4);
+      pieza(x, -84, z, 9, 103, 12, #343B49);
+      pieza(x, -132, z + 5, 37, 22, 22, #465463);
+      pieza(x, -131, z + 17, 28, 14, 2, #ADC7CA);
+    }
+  }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Generación procedural de vigas, pilares y arcos estructurales específicos para la Capilla (Sector 2) y la Azotea (Sector 3).</div>
+  <div class="meta-line"><b>Función:</b> Da identidad arquitectónica única a cada sector empleando el mismo constructor de bloques pieza().</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>113. Tendido automático de conductos de techo en Conductos</strong><span>TurnoCero/Motor_Decoracion3D.pde : 167-185</span></div>
+  <div class="snippet">  void recorrer(MallaUtileria m, boolean horizontal, int lado) {
+    int filas = mapa.plano.length, columnas = mapa.plano[0].length();
+    int largo = horizontal ? columnas : filas;
+    for (int linea = 0; linea &lt; (horizontal ? filas : columnas); linea++) {
+      int inicio = 0;
+      while (inicio &lt; largo) {
+        if (!expuesto(linea, inicio, horizontal, lado)) { inicio++; continue; }
+        int fin = inicio + 1;
+        while (fin &lt; largo &amp;&amp; expuesto(linea, fin, horizontal, lado)) fin++;
+        if (fin - inicio &gt;= 2) tramo(m, linea, inicio, fin, horizontal, lado);
+        inicio = fin;
+      }
+    }
+  }
+
+  PVector punto(boolean horizontal, float eje, float pared, float y) {
+    return horizontal ? new PVector(eje, y, -pared) : new PVector(pared, y, -eje);
+  }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Recorrido por filas y columnas detectando paredes expuestas para unir segmentos continuos de ductos metálicos.</div>
+  <div class="meta-line"><b>Función:</b> Coloca conductos de ventilación alineados con los muros interiores reduciendo caras ocultas.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>114. Elementos insignia por sector: grúa, altar y extractor</strong><span>TurnoCero/Motor_Decoracion3D.pde : 214-240</span></div>
+  <div class="snippet">  void grua() {
+    float x = mapa.centroX(7), z = mapa.centroZ(12);
+    malla.carcasa(x, -146, z, 384, 8, 12, 2.8, metalHierro);
+    malla.carcasa(x - 29, -139, z, 33, 10, 23, 2.7, #8B7151);
+    malla.perfil(x - 29, -137, z - 12, 6, 24, #89867D);
+    malla.tubo(new PVector(x - 29, -137, z), new PVector(x - 29, -91, z), 1, #71726F);
+    PVector[] gancho = new PVector[9];
+    float[] radios = new float[gancho.length];
+    for (int i = 0; i &lt; gancho.length; i++) {
+      float a = -HALF_PI + PI * 1.45 * i / (gancho.length - 1);
+      gancho[i] = new PVector(x - 25 + 4 * cos(a), -86 + 6 * sin(a), z);
+      radios[i] = lerp(1.8, 0.7, i / float(gancho.length - 1));
+    }
+    malla.barrer(gancho, radios, #92806D);
+
+    float pasarela = mapa.centroX(12);
+    malla.carcasa(pasarela, -116, z - 63, 34, 4, 150, 1.5, metalBase);
+    for (int s = -1; s &lt;= 1; s += 2) {
+      float borde = pasarela + s * 15;
+      malla.perfil(borde, -133, z - 135, 1.4, 146, metalHierro);
+      for (int k = 0; k &lt; 5; k++) {
+        float apoyo = z - 135 + k * 36;
+        malla.tubo(new PVector(borde, -115, apoyo), new PVector(borde, -133, apoyo), 1.45, metalHierro);
+      }
+    }
+  }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Métodos grua() (Sector 1), altar() (Sector 2) y extractor() (Sector 3) construidos con MallaUtileria.</div>
+  <div class="meta-line"><b>Función:</b> Crea puntos de referencia visuales memorables en cada arena de jefe con piezas móviles rotatorias.</div>
+</div>
+
+<h3>Bloque S — Mobiliario Procedural, Relieve y HUD Táctico (Motor_Mobiliario.pde y Motor_Interfaz.pde)</h3>
+
+<div class="code-entry">
+  <div class="code-head"><strong>115. Extracción y recorte de siluetas del atlas revenants.png</strong><span>TurnoCero/Motor_Mobiliario.pde : 68-84</span></div>
+  <div class="snippet">  PImage extraerFigura(PImage atlas, int tipo) {
+    int anchoCelda = atlas.width / 3;
+    int corte = round(atlas.height * 0.472);
+    int izq = (tipo % 3) * anchoCelda, der = izq + anchoCelda;
+    int arriba = tipo &lt; 3 ? 0 : corte, abajo = tipo &lt; 3 ? corte : atlas.height;
+    int x0 = der, y0 = abajo, x1 = izq, y1 = arriba;
+    for (int y = arriba; y &lt; abajo; y++) {
+      for (int x = izq; x &lt; der; x++) {
+        if ((atlas.pixels[y * atlas.width + x] &gt;&gt;&gt; 24) &lt; 122) continue;
+        x0 = min(x0, x); y0 = min(y0, y);
+        x1 = max(x1, x); y1 = max(y1, y);
+      }
+    }
+    if (x1 &lt;= x0 || y1 &lt;= y0) return null;
+    return atlas.get(x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+  }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Uso de PImage.get(x, y, w, h) sobre el atlas de sprites para aislar cada una de las 6 figuras de enemigos/jefes.</div>
+  <div class="meta-line"><b>Función:</b> Prepara la imagen limpia que alimenta al constructor RelieveEnemigo y ofrece una silueta de respaldo si faltara el archivo.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>116. Barrido tubular 3D a lo largo de trayectorias en MallaUtileria</strong><span>TurnoCero/Motor_Mobiliario.pde : 174-194</span></div>
+  <div class="snippet">  void tubo(PVector a, PVector b, float radio, int tono) {
+    barrer(new PVector[]{a, b}, new float[]{radio, radio}, tono);
+  }
+
+  void barrer(PVector[] puntos, float[] radios, int tono) {
+    final int lados = 12;
+    PVector[][] contorno = new PVector[puntos.length][lados];
+    PVector[][] normales = new PVector[puntos.length][lados];
+    for (int i = 0; i &lt; puntos.length; i++) {
+      PVector tangente = PVector.sub(puntos[min(i + 1, puntos.length - 1)], puntos[max(0, i - 1)]).normalize();
+      PVector base = i == 0
+        ? tangente.cross(abs(tangente.y) &gt; 0.85 ? new PVector(1, 0, 0) : new PVector(0, 1, 0)).normalize()
+        : PVector.sub(normales[i - 1][0], PVector.mult(tangente, tangente.dot(normales[i - 1][0]))).normalize();
+      if (base.magSq() &lt; 0.01) base = tangente.cross(new PVector(0, 0, 1)).normalize();
+      PVector otra = tangente.cross(base).normalize();
+      for (int j = 0; j &lt; lados; j++) {
+        float angulo = TWO_PI * j / lados;
+        PVector n = PVector.add(PVector.mult(base, cos(angulo)), PVector.mult(otra, sin(angulo)));
+        normales[i][j] = n;
+        contorno[i][j] = PVector.add(puntos[i], PVector.mult(n, radios[i]));
+      }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Método barrer(PVector[] puntos, float[] radios, int tono) que extruye anillos poligonales entre vértices consecutivos.</div>
+  <div class="meta-line"><b>Función:</b> Genera tuberías curvas en U, cables, raíces y tendones orgánicos con radio variable y tapas cerradas.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>117. Cajas biseladas industriales en MallaUtileria.carcasa()</strong><span>TurnoCero/Motor_Mobiliario.pde : 222-240</span></div>
+  <div class="snippet">  void carcasa(float x, float y, float z, float ancho, float alto, float fondo, float bisel, int tono) {
+    float a = ancho / 2, p = fondo / 2, h = alto / 2;
+    float[] xx = {-a + bisel, a - bisel, a, a, a - bisel, -a + bisel, -a, -a};
+    float[] zz = {p, p, p - bisel, -p + bisel, -p, -p, -p + bisel, p - bisel};
+    PVector[] bajo = new PVector[8], hombro = new PVector[8], tapa = new PVector[8];
+    for (int i = 0; i &lt; 8; i++) {
+      bajo[i] = new PVector(x + xx[i], y + h, z + zz[i]);
+      hombro[i] = new PVector(x + xx[i], y - h + bisel, z + zz[i]);
+      tapa[i] = new PVector(x + xx[i] * (1 - bisel / ancho), y - h, z + zz[i] * (1 - bisel / fondo));
+    }
+    for (int i = 0; i &lt; 8; i++) {
+      int siguiente = (i + 1) % 8;
+      cara(bajo[siguiente], bajo[i], hombro[i], hombro[siguiente], tono);
+      cara(hombro[siguiente], hombro[i], tapa[i], tapa[siguiente], lerpColor(tono, #BCA389, 0.23));
+    }
+    tapar(new PVector(x, y - h, z), tapa, new PVector(0, -1, 0), tono);
+    tapar(new PVector(x, y + h, z), bajo, new PVector(0, 1, 0), tono);
+  }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Construcción de prismas con chaflán biselado en aristas y normales independientes por cara.</div>
+  <div class="meta-line"><b>Función:</b> Da acabado metálico biselado a compresores, consolas, fusibles y cajas de equipo para capturar reflejos especulares.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>118. Sistema de puntuación, rachas y títulos en Marcador</strong><span>TurnoCero/Motor_Interfaz.pde : 20-41</span></div>
+  <div class="snippet">  void defensa(String texto, int premio) {
+    evento = texto;
+    puntos += premio;
+    tiempoEvento = 0.85;
+  }
+
+  void golpe(boolean baja, boolean jefe) {
+    eliminacion = baja || (impacto &gt; 0 &amp;&amp; eliminacion);
+    impacto = eliminacion ? 0.23 : 0.11;
+    if (!baja) return;
+    combo++;
+    mejorCombo = max(mejorCombo, combo);
+    puntos += (jefe ? 750 : 100) * min(combo, 6);
+    ventana = TIEMPO_COMBO;
+  }
+
+  void titulo(String titulo, String detalle, float duracion) {
+    principal = titulo;
+    secundario = detalle;
+    anuncio = duracion;
+  }
+}</div>
+  <div class="meta-line"><b>Sintaxis:</b> Métodos defensa(), golpe(boolean baja, boolean jefe) y titulo() que acumulan puntos, multiplicador de combo y avisos temporales.</div>
+  <div class="meta-line"><b>Función:</b> Recompensa bajas rápidas, parries y victorias contra jefes con notificaciones claras en el centro superior del HUD.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>119. Barra de armas y munición activa en HUD.panelArmas()</strong><span>TurnoCero/Motor_Interfaz.pde : 454-477</span></div>
+  <div class="snippet">  void panelArmas() {
+    float x = width - 354, y = height - 113;
+    Arma arma = jugador.arma();
+    noStroke();
+    fill(efectos2D.colorPanelHUD, efectos2D.opacidadPanelHUD);
+    rect(x, y, 334, 93, 5);
+    fill(efectos2D.colorTextoHUD);
+    textSize(15);
+    text(arma.nombre, x + 13, y + 22);
+    fill(arma.balas == 0 ? efectos2D.colorVidaBaja : efectos2D.colorAcentoHUD);
+    textAlign(RIGHT, BASELINE);
+    text(arma.recarga &gt; 0 ? "Recargando…" : nf(arma.balas, 2) + " / " + arma.reserva, x + 321, y + 22);
+    textAlign(LEFT, BASELINE);
+    for (int i = 0; i &lt; jugador.armas.length; i++) {
+      float celda = x + 12 + i * 45;
+      boolean activa = jugador.seleccion == i;
+      int tono = jugador.armas[i].disponible ? configArmas.luces[i] : #566074;
+      fill(activa ? #523942 : #232632);
+      rect(celda, y + 34, 39, 44, 3);
+      if (activa) { fill(tono); rect(celda, y + 34, 39, 2); }
+      iconoArma(i, celda + 5, y + 45, 2, tono);
+      fill(tono); textSize(10); text(str(i + 1), celda + 16, y + 72);
+    }
+  }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Iteración sobre las 7 armas dibujando casillas numeradas, destacando el arma seleccionada y mostrando cargador/reserva.</div>
+  <div class="meta-line"><b>Función:</b> Permite leer de un vistazo qué armas están desbloqueadas, cuál está equipada y cuándo requiere recarga (tecla R).</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>120. Indicadores de vida, campo azul y estado de Parry en HUD</strong><span>TurnoCero/Motor_Interfaz.pde : 479-500</span></div>
+  <div class="snippet">  void dibujarDefensa(float x, float y) {
+    if (jugador.guardiaActiva() || jugador.ventanaParry &gt; 0) {
+      pushStyle();
+      noFill();
+      stroke(jugador.ventanaParry &gt; 0 ? efectos2D.colorAnilloParry : efectos2D.colorAnilloGuardia, 165);
+      strokeWeight(2);
+      float r = jugador.ventanaParry &gt; 0 ? 21 : 25;
+      arc(x, y, r * 2, r * 2, PI * 0.05, PI * 0.71);
+      arc(x, y, r * 2, r * 2, PI * 1.05, PI * 1.71);
+      popStyle();
+    }
+    if (marcador.tiempoEvento &gt; 0) {
+      float xt = constrain(x, 110, width - 110), yt = constrain(y - 27, 26, height - 22);
+      textAlign(CENTER, BASELINE);
+      textSize(14);
+      fill(#13121A, 225);
+      text(marcador.evento, xt + 1, yt + 1);
+      fill(marcador.evento.equals("PARRY") ? efectos2D.colorTextoParry : efectos2D.colorTextoDefensa);
+      text(marcador.evento, xt, yt);
+      textAlign(LEFT, BASELINE);
+    }
+  }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Dibujo de barras proporcionales en la esquina inferior izquierda para vida, escudo azul, estado de parry y carga de impulso.</div>
+  <div class="meta-line"><b>Función:</b> Concentra los datos vitales de supervivencia en un bloque compacto sin obstaculizar la visión del combate.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>121. Generación procedural de viñeta en HUD.crearSombra()</strong><span>TurnoCero/Motor_Interfaz.pde : 502-519</span></div>
+  <div class="snippet">  PImage crearSombra() {
+    PImage img = createImage(160, 100, ARGB);
+    img.loadPixels();
+    int r = round(red(efectos2D.colorVigneta));
+    int g = round(green(efectos2D.colorVigneta));
+    int b = round(blue(efectos2D.colorVigneta));
+    for (int y = 0; y &lt; img.height; y++) {
+      for (int x = 0; x &lt; img.width; x++) {
+        float dx = (x - img.width / 2.0) / (img.width / 2.0);
+        float dy = (y - img.height / 2.0) / (img.height / 2.0);
+        float borde = constrain((dx * dx + dy * dy - 0.38) * 75, 0, 115);
+        img.pixels[y * img.width + x] = color(r, g, b, borde + (x * 13 ^ y * 17) % 5);
+      }
+    }
+    img.updatePixels();
+    return img;
+  }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Creación de una textura PImage ARGB calculando la distancia radial desde el centro de pantalla para oscurecer esquinas.</div>
+  <div class="meta-line"><b>Función:</b> Añade profundidad atmosférica al borde del visor una sola vez al iniciar el programa sin costo de cálculo por cuadro.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>122. Líneas cinéticas de velocidad durante impulso y deslizamiento</strong><span>TurnoCero/Motor_Interfaz.pde : 520-535</span></div>
+  <div class="snippet">  void lineasImpulso() {
+    if (jugador.movimiento.impulso &lt;= 0) return;
+    pushStyle();
+    int c = efectos2D.colorLineasImpulso;
+    stroke(red(c), green(c), blue(c), jugador.movimiento.impulso / DURACION_IMPULSO * 165);
+    strokeWeight(efectos2D.grosorLineasImpulso);
+    int n = max(1, efectos2D.cantidadLineasImpulso);
+    for (int i = 0; i &lt; n; i++) {
+      float a = TWO_PI * i / n;
+      float cx = width / 2.0, cy = height / 2.0;
+      float borde = 0.79 + (i * 13 % 9) * 0.013;
+      line(cx + cos(a) * cx * borde, cy + sin(a) * cy * borde, cx + cos(a) * cx * 1.03, cy + sin(a) * cy * 1.03);
+    }
+    popStyle();
+  }</div>
+  <div class="meta-line"><b>Sintaxis:</b> Trazado radial de líneas blancas semitransparentes desde los bordes hacia el centro cuando impulso o desliz están activos.</div>
+  <div class="meta-line"><b>Función:</b> Refuerza visualmente la sensación de aceleración al esquivar con Shift o deslizarse con C.</div>
+</div>
+
+<h3>Bloque T — Módulos Internos Detallados de la Edición WebGL (public/)</h3>
+
+<div class="code-entry">
+  <div class="code-head"><strong>123. Constructor declarativo de niveles en JavaScript</strong><span>public/editor.js : 45-72</span></div>
+  <div class="snippet">    nombre,
+    plano,
+    puntos: {},
+    muebles: [],
+    casillasMuebles: Array.from({ length: plano.length }, () =&gt; Array.from({ length: plano[0].length }, () =&gt; [])),
+    luces: [],
+    patrulla: [],
+    oleadas: [],
+    suministros: []
+  };
+
+  const sala = {
+    ubicar(tipo, col, fila) {
+      nivel.puntos[tipo] = { x: col, z: fila, col, fila, px: col * 82, pz: -fila * 82 };
+    },
+    lampara(col, fila, lado, frente, color) {
+      nivel.luces.push({
+        col, fila, color,
+        x: col + lado / 82,
+        z: fila - frente / 82,
+        px: col * 82 + lado,
+        pz: -fila * 82 + frente
+      });
+    },
+    enemigo(tipo, col, fila) {
+      nivel.patrulla.push({ tipo, x: col, z: fila, col, fila });
+    },
+    oleada(...grupo) {</div>
+  <div class="meta-line"><b>Sintaxis:</b> Función definirNivel(fn) que registra mapas, paredes, coberturas, lámparas, muebles, objetos y oleadas en el arreglo NIVELES.</div>
+  <div class="meta-line"><b>Función:</b> Ofrece en navegador la misma sintaxis de alto nivel que CreadorZona.pde para mantener sincronizados los 3 sectores.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>124. Definición 1:1 del Sector 1 en WebGL (muros de soporte incluidos)</strong><span>public/nivel1.js : 1-24</span></div>
+  <div class="snippet">// Una línea por objeto. Cambia columna y fila, guarda y recarga el navegador.
+definirNivel("Arsenal de la Revuelta", [
+  "#########################",
+  "#..........m..#.........#",
+  "#..m..........J.........#",
+  "#...#.........#.........#",
+  "###...###s#####.........#",
+  "#...x..x..x...#..x......#",
+  "#.............#.....#x..#",
+  "#######|#######..#x.....#",
+  "#.............#..#....x.#",
+  "#.............###########",
+  "#..................######",
+  "#####g#.#g#######..######",
+  "#..x.......x.....x.######",
+  "#.....d.d...........#####",
+  "#...................#####",
+  "#...................#####",
+  "#.............x.....#####",
+  "#..x................#####",
+  "#..........x........#####",
+  "#...................#####",
+  "#...................#####",
+  "#########################"</div>
+  <div class="meta-line"><b>Sintaxis:</b> Declaración de la matriz del mapa de 25x22 casillas con muros sólidos detrás de la rejilla (4,3) y la instalación (6..8,4).</div>
+  <div class="meta-line"><b>Función:</b> Garantiza geometría idéntica a G_Zona1.pde en el navegador, sin elementos flotantes y con las mismas posiciones de misión.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>125. Definición 1:1 de Sectores 2 y 3 en WebGL</strong><span>public/nivel2.js : 1-20</span></div>
+  <div class="snippet">// Una línea por objeto. Cambia columna y fila, guarda y recarga el navegador.
+definirNivel("Capilla de la Máquina", [
+  "#########################",
+  "#.............#.........#",
+  "#...#.........T.........#",
+  "#...#.....#...#.........#",
+  "#.............#.........#",
+  "#....x...x....#.x.......#",
+  "#.............#.....#x..#",
+  "#######|#######..#x.....#",
+  "#.............#..#....x.#",
+  "#...#.....#...###########",
+  "#...x.....x.........#####",
+  "#..............x....#####",
+  "#.....x.x...........#####",
+  "#...................#####",
+  "#..#.......#.....x..#####",
+  "#..#.......#........#####",
+  "#............x......#####",
+  "#....x............#######",</div>
+  <div class="meta-line"><b>Sintaxis:</b> Módulos independientes nivel2.js (Capilla del Filo) y nivel3.js (Azotea del Rito) cargados secuencialmente por index.html.</div>
+  <div class="meta-line"><b>Función:</b> Reproduce las dos consolas/generadores de Capilla y el combate exterior bajo lluvia con ascensor de la Azotea.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>126. Compilación y enlace de programa GLSL en WebGL</strong><span>public/escena.js : 188-215</span></div>
+  <div class="snippet">      const u0 = fx / pasos, u1 = (fx + 1) / pasos, v0 = fy / pasos, v1 = (fy + 1) / pasos;
+      const q0 = ptUV(u0, v0), q1 = ptUV(u1, v0), q2 = ptUV(u1, v1), q3 = ptUV(u0, v1);
+      for (const q of [q0, q1, q2, q0, q2, q3]) {
+        lista.push(q.p[0], q.p[1], q.p[2], normal[0], normal[1], normal[2], q.s, q.s, q.s, q.u, q.v);
+      }
+    }
+  }
+}
+
+class Escena {
+  constructor(canvas) {
+    const gl = this.gl = canvas.getContext("webgl", { alpha: false, antialias: false });
+    if (!gl) throw Error("Activa la aceleración gráfica o abre el juego en un navegador con WebGL.");
+
+    const programa = this.programa = gl.createProgram();
+    for (const [tipo, texto] of [[gl.VERTEX_SHADER, VERTICE], [gl.FRAGMENT_SHADER, FRAGMENTO]]) {
+      const s = gl.createShader(tipo);
+      gl.shaderSource(s, texto);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
+      gl.attachShader(programa, s);
+    }
+    gl.linkProgram(programa);
+    if (!gl.getProgramParameter(programa, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(programa));
+    gl.useProgram(programa);
+    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);</div>
+  <div class="meta-line"><b>Sintaxis:</b> Llamadas estándar gl.createShader(), gl.shaderSource(), gl.compileShader(), gl.attachShader() y gl.linkProgram().</div>
+  <div class="meta-line"><b>Función:</b> Compila directamente en la tarjeta gráfica del dispositivo los shaders de vértices y fragmentos escritos en GLSL ES 1.0.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>127. Generación de instalaciones, vísceras y ciudad en decoracion.js</strong><span>public/decoracion.js : 60-85</span></div>
+  <div class="snippet">];
+
+function hexRgb(hex) {
+  const h = hex.startsWith("#") ? hex.slice(1) : hex;
+  return [
+    parseInt(h.slice(0, 2), 16) / 255,
+    parseInt(h.slice(2, 4), 16) / 255,
+    parseInt(h.slice(4, 6), 16) / 255
+  ];
+}
+
+function mezclarRgb(a, b, t) {
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+}
+
+// Generador determinista simple para repetir la misma distribución de charcos y edificios
+function crearRng(semilla) {
+  let s = semilla &gt;&gt;&gt; 0;
+  return () =&gt; {
+    s = (Math.imul(1664525, s) + 1013904223) &gt;&gt;&gt; 0;
+    return s / 4294967296;
+  };
+}
+
+// Constructor de mallas en espacio de Processing (convertidas automáticamente a WebGL 1/82)
+class MallaWeb {</div>
+  <div class="meta-line"><b>Sintaxis:</b> Funciones constructoras que empaquetan tuberías en U, manómetros, masas orgánicas, estandartes y edificios distantes en VBOs.</div>
+  <div class="meta-line"><b>Función:</b> Iguala el nivel de detalle ambiental de Processing 4 dentro de WebGL manteniendo 60 FPS en computadoras y celulares.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>128. Inteligencia artificial y patrones de ataque de los 3 jefes en partida.js</strong><span>public/partida.js : 1448-1472</span></div>
+  <div class="snippet">    const j = this.partida, jug = j.jugador.movimiento, niv = j.nivel;
+    this.vulnerable = Math.max(0, this.vulnerable - dt);
+
+    // Fase furiosa de El Celador (Zona 3) al llegar al 50% de vida
+    if (this.etapa === 2 &amp;&amp; !this.furioso &amp;&amp; this.vida &lt;= this.vidaMaxima / 2) {
+      this.furioso = true;
+      this.velocidad = Math.max(this.velocidad, 110);
+      this.accion = Math.min(this.accion, 0.3);
+      audio.tocar("alarma");
+    }
+
+    // Embestida de El Capataz (Zona 1) con destrucción de coberturas 'd'
+    if (this.carga &gt; 0) {
+      const distAntes = dist2D(this.x, this.z, jug.x, jug.z);
+      this.carga -= dt;
+      const rompio = niv.arsenal !== null &amp;&amp; AJUSTES.MOVIMIENTO_ENEMIGO &amp;&amp;
+        niv.arsenal.embestirCobertura(this.x, this.z, this.direccionX, this.direccionZ, this.radio, 390 * dt);
+      const avanzo = !rompio &amp;&amp; AJUSTES.MOVIMIENTO_ENEMIGO &amp;&amp; this.mover(this.direccionX, this.direccionZ, 390 * dt);
+      if (AJUSTES.ATAQUES_ENEMIGOS &amp;&amp; !rompio &amp;&amp; (distAntes &lt; this.radio + 23 || dist2D(this.x, this.z, jug.x, jug.z) &lt; this.radio + 23)) {
+        if (this.atacarJugador(this.cfg.dano)) return;
+        this.carga = 0;
+      }
+      if (!avanzo || this.carga &lt;= 0) {
+        this.carga = 0;
+        this.vulnerable = 2.5;</div>
+  <div class="meta-line"><b>Sintaxis:</b> Método de decisión de jefes en JavaScript con fase furiosa al 50% de vida, temporizadores de carga/vulnerabilidad y destrucción de coberturas.</div>
+  <div class="meta-line"><b>Función:</b> Hace que los 3 jefes (El Capataz, La Bobina y El Celador) en el navegador telegrafíen ataques, rompan coberturas, entren en fase furiosa y respondan al Parry igual que en la versión Java.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>129. Sondeo continuo de mandos HTML5 en controles.js</strong><span>public/controles.js : 85-115</span></div>
+  <div class="snippet">      this.stickIzqX = this.stickIzqY = this.stickDerX = this.stickDerY = 0;
+      this.disparoMando = false;
+      this.botonesPrevios = [];
+      this.mandoAnunciado = false;
+      return;
+    }
+
+    if (!this.mandoAnunciado &amp;&amp; partida) {
+      this.mandoAnunciado = true;
+      partida.avisar("Mando detectado · Sticks: mover/mirar · RT: fuego · LT: parry");
+    }
+
+    // Ejes estándar W3C: [0]=LX, [1]=LY (arriba negativo), [2]=RX, [3]=RY
+    this.stickIzqX = this.aplicarZonaMuerta(pad.axes[0] || 0);
+    this.stickIzqY = -this.aplicarZonaMuerta(pad.axes[1] || 0);
+    this.stickDerX = this.aplicarZonaMuerta(pad.axes[2] || 0);
+    this.stickDerY = -this.aplicarZonaMuerta(pad.axes[3] || 0);
+
+    const pulsado = idx =&gt; Boolean(pad.buttons[idx]?.pressed);
+    const valorBtn = idx =&gt; pad.buttons[idx]?.value || 0;
+    const recien = idx =&gt; pulsado(idx) &amp;&amp; !this.botonesPrevios[idx];
+
+    if (enJuego &amp;&amp; partida) {
+      const sens = Math.max(0.15, AJUSTES.SENSIBILIDAD_MANDO);
+      const signoY = AJUSTES.INVERTIR_EJE_Y_MANDO ? -1 : 1;
+
+      if (partida.fija) {
+        partida.miraX = limitar(partida.miraX + this.stickDerX * dt * 2.1 * sens, -1, 1);
+        partida.miraY = limitar(partida.miraY + this.stickDerY * signoY * dt * 2.1 * sens, -1, 1);
+      } else {
+        partida.yaw += this.stickDerX * dt * 2.8 * sens;</div>
+  <div class="meta-line"><b>Sintaxis:</b> Lectura por cuadro de navigator.getGamepads() aplicando zona muerta analógica y mapeo estándar W3C de botones.</div>
+  <div class="meta-line"><b>Función:</b> Permite jugar desde la versión web del Código QR conectando cualquier mando Xbox, PlayStation o genérico por USB/Bluetooth.</div>
+</div>
+
+<div class="code-entry">
+  <div class="code-head"><strong>130. Renderizado del HUD 2D y menús en interfaz.js</strong><span>public/interfaz.js : 115-145</span></div>
+  <div class="snippet">function asegurarEscena() {
+  if (!escena) escena = new Escena(mundoCanvas);
+}
+
+function nuevaPartida() {
+  asegurarEscena();
+  const idx = limitar((Number($("sector").value) || 0), 0, 2);
+  juego = new Partida(idx);
+  juego.onNivelCargado = p =&gt; escena.cargar(p);
+  escena.cargar(juego);
+}
+
+try {
+  nuevaPartida();
+} catch (err) {
+  abrirModal("Compatibilidad WebGL", `&lt;p&gt;${err.message}&lt;/p&gt;`);
+}
+
+function cambiarEstado(nuevo) {
+  estado = nuevo;
+  teclas.clear();
+  if (juego) juego.disparoRaton = false;
+  if (estado !== JUEGO) controlesWeb.liberarRaton();
+  barraWeb.style.display = estado === MENU ? "flex" : "none";
+  const esTactil = matchMedia("(pointer: coarse)").matches;
+  $("tactil").hidden = !(esTactil &amp;&amp; estado === JUEGO);
+}
+
+cambiarEstado(MENU);
+
+function procesarInicio() {</div>
+  <div class="meta-line"><b>Sintaxis:</b> Contexto CanvasRenderingContext2D sobre &lt;canvas id="visor"&gt; dibujando portada, minimapa rotatorio, arma, mira e inventario.</div>
+  <div class="meta-line"><b>Función:</b> Entrega una interfaz idéntica a Motor_Interfaz.pde con soporte adicional para controles táctiles y descargas de entregables.</div>
+</div>
+
+<div style="break-inside: avoid;">
 <h3>Tabla de Correspondencia Arquitectónica 1:1 (Processing 4 ↔ WebGL)</h3>
-<table>
+<table class="keep-together">
   <thead>
     <tr><th>Subsistema</th><th>Implementación en Processing 4 (<code>TurnoCero/</code>)</th><th>Implementación en WebGL (<code>public/</code>)</th></tr>
   </thead>
@@ -1034,6 +2435,7 @@ function manejarEscape() { ... }</div>
     <tr><td>HUD 2D, Menús e Inventario</td><td><code>Motor_Interfaz.pde</code> (<code>DISABLE_DEPTH_TEST</code> + 2D)</td><td><code>interfaz.js</code> + <code>index.html</code> (<code>&lt;canvas id="visor"&gt;</code>)</td></tr>
   </tbody>
 </table>
+</div>
 
 <script>
   if (window.QR_TARGET_URL) {

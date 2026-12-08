@@ -4,26 +4,67 @@
 <meta charset="utf-8">
 <title>Manual Técnico — Turno Cero: Filo del Abismo</title>
 <style>
-  @page { size: letter; margin: 18mm 18mm 18mm 18mm; }
+  @page {
+    size: letter;
+    margin: 20mm 18mm 20mm 18mm;
+    @bottom-center {
+      content: counter(page);
+      font-family: Arial, sans-serif;
+      font-size: 9pt;
+      color: #000000;
+    }
+  }
+  @page :first {
+    @bottom-center { content: none; }
+  }
   * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body { margin: 0; font-family: Arial, sans-serif; color: #000000; font-size: 10pt; line-height: 1.4; background: #ffffff; }
 
-  .doc-header { text-align: center; margin-bottom: 10px; }
-  .inst { font-size: 11.5pt; font-weight: 700; text-transform: uppercase; margin: 0; color: #000000; }
-  .campus { font-size: 10pt; margin: 2px 0 6px; color: #000000; }
-  .doc-type { font-size: 10pt; font-weight: 700; text-transform: uppercase; margin: 4px 0; color: #000000; }
-  .doc-title { font-size: 14pt; font-weight: 700; color: #000000; margin: 4px 0 2px; }
-  .doc-sub { font-size: 10.5pt; font-weight: 700; color: #000000; margin: 0 0 8px; }
-  .doc-desc { text-align: left; margin: 6px 0 10px; font-size: 10pt; color: #000000; }
+  /* Portada institucional */
+  .cover {
+    page-break-after: always;
+    min-height: 235mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: center;
+  }
+  .cover-logos {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 18px;
+  }
+  .cover-logos img.logo-tecnm { height: 64px; width: auto; display: block; }
+  .cover-logos img.logo-itch  { height: 78px; width: auto; display: block; }
+  .cover-center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 8px 0;
+  }
+  .cover-inst { font-size: 12.5pt; font-weight: 700; text-transform: uppercase; margin: 0 0 4px; color: #000000; }
+  .cover-campus { font-size: 11.5pt; font-weight: 700; text-transform: uppercase; margin: 0 0 24px; color: #000000; }
+  .cover-line { font-size: 11pt; font-weight: 700; text-transform: uppercase; margin: 0 0 18px; color: #000000; }
+  .cover-title { font-size: 13pt; font-weight: 700; text-transform: uppercase; margin: 4px 0 6px; color: #000000; }
+  .cover-project { font-size: 12pt; font-weight: 700; text-transform: uppercase; margin: 0 0 26px; color: #000000; }
+  .cover-qr-label { font-size: 10.5pt; font-weight: 700; text-transform: uppercase; margin: 0 0 12px; color: #000000; max-width: 440px; }
+  .cover-qr-img { width: 148px; height: 148px; display: block; margin: 0 auto 10px; image-rendering: pixelated; border: 1px solid #000000; padding: 4px; background: #ffffff; }
+  .cover-qr-url { font-size: 10pt; margin: 0 0 6px; color: #000000; }
+  .cover-qr-url a { color: #000000; text-decoration: underline; font-family: Arial, sans-serif; }
+  .cover-qr-note { font-size: 9pt; margin: 0 auto; max-width: 430px; color: #000000; }
+  .cover-date { font-size: 11pt; font-weight: 700; text-transform: uppercase; margin: 16px 0 4px; color: #000000; }
 
-  .qr-table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; break-inside: avoid; }
-  .qr-table td { border: 1px solid #000000; padding: 8px 10px; vertical-align: middle; background: #ffffff; color: #000000; }
-  .qr-cell { width: 120px; text-align: center; }
-  .qr-cell img { width: 102px; height: 102px; display: block; margin: 0 auto; image-rendering: pixelated; }
-  .qr-title { font-size: 10pt; font-weight: 700; margin: 0 0 4px; color: #000000; }
-  .qr-text { font-size: 9.5pt; margin: 0 0 5px; color: #000000; }
-  .qr-link-line { font-size: 9.5pt; margin: 0; color: #000000; }
-  .qr-link-line a { color: #000000; text-decoration: underline; font-family: Arial, sans-serif; font-weight: 400; }
+  /* Índice */
+  .toc-page { page-break-after: always; }
+  .toc-title { text-align: center; font-size: 12.5pt; font-weight: 700; text-transform: uppercase; margin: 10px 0 18px; color: #000000; }
+  .toc-list { list-style: none; padding: 0; margin: 0 10px; }
+  .toc-list li { margin-bottom: 5px; font-size: 9.8pt; color: #000000; }
+  .toc-list li.toc-main { font-weight: 700; margin-top: 8px; font-size: 10.2pt; }
+  .toc-list li.toc-sub { padding-left: 22px; font-weight: 400; margin-bottom: 3.5px; font-size: 9.4pt; }
 
   h2 { font-size: 11.5pt; font-weight: 700; color: #000000; border-bottom: 1px solid #000000; padding-bottom: 2px; margin: 14px 0 8px; page-break-after: avoid; }
   h3 { font-size: 10.5pt; font-weight: 700; color: #000000; background: transparent; border: none; padding: 0; margin: 12px 0 6px; page-break-after: avoid; }
@@ -63,36 +104,69 @@
 </head>
 <body>
 
-<div class="doc-header">
-  <p class="inst">Instituto Tecnológico de Chilpancingo</p>
-  <p class="campus">Tecnológico Nacional de México — Campus Chilpancingo</p>
-  <p class="doc-type">Manual Técnico — Proyecto Final de Graficación</p>
-  <div class="doc-title">Turno Cero: Filo del Abismo</div>
-  <div class="doc-sub">Arquitectura y Documentación del Código Fuente</div>
-</div>
+<section class="cover">
+  <div class="cover-logos">
+    <img class="logo-tecnm" src="logos/logo-tecnm.png" alt="Tecnológico Nacional de México">
+    <img class="logo-itch" src="logos/logo-itch.png" alt="Instituto Tecnológico de Chilpancingo">
+  </div>
 
-<table>
-  <tbody>
-    <tr><th style="width:24%;">Alumno</th><td>Antonio Aldair Peralta Guevara</td></tr>
-    <tr><th>Institución</th><td>Instituto Tecnológico de Chilpancingo (TecNM — Campus Chilpancingo)</td></tr>
-    <tr><th>Materia / Proyecto</th><td>Graficación — Videojuego 2D/3D: Turno Cero: Filo del Abismo</td></tr>
-  </tbody>
-</table>
+  <div class="cover-center">
+    <p class="cover-inst">TECNOLÓGICO NACIONAL DE MÉXICO</p>
+    <p class="cover-campus">INSTITUTO TECNOLÓGICO CAMPUS CHILPANCINGO</p>
 
-<p class="doc-desc">Documentación técnica del motor híbrido 2D/3D desarrollado en Processing 4 (Java Mode / P3D OpenGL) y de su edición espejo en WebGL + GLSL ES 1.0, incluyendo arquitectura modular y desglose línea por línea con sintaxis oficial.</p>
+    <p class="cover-line">MATERIA: GRAFICACIÓN</p>
+    <p class="cover-line">ALUMNO: ANTONIO ALDAIR PERALTA GUEVARA</p>
 
-<table class="qr-table">
-  <tbody>
-    <tr>
-      <td class="qr-cell"><img src="../Codigo-QR.png" alt="Código QR de Acceso Directo"></td>
-      <td>
-        <p class="qr-title">Código QR de Acceso Directo a la Versión Web Operativa</p>
-        <p class="qr-text">Dirige sin pasos intermedios a la edición WebGL en navegador (PC y móvil táctil). Desde la portada web también se descargan los manuales y TurnoCero-CodigoFuente-y-Ejecutable.zip.</p>
-        <p class="qr-link-line"><strong>Enlace directo:</strong> <a id="qrUrlLabel" href="https://juego3dturnocer0.vercel.app/">https://juego3dturnocer0.vercel.app/</a></p>
-      </td>
-    </tr>
-  </tbody>
-</table>
+    <p class="cover-title">MANUAL TÉCNICO DEL PROYECTO 3D DE GRAFICACIÓN</p>
+    <p class="cover-project">TURNO CERO: FILO DEL ABISMO</p>
+
+    <p class="cover-qr-label">CÓDIGO QR DE ACCESO DIRECTO A LA VERSIÓN WEB Y DESCARGA DEL PROYECTO</p>
+    <img class="cover-qr-img" src="../Codigo-QR.png" alt="Código QR de Acceso Directo">
+    <p class="cover-qr-url"><a id="qrUrlLabel" href="https://juego3dturnocer0.vercel.app/">https://juego3dturnocer0.vercel.app/</a></p>
+    <p class="cover-qr-note">Dirige directamente a la versión WebGL ejecutable en navegador (PC y móvil) y a la sección de descargas de manuales y código fuente.</p>
+  </div>
+
+  <p class="cover-date">7 DE DICIEMBRE DE 2026</p>
+</section>
+
+<section class="toc-page">
+  <div class="toc-title">ÍNDICE</div>
+  <ul class="toc-list">
+    <li class="toc-main">1. Introducción y Especificaciones Técnicas</li>
+    <li class="toc-main">2. Descripción General, Herramientas y Arquitectura</li>
+    <li class="toc-main">3. Explicación Línea por Línea del Código (Processing 4 · P3D)</li>
+    <li class="toc-sub">Bloque A — Inicialización del Contexto Gráfico (TurnoCero.pde y Motor_Partida.pde)</li>
+    <li class="toc-sub">Bloque B — Ciclo de Renderizado Híbrido 3D → 2D y Control de Z-Buffer</li>
+    <li class="toc-sub">Bloque C — Las Cinco Transformaciones Geométricas Continuas</li>
+    <li class="toc-sub">Bloque D — Mallas Retenidas (PShape), Iluminación y Materiales (Motor_Escena3D.pde)</li>
+    <li class="toc-sub">Bloque E — Animación Basada en Tiempo, Físicas, HUD 2D, Cámaras y Eventos</li>
+    <li class="toc-main">4. Arquitectura de la Edición Web (public/ · WebGL + GLSL + Canvas 2D)</li>
+    <li class="toc-sub">Bloque F — Detalle Completo de Subsistemas Internos (Configuración, Armas, IA, Relieve 3D y Audio)</li>
+    <li class="toc-sub">Bloque G — Desglose Complementario de la Edición Web (public/)</li>
+    <li class="toc-main">5. Desglose Extendido: Colisiones, Balística, Decoración 3D y Subsistemas</li>
+    <li class="toc-sub">Bloque H — Colisiones 3D, Balística (Raycasting), Parry y Progresión de Zonas</li>
+    <li class="toc-sub">Bloque I — Decoración Procedural 3D, Atmósfera, Arma en Pantalla y Balance</li>
+    <li class="toc-sub">Bloque J — Arquitectura Interna Completa de la Edición WebGL (public/)</li>
+    <li class="toc-main">6. Desglose Exhaustivo de Configuración, Efectos, Enemigos, Zonas y WebGL</li>
+    <li class="toc-sub">Bloque K — Parámetros de Efectos 2D/3D, Enemigos y Catálogo de Modelos</li>
+    <li class="toc-sub">Bloque L — Controles Nativos, Cámara en 3ª Persona, Formas 3D y Mallas</li>
+    <li class="toc-sub">Bloque M — Proyectiles, Partículas 3D, Sangre en Muros y Puesto de Defensa</li>
+    <li class="toc-sub">Bloque N — Detalle Completo de Paridad 1:1 en la Edición WebGL (public/)</li>
+    <li class="toc-main">7. Documentación Extendida de Clases, Métodos y Funciones (Entradas 73 a 130)</li>
+    <li class="toc-sub">Bloque Ñ — Ciclo de Vida Global, Estados de Partida y Mezcla de Audio</li>
+    <li class="toc-sub">Bloque O — Gestión Avanzada de Ratón 360°, Cámaras y Mandos (Motor_Controles.pde)</li>
+    <li class="toc-sub">Bloque P — Jugador, Avatar 3D, Movilidad, Parry y Combate (Motor_Actores.pde)</li>
+    <li class="toc-sub">Bloque Q — Dinámica de Nivel, Misiones, Oleadas y Ascensor (Motor_Nivel.pde)</li>
+    <li class="toc-sub">Bloque R — Renderizado 3D, Arquitectura, Conductos y Escenografía</li>
+    <li class="toc-sub">Bloque S — Mobiliario Procedural, Relieve y HUD Táctico</li>
+    <li class="toc-sub">Bloque T — Módulos Internos Detallados de la Edición WebGL (public/)</li>
+    <li class="toc-sub">Tabla de Correspondencia Arquitectónica 1:1 (Processing 4 ↔ WebGL)</li>
+  </ul>
+</section>
+
+<h2>1. Introducción y Especificaciones Técnicas</h2>
+<p>El presente Manual Técnico documenta la arquitectura, las herramientas gráficas y el funcionamiento interno línea por línea del proyecto <strong>Turno Cero: Filo del Abismo</strong>, desarrollado para la materia de Graficación en el Instituto Tecnológico de Chilpancingo. El sistema implementa un motor híbrido 2D/3D construido desde cero en <strong>Processing 4 (Java Mode / P3D OpenGL)</strong> y replicado 1:1 en una edición web con <strong>WebGL 1.0, shaders GLSL ES 1.0, Canvas 2D y Web Audio API</strong> accesible desde el Código QR.</p>
+<p>A lo largo del documento se detalla la estructura de archivos del proyecto, el diagrama de flujo del ciclo de renderizado y el análisis exhaustivo de 130 bloques clave de código, especificando para cada instrucción el fragmento exacto del código fuente, su sintaxis oficial según la API correspondiente y el efecto visual o lógico que produce dentro de la escena.</p>
 
 <table>
   <thead>
@@ -119,7 +193,7 @@
   </tbody>
 </table>
 
-<h2>1. Descripción General, Herramientas y Arquitectura</h2>
+<h2>2. Descripción General, Herramientas y Arquitectura</h2>
 <p><strong>Turno Cero: Filo del Abismo</strong> separa los parámetros y definiciones de escenarios del motor gráfico. En Processing 4, las primeras nueve pestañas (<code>A_Config.pde</code> a <code>I_Zona3.pde</code>) definen configuración general, paleta de colores, armas, efectos 2D/3D, enemigos, modelos y el diseño de los tres niveles; las diez pestañas <code>Motor_*.pde</code> encapsulan el renderizador OpenGL <code>P3D</code>, las físicas, la IA, los controles, el audio PCM y la interfaz.</p>
 
 <h4 class="sub">Herramientas y bibliotecas empleadas</h4>
@@ -183,7 +257,7 @@
   </tbody>
 </table>
 
-<h2>2. Explicación Línea por Línea del Código (Processing 4 · P3D)</h2>
+<h2>3. Explicación Línea por Línea del Código (Processing 4 · P3D)</h2>
 <p>Se desglosan los bloques esenciales de graficación indicando la instrucción exacta del código fuente, su sintaxis oficial según la referencia de Processing y su propósito visual o matemático dentro de la escena.</p>
 
 <h3>Bloque A — Inicialización del Contexto Gráfico (<code>TurnoCero.pde</code> y <code>Motor_Partida.pde</code>)</h3>
@@ -388,7 +462,7 @@ stickIzqX = aplicarZonaMuerta(puenteMando.lx); // Lectura analógica XInput / Wi
 
 <div class="page-break"></div>
 
-<h2>3. Arquitectura de la Edición Web (<code>public/</code> · WebGL + GLSL + Canvas 2D)</h2>
+<h2>4. Arquitectura de la Edición Web (<code>public/</code> · WebGL + GLSL + Canvas 2D)</h2>
 <p>Para garantizar que al escanear el <strong>Código QR</strong> el proyecto se ejecute al primer intento en cualquier celular, tableta o computadora sin instalar Java ni Processing, la carpeta <code>public/</code> implementa una versión espejo construida desde cero sobre APIs estándar del navegador, sin bibliotecas externas.</p>
 
 <table>
@@ -567,7 +641,7 @@ double mezcla = tono * (1 - ruido) + (rng.nextDouble() * 2 - 1) * ruido;</div>
 </div>
 
 <div class="page-break"></div>
-<h2>4. Desglose Extendido: Colisiones, Balística, Decoración 3D y Subsistemas</h2>
+<h2>5. Desglose Extendido: Colisiones, Balística, Decoración 3D y Subsistemas</h2>
 <p>Complementando el núcleo de graficación, esta sección documenta línea por línea las mecánicas de colisión, trazado de rayos (<em>raycasting</em>), combate, generación procedural de escenarios, persistencia de balance y la correspondencia completa entre Processing 4 y WebGL.</p>
 
 <h3>Bloque H — Colisiones 3D, Balística (<em>Raycasting</em>), Parry y Progresión de Zonas</h3>
@@ -730,7 +804,7 @@ const buf = this.ctx.createBuffer(1, cantidad, frecuencia); // 22050 Hz PCM</div
 </div>
 
 <div class="page-break"></div>
-<h2>5. Desglose Exhaustivo de Configuración, Efectos, Enemigos, Zonas y WebGL</h2>
+<h2>6. Desglose Exhaustivo de Configuración, Efectos, Enemigos, Zonas y WebGL</h2>
 <p>Esta sección completa la documentación línea por línea cubriendo la parametrización de efectos 2D/3D, la definición de las seis clases de enemigos, el catálogo de 28 muebles sólidos, los Sectores 2 y 3, los controladores nativos de ratón/mando y las conversiones de coordenadas de la edición WebGL.</p>
 
 <h3>Bloque K — Parámetros de Efectos 2D/3D, Enemigos y Catálogo de Modelos</h3>
@@ -1017,7 +1091,7 @@ function manejarEscape() { ... }</div>
 </div>
 
 
-<h2>6. Documentación Extendida de Clases, Métodos y Funciones (Entradas 73 a 130)</h2>
+<h2>7. Documentación Extendida de Clases, Métodos y Funciones (Entradas 73 a 130)</h2>
 <p>Para completar el análisis del proyecto, se desglosan los métodos internos restantes de todas las pestañas de Processing 4 y de los módulos de la edición WebGL, manteniendo el formato uniforme de archivo, código fuente, sintaxis y función.</p>
 
 <h3>Bloque Ñ — Ciclo de Vida Global, Estados de Partida y Mezcla de Audio (TurnoCero.pde y Motor_Partida.pde)</h3>
